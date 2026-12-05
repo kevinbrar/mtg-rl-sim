@@ -1,7 +1,7 @@
 ## Plan B: a scenario suite for every deck card (84 new suites)
 
 - 94 of the 95 distinct non-basic cards in the six decks now have a suite in `oracle/scenarios/`; Cavern of Souls has none (every scenario written for it needs a harness capability that is missing, `oracle/planb-pending/cavern-of-souls.toml`). The RL gate (DECISIONS 2026-12-04 K) is not met yet.
-- The 84 new suites hold 682 scenarios: 678 XMage-checked, 4 Forge-checked (Enlightened Confidant). Local run of the 83 XMage suites: 678 matched, 0 triaged, 0 failed (`runs/card-scenarios/planb-all` with GL6 and ID11 rerun in `runs/card-scenarios/planb-fix1`). The Forge suite was not run locally in this worktree; CI runs it.
+- The 84 new suites hold 682 scenarios: 678 XMage-checked, 4 Forge-checked (Enlightened Confidant). Local run of the 83 XMage suites: 678 matched, 0 triaged, 0 failed (`runs/card-scenarios/planb-all` with GL6 and ID11 rerun in `runs/card-scenarios/planb-fix1`). The Forge suite was not run locally in this worktree. CI `xmage-diff` on the PR ran all 84 suites: 682 matched, 0 triaged, 0 failed.
 - 206 further scenarios in 56 files under `oracle/planb-pending/` do not match or cannot be written yet. They are not run by CI and are not passes. Each file states per scenario the kind, what each engine did, and the rule. Files by kind (a file can hold several): 50 with a harness gap, 13 mention an engine bug, 6 mention an XMage bug.
 - Phase engine bugs reported by the suites, each observed against XMage by the batch that wrote it, none fixed yet:
   - Dwalin, Weaponmaster: hone counters on an Equipment give the equipped creature no +1/+0.
