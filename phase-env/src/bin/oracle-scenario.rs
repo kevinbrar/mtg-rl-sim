@@ -332,23 +332,36 @@ fn refusal_attempt_runner(runner: &GameRunner) -> GameRunner {
     GameRunner::from_state(runner.state().clone())
 }
 
+fn note_announced_targets(announced: &mut Vec<TargetRef>, events: &[GameEvent], spell: ObjectId) {
+    announced.extend(events.iter().filter_map(|event| match event {
+        GameEvent::BecomesTarget {
+            target, source_id, ..
+        } if *source_id == spell => Some(target.clone()),
+        _ => None,
+    }));
+}
+
 fn attempt_refused_cast(
     runner: &mut GameRunner,
     spell: ObjectId,
     player: PlayerId,
     script_index: usize,
     targets: &[Option<TargetRef>],
+    cost_choice: Option<bool>,
     refusal_cost_prompts: &mut Vec<Value>,
 ) -> Result<(), ClassifiedActError> {
+    let mut cost_choice = cost_choice;
+    let mut announced: Vec<TargetRef> = Vec::new();
     let cast = GameAction::CastSpell {
         object_id: spell,
         card_id: runner.state().objects[&spell].card_id,
         targets: Vec::new(),
         payment_mode: engine::types::game_state::CastPaymentMode::Auto,
     };
-    runner
+    let result = runner
         .act(cast)
         .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+    note_announced_targets(&mut announced, &result.events, spell);
 
     let mut selected_slots = 0;
     for _ in 0..64 {
@@ -390,9 +403,10 @@ fn attempt_refused_cast(
                         selection.current_slot
                     )));
                 }
-                runner
+                let result = runner
                     .act(GameAction::ChooseTarget { target })
                     .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+                note_announced_targets(&mut announced, &result.events, spell);
                 selected_slots += 1;
             }
             WaitingFor::CollectEvidenceChoice {
@@ -415,11 +429,41 @@ fn attempt_refused_cast(
                     "script_index": script_index,
                     "prompt": prompt,
                 }));
-                runner
+                let result = runner
                     .act(GameAction::SelectCards { cards })
                     .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+                note_announced_targets(&mut announced, &result.events, spell);
+            }
+            WaitingFor::OptionalCostChoice {
+                player: chooser, ..
+            } if chooser == player && cost_choice.is_some() => {
+                let pay = cost_choice.take().expect("cost choice was checked");
+                let result = runner
+                    .act(GameAction::DecideOptionalCost { pay })
+                    .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+                note_announced_targets(&mut announced, &result.events, spell);
             }
             WaitingFor::Priority { .. } => {
+                if cost_choice.is_some() {
+                    return Err(ClassifiedActError::Harness(
+                        "refused cast never asked for its scripted cost_choice".to_string(),
+                    ));
+                }
+                // CR 732.1: a cast that turns out illegal after its choices is
+                // reversed without an error; the spell never reaches the stack.
+                if !runner.state().stack.iter().any(|entry| entry.id == spell) {
+                    // Targets the engine chose itself are checked against
+                    // the script before the reversal counts as a refusal.
+                    let scripted: Vec<TargetRef> = targets.iter().flatten().cloned().collect();
+                    if scripted != announced {
+                        return Err(ClassifiedActError::Harness(format!(
+                            "refused cast announced targets {announced:?}, script has {scripted:?}"
+                        )));
+                    }
+                    return Err(ClassifiedActError::Engine(
+                        "cast was reversed before the spell reached the stack".to_string(),
+                    ));
+                }
                 if selected_slots != targets.len() {
                     return Err(ClassifiedActError::Harness(format!(
                         "refused cast consumed {selected_slots} of {} scripted target slot(s)",
@@ -5172,6 +5216,43 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
                         "script[{action_index}] cast.kicker must be a boolean"
                     ));
                 }
+                let cost_choice = match action.get("cost_choice") {
+                    None => None,
+                    Some(value) => {
+                        if x.is_some()
+                            || sacrifice_objects.is_some()
+                            || action.get("kicker").is_some()
+                            || action.get("alternative_cost").is_some()
+                        {
+                            return Err(format!(
+                                "script[{action_index}] cast.cost_choice cannot be combined with x, kicker, sacrifice or alternative_cost"
+                            ));
+                        }
+                        match value.as_str() {
+                            Some("first") => Some(true),
+                            Some("second") => Some(false),
+                            _ => {
+                                return Err(format!(
+                                    "script[{action_index}] cast.cost_choice must be \"first\" or \"second\""
+                                ))
+                            }
+                        }
+                    }
+                };
+                if cost_choice.is_some()
+                    && !matches!(
+                        runner
+                            .state()
+                            .objects
+                            .get(&spell)
+                            .and_then(|object| object.additional_cost.as_ref()),
+                        Some(AdditionalCost::Choice(..))
+                    )
+                {
+                    return Err(format!(
+                        "script[{action_index}] cast.cost_choice is scripted but {card} has no \"A or B\" additional cost"
+                    ));
+                }
                 let before = expect_refused.then(|| project(runner.state(), &labels, None, true));
                 if expect_refused {
                     if let Some(mode) = classify_refusal(offered, false) {
@@ -5194,6 +5275,7 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
                         player,
                         action_index,
                         &target_slots,
+                        cost_choice,
                         &mut refusal_cost_prompts,
                     ) {
                         Ok(()) => {
@@ -5233,44 +5315,6 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
                 } else {
                     None
                 };
-                let cost_choice = match action.get("cost_choice") {
-                    None => None,
-                    Some(value) => {
-                        if x.is_some()
-                            || sacrifice_objects.is_some()
-                            || action.get("kicker").is_some()
-                            || action.get("alternative_cost").is_some()
-                            || action.get("expect").is_some()
-                        {
-                            return Err(format!(
-                                "script[{action_index}] cast.cost_choice cannot be combined with x, kicker, sacrifice, alternative_cost or expect"
-                            ));
-                        }
-                        match value.as_str() {
-                            Some("first") => Some(true),
-                            Some("second") => Some(false),
-                            _ => {
-                                return Err(format!(
-                                    "script[{action_index}] cast.cost_choice must be \"first\" or \"second\""
-                                ))
-                            }
-                        }
-                    }
-                };
-                if cost_choice.is_some()
-                    && !matches!(
-                        runner
-                            .state()
-                            .objects
-                            .get(&spell)
-                            .and_then(|object| object.additional_cost.as_ref()),
-                        Some(AdditionalCost::Choice(..))
-                    )
-                {
-                    return Err(format!(
-                        "script[{action_index}] cast.cost_choice is scripted but {card} has no \"A or B\" additional cost"
-                    ));
-                }
                 let cast = runner.cast(spell);
                 let cast = if let Some(x) = x { cast.x(x) } else { cast };
                 let cast = if let Some(sacrifices) = sacrifice_objects.as_ref() {

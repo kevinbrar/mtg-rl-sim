@@ -1402,6 +1402,19 @@ def test_load_specs_accepts_kicker_answer_on_refused_cast(tmp_path: Path) -> Non
     load_specs([spec])
 
 
+def test_load_specs_accepts_cost_choice_on_refused_cast(tmp_path: Path) -> None:
+    spec = tmp_path / "refused-cast-cost-choice.toml"
+    spec.write_text(
+        '[[scenarios]]\nname = "refused cast cost choice"\n'
+        'script = [{ action = "cast", card = "Memnite", cost_choice = "second", '
+        'expect = "refused" }]\n\n'
+        '[scenarios.setup.P0]\nhand = ["Memnite"]\n',
+        encoding="utf-8",
+    )
+
+    load_specs([spec])
+
+
 @pytest.mark.parametrize(
     ("action", "message"),
     [
@@ -1423,10 +1436,6 @@ def test_load_specs_accepts_kicker_answer_on_refused_cast(tmp_path: Path) -> Non
         ),
         (
             '{ action = "cast", card = "Memnite", cost_choice = "first", x = 1 }',
-            "cannot be combined",
-        ),
-        (
-            '{ action = "cast", card = "Memnite", cost_choice = "second", expect = "refused" }',
             "cannot be combined",
         ),
     ],

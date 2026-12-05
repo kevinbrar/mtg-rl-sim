@@ -96,7 +96,11 @@ mana needs `cost_choice = "first"`. Phase fails the field on a spell with no
 such cost, and fails when the cost recorded as paid is not the scripted one.
 A card picked for the chosen cost (the discard, the beheld card) comes from
 the next `choose_cards` group. It cannot be combined with `x`, `kicker`,
-`sacrifice`, `alternative_cost` or `expect`. A spell on the stack is
+`sacrifice` or `alternative_cost`. With `expect = "refused"` the answer is
+given inside the refused attempt: both engines ask, take the answer, and
+undo the cast when the chosen cost can't be paid together with the rest
+(CR 601.2h, CR 732.1; Bitter Triumph's 3 life beside Terror of the Peaks'
+3 life at 5 life). A spell on the stack is
 targeted by the label its card had in hand.
 A `cast` of a spell with kicker (CR 702.33) carries `kicker = true` or
 `kicker = false` (XMage suites only). XMage fails a kicker prompt with no

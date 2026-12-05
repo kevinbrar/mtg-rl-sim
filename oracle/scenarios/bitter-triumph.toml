@@ -161,3 +161,116 @@ all = [
   { zone = "hand", player = "P0", card = "Bitter Triumph", count = 1 },
   { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
 ]
+
+# Terror of the Peaks {3}{R}{R} Creature — Dragon 5/4
+# Flying
+# Spells your opponents cast that target Terror of the Peaks cost an
+# additional 3 life to cast.
+# ...
+#
+# CR 601.2f + CR 601.2h + CR 119.4: the total cost includes both life
+# payments, so "pay 3 life" needs 6 life when the spell targets the Terror.
+
+[[scenarios]]
+name = "BT7 at 5 life targeting Terror of the Peaks, discard chosen"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["memnite"] },
+  { action = "cast", card = "Bitter Triumph", cost_choice = "first", targets = ["terror"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 5
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+hand = ["Bitter Triumph", { card = "Memnite", label = "memnite" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "terror", card = "Terror of the Peaks" }]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Terror of the Peaks", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { player = "P0", life = 2 },
+]
+
+[[scenarios]]
+name = "BT8 at 5 life targeting Terror of the Peaks with no other card it can't be cast"
+active_player = 0
+script = [
+  { action = "cast", card = "Bitter Triumph", targets = ["terror"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 5
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+hand = ["Bitter Triumph"]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "terror", card = "Terror of the Peaks" }]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Bitter Triumph", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Terror of the Peaks", count = 1 },
+  { player = "P0", life = 5 },
+]
+
+[[scenarios]]
+name = "BT9 at 7 life targeting Terror of the Peaks, 3 life chosen"
+active_player = 0
+script = [
+  { action = "cast", card = "Bitter Triumph", cost_choice = "second", targets = ["terror"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 7
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+hand = ["Bitter Triumph", "Memnite"]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "terror", card = "Terror of the Peaks" }]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Terror of the Peaks", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { player = "P0", life = 1 },
+]
+
+[[scenarios]]
+name = "BT10 at 5 life targeting Terror of the Peaks, the 3 life can't be chosen"
+active_player = 0
+script = [
+  { action = "cast", card = "Bitter Triumph", cost_choice = "second", targets = ["terror"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 5
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+hand = ["Bitter Triumph", "Memnite"]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "terror", card = "Terror of the Peaks" }]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Bitter Triumph", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Terror of the Peaks", count = 1 },
+  { player = "P0", life = 5 },
+]
