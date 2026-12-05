@@ -1,0 +1,143 @@
+# Dwalin, Weaponmaster {1}{R/W} Legendary Creature — Dwarf Warrior 2/1
+# First strike
+# Whenever Dwalin enters or attacks, put a hone counter on each Equipment you
+# control. (Each hone counter on an Equipment grants +1/+0 to equipped
+# creature.)
+#
+# Rulings (2026-06-29): the bonus comes from the counter, for each hone
+# counter, on any Equipment; it applies only while that Equipment is attached,
+# and the creature's power changes immediately when the Equipment moves.
+
+[[scenarios]]
+name = "DW1 cast for {1}{R}: a hone counter goes on each Equipment you control and on no other"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Dwalin, Weaponmaster" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "sword", card = "Greatsword" },
+]
+hand = ["Dwalin, Weaponmaster"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "splitter", card = "Bonesplitter" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dwalin, Weaponmaster", power = 2, toughness = 1, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", counters = { hone = 1 }, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Greatsword", counters = { hone = 1 }, count = 1 },
+  { player = "P1", zone = "battlefield", card = "Bonesplitter", counters = {}, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = true, count = 2 },
+]
+
+[[scenarios]]
+name = "DW2 cast for {1}{W}: the hybrid symbol is paid with white mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Dwalin, Weaponmaster" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "axe", card = "Marauder's Axe" },
+]
+hand = ["Dwalin, Weaponmaster"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dwalin, Weaponmaster", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", counters = { hone = 1 }, count = 1 },
+]
+
+[[scenarios]]
+name = "DW3 the hybrid symbol can't be paid with blue mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Dwalin, Weaponmaster", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "axe", card = "Marauder's Axe" },
+]
+hand = ["Dwalin, Weaponmaster"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "hand", card = "Dwalin, Weaponmaster", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", counters = {}, count = 1 },
+]
+
+[[scenarios]]
+name = "DW5 an unattached Equipment is honed on attack but grants nothing"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["dwalin"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dwalin", card = "Dwalin, Weaponmaster" },
+  { label = "axe", card = "Marauder's Axe" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", counters = { hone = 1 }, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwalin, Weaponmaster", power = 2, toughness = 1, count = 1 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "DW6 first strike: Dwalin kills a 2/2 blocker before it deals damage"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["dwalin"], through = "damage", blocks = [{ blocker = "bears", attacker = "dwalin" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dwalin", card = "Dwalin, Weaponmaster" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dwalin, Weaponmaster", damage = 0, count = 1 },
+  { player = "P1", zone = "graveyard", card = "Grizzly Bears", count = 1 },
+  { player = "P1", life = 20 },
+]

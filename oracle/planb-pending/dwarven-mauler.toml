@@ -1,0 +1,33 @@
+# Dwarven Mauler: scenarios the scenario language cannot express.
+# Run 2026-12-05, phase 988bc34 + phase-patches, mage-bench 2e68eef.
+
+# kind: harness-gap. expect = "refused" on activate only checks that the ability
+# is not offered at all; the scripted target is ignored. Here the equip ability
+# is legal (it is free when it targets the Mauler), so phase-rs offers it and the
+# runner fails with "refused activation reached an unscripted prompt:
+# TargetSelection". XMage reports the activation as refused with the board
+# unchanged. Missing: a refusal for one target while another target is legal.
+# DM5 (suite) shows the full {2} being paid for the other creature.
+[[scenarios]]
+name = "DM4 Equip {2} targeting another creature is not reduced and is refused with no mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler", card = "Dwarven Mauler" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "axe", card = "Marauder's Axe" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 2, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 2, count = 1 },
+]

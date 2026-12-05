@@ -1,0 +1,259 @@
+# Dáin's Company: scenarios the scenario language cannot run in both engines.
+# Run 2026-12-05, phase 988bc34 + phase-patches, mage-bench 2e68eef.
+
+# kind: harness-gap. The two engines know this card under different names:
+# phase-rs card data has "Dáin's Company", XMage (TheHobbit.java) has
+# "Dain's Company". XMage fails setup with "Couldn't find a card: Dáin's Company".
+# phase-rs accepts the unaccented name on the battlefield (DC6-DC10 in the suite
+# use it) but not for a card in hand: "Dain's Company is not in the active
+# player's hand". So no single spelling lets both engines cast the card, and its
+# enters ability cannot be compared. Missing: a card-name alias for the oracle.
+# Each engine alone, given the spelling it knows, satisfied every assertion below
+# (phase-rs with this file; XMage with a copy spelled "Dain's Company").
+[[scenarios]]
+name = "DC1 take a Dwarf from the top four; the other three go under the fifth card"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["top.dwarf"] },
+  { action = "cast", card = "Dáin's Company" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = ["Dáin's Company", "Revitalize"]
+library_top = [
+  "Grizzly Bears",
+  { card = "Dwarven Mauler", label = "top.dwarf" },
+  { card = "Marauder's Axe", label = "top.axe" },
+  "Island",
+  "Swamp",
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dáin's Company", power = 2, toughness = 2, count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P0", zone = "hand", card = "Swamp", count = 1 },
+  { player = "P0", zone = "hand", card = "Dwarven Mauler", count = 1 },
+  { player = "P0", zone = "hand", card = "Marauder's Axe", count = 0 },
+  { player = "P0", zone = "library", card = "Marauder's Axe", count = 1 },
+  { player = "P0", zone = "library", card = "Grizzly Bears", count = 1 },
+  { player = "P0", zone = "library", card = "Island", count = 1 },
+]
+
+# kind: harness-gap. The two engines know this card under different names:
+# phase-rs card data has "Dáin's Company", XMage (TheHobbit.java) has
+# "Dain's Company". XMage fails setup with "Couldn't find a card: Dáin's Company".
+# phase-rs accepts the unaccented name on the battlefield (DC6-DC10 in the suite
+# use it) but not for a card in hand: "Dain's Company is not in the active
+# player's hand". So no single spelling lets both engines cast the card, and its
+# enters ability cannot be compared. Missing: a card-name alias for the oracle.
+# Each engine alone, given the spelling it knows, satisfied every assertion below
+# (phase-rs with this file; XMage with a copy spelled "Dain's Company").
+[[scenarios]]
+name = "DC2 take an Equipment from the top four instead of the Dwarf"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["top.axe"] },
+  { action = "cast", card = "Dáin's Company" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = ["Dáin's Company", "Revitalize"]
+library_top = [
+  "Grizzly Bears",
+  { card = "Dwarven Mauler", label = "top.dwarf" },
+  { card = "Marauder's Axe", label = "top.axe" },
+  "Island",
+  "Swamp",
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dáin's Company", power = 2, toughness = 2, count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P0", zone = "hand", card = "Swamp", count = 1 },
+  { player = "P0", zone = "hand", card = "Marauder's Axe", count = 1 },
+  { player = "P0", zone = "hand", card = "Dwarven Mauler", count = 0 },
+  { player = "P0", zone = "library", card = "Dwarven Mauler", count = 1 },
+  { player = "P0", zone = "library", card = "Grizzly Bears", count = 1 },
+  { player = "P0", zone = "library", card = "Island", count = 1 },
+]
+
+# kind: harness-gap. The two engines know this card under different names:
+# phase-rs card data has "Dáin's Company", XMage (TheHobbit.java) has
+# "Dain's Company". XMage fails setup with "Couldn't find a card: Dáin's Company".
+# phase-rs accepts the unaccented name on the battlefield (DC6-DC10 in the suite
+# use it) but not for a card in hand: "Dain's Company is not in the active
+# player's hand". So no single spelling lets both engines cast the card, and its
+# enters ability cannot be compared. Missing: a card-name alias for the oracle.
+# Each engine alone, given the spelling it knows, satisfied every assertion below
+# (phase-rs with this file; XMage with a copy spelled "Dain's Company").
+[[scenarios]]
+name = "DC3 decline to take a card; all four go to the bottom"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = [] },
+  { action = "cast", card = "Dáin's Company" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = ["Dáin's Company", "Revitalize"]
+library_top = [
+  "Grizzly Bears",
+  { card = "Dwarven Mauler", label = "top.dwarf" },
+  { card = "Marauder's Axe", label = "top.axe" },
+  "Island",
+  "Swamp",
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dáin's Company", power = 2, toughness = 2, count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P0", zone = "hand", card = "Swamp", count = 1 },
+  { player = "P0", zone = "hand", card = "Marauder's Axe", count = 0 },
+  { player = "P0", zone = "hand", card = "Dwarven Mauler", count = 0 },
+  { player = "P0", zone = "library", card = "Dwarven Mauler", count = 1 },
+  { player = "P0", zone = "library", card = "Marauder's Axe", count = 1 },
+  { player = "P0", zone = "library", card = "Grizzly Bears", count = 1 },
+  { player = "P0", zone = "library", card = "Island", count = 1 },
+]
+
+# kind: harness-gap. The two engines know this card under different names:
+# phase-rs card data has "Dáin's Company", XMage (TheHobbit.java) has
+# "Dain's Company". XMage fails setup with "Couldn't find a card: Dáin's Company".
+# phase-rs accepts the unaccented name on the battlefield (DC6-DC10 in the suite
+# use it) but not for a card in hand: "Dain's Company is not in the active
+# player's hand". So no single spelling lets both engines cast the card, and its
+# enters ability cannot be compared. Missing: a card-name alias for the oracle.
+# Each engine alone, given the spelling it knows, satisfied every assertion below
+# (phase-rs with this file; XMage with a copy spelled "Dain's Company").
+[[scenarios]]
+name = "DC4 a non-Dwarf creature and a non-Equipment artifact are not offered"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Dáin's Company" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = ["Dáin's Company", "Revitalize"]
+library_top = [
+  "Grizzly Bears",
+  "Memnite",
+  "Island",
+  "Mountain",
+  "Swamp",
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dáin's Company", power = 2, toughness = 2, count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P0", zone = "hand", card = "Swamp", count = 1 },
+  { player = "P0", zone = "hand", card = "Grizzly Bears", count = 0 },
+  { player = "P0", zone = "hand", card = "Memnite", count = 0 },
+  { player = "P0", zone = "library", card = "Grizzly Bears", count = 1 },
+  { player = "P0", zone = "library", card = "Memnite", count = 1 },
+  { player = "P0", zone = "library", card = "Island", count = 1 },
+]
+
+# kind: harness-gap. The two engines know this card under different names:
+# phase-rs card data has "Dáin's Company", XMage (TheHobbit.java) has
+# "Dain's Company". XMage fails setup with "Couldn't find a card: Dáin's Company".
+# phase-rs accepts the unaccented name on the battlefield (DC6-DC10 in the suite
+# use it) but not for a card in hand: "Dain's Company is not in the active
+# player's hand". So no single spelling lets both engines cast the card, and its
+# enters ability cannot be compared. Missing: a card-name alias for the oracle.
+# Each engine alone, given the spelling it knows, satisfied every assertion below
+# (phase-rs with this file; XMage with a copy spelled "Dain's Company").
+[[scenarios]]
+name = "DC5 a Dwarf fifth from the top is not among the cards looked at"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Dáin's Company" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = ["Dáin's Company", "Revitalize"]
+library_top = [
+  "Grizzly Bears",
+  "Memnite",
+  "Island",
+  "Mountain",
+  "Swamp",
+  "Dwarven Mauler",
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dáin's Company", power = 2, toughness = 2, count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P0", zone = "hand", card = "Swamp", count = 1 },
+  { player = "P0", zone = "hand", card = "Dwarven Mauler", count = 0 },
+  { player = "P0", zone = "library", card = "Dwarven Mauler", count = 1 },
+]

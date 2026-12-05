@@ -1,0 +1,139 @@
+# Dwalin, Weaponmaster: scenarios that do not match between phase-rs and XMage.
+# All four are one phase-rs bug: a hone counter grants the equipped creature
+# nothing. Run 2026-12-05, phase 988bc34 + phase-patches, mage-bench 2e68eef.
+
+# kind: engine-bug (phase-rs). 
+# Rule: Dwalin's reminder text and the 2026-06-29 rulings: each hone counter on an
+# Equipment gives the equipped creature +1/+0, on any Equipment.
+# phase-rs puts the counters on but applies no bonus: Dwalin is 3/2 and P1 is at 17.
+# XMage applies it and satisfies every assertion below: Dwalin is 4/2 and P1 is at 16.
+[[scenarios]]
+name = "DW4 attacking hones the Equipment Dwalin carries and the counter adds +1/+0"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "sword", ability = "Equip {1}", targets = ["dwalin"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["dwalin"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dwalin", card = "Dwalin, Weaponmaster" },
+  { label = "sword", card = "Short Sword" },
+  { label = "mountain", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Short Sword", counters = { hone = 1 }, attached_to = "dwalin", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwalin, Weaponmaster", power = 4, toughness = 2, count = 1 },
+  { player = "P1", life = 16 },
+]
+
+# kind: engine-bug (phase-rs). 
+# Rule: Dwalin's reminder text and the 2026-06-29 rulings: each hone counter on an
+# Equipment gives the equipped creature +1/+0, on any Equipment.
+# phase-rs puts the counters on but applies no bonus: Grizzly Bears is 4/2.
+# XMage applies it and satisfies every assertion below: Grizzly Bears is 6/2.
+[[scenarios]]
+name = "DW7 each hone counter on any Equipment adds +1/+0 to the equipped creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+  { label = "axe", card = "Marauder's Axe", counters = { hone = 2 } },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", counters = { hone = 2 }, attached_to = "bears", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 6, toughness = 2, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Centaur Courser", power = 3, toughness = 3, count = 1 },
+]
+
+# kind: engine-bug (phase-rs). 
+# Rule: Dwalin's reminder text and the 2026-06-29 rulings: each hone counter on an
+# Equipment gives the equipped creature +1/+0, on any Equipment.
+# phase-rs puts the counters on but applies no bonus: Centaur Courser is 5/3.
+# XMage applies it and satisfies every assertion below: Centaur Courser is 7/3.
+[[scenarios]]
+name = "DW8 when the honed Equipment moves the bonus moves with it at once"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["courser"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+  { label = "axe", card = "Marauder's Axe", counters = { hone = 2 } },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", counters = { hone = 2 }, attached_to = "courser", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 2, toughness = 2, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Centaur Courser", power = 7, toughness = 3, count = 1 },
+]
+
+# kind: engine-bug (phase-rs). 
+# Rule: Dwalin's reminder text and the 2026-06-29 rulings: each hone counter on an
+# Equipment gives the equipped creature +1/+0, on any Equipment.
+# phase-rs puts the counters on but applies no bonus: Dwalin is 3/2 and P1 is at 17.
+# XMage applies it and satisfies every assertion below: Dwalin is 5/2 and P1 is at 15.
+[[scenarios]]
+name = "DW9 a second attack trigger adds a second counter to an already honed Equipment"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "sword", ability = "Equip {1}", targets = ["dwalin"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["dwalin"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dwalin", card = "Dwalin, Weaponmaster" },
+  { label = "sword", card = "Short Sword", counters = { hone = 1 } },
+  { label = "mountain", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Short Sword", counters = { hone = 2 }, attached_to = "dwalin", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwalin, Weaponmaster", power = 5, toughness = 2, count = 1 },
+  { player = "P1", life = 15 },
+]

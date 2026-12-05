@@ -1,0 +1,229 @@
+# Starscape Cleric: scenarios the scenario language cannot express.
+# Run 2026-12-05, phase 988bc34 + phase-patches, mage-bench 2e68eef.
+
+# kind: harness-gap. Casting a spell with offspring cannot be scripted the same
+# way in both engines. XMage always asks "Pay {2}{B} for offspring?" and needs a
+# choose_optional answer (without one: "Missing CHOICE def"). The phase-rs runner
+# never surfaces the question: it declines the cost silently, even with five
+# Swamps, and then fails with "1 choose_optional answer(s) were unconsumed";
+# cast.kicker is rejected ("cast.kicker is scripted but Starscape Cleric has no
+# kicker"). Missing: an optional-additional-cost answer on cast for non-kicker
+# costs (CR 702.175a).
+# XMage with this script: one 2/1 Cleric, two Swamps tapped, no token.
+# phase-rs with the choose_optional line removed: the same.
+[[scenarios]]
+name = "SC1 cast for {1}{B} without the offspring cost: one 2/1 and no token"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Starscape Cleric" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+]
+hand = ["Starscape Cleric"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Starscape Cleric", power = 2, toughness = 1, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Swamp", tapped = true, count = 2 },
+  { player = "P0", zone = "battlefield", card = "Swamp", tapped = false, count = 3 },
+]
+
+# kind: harness-gap. This scenario matches in both engines as written (P0 23,
+# P1 18), but only with the order_triggers entry marked only = "xmage": XMage
+# asks P0 to order the two Clerics' triggers (same text, different sources;
+# without the entry: "Cannot auto-order non-identical triggered abilities"),
+# phase-rs does not ask. oracle/README.md requires each use of only = to be
+# backed by a STATUS.md entry, which this batch may not write. CR 603.3b lets
+# the controller order them; the outcome is the same either way.
+[[scenarios]]
+name = "SC4 two Clerics each trigger"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "order_triggers", player = "P0", resolve = ["whenever you gain life", "whenever you gain life"], only = "xmage" },
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "cleric.a", card = "Starscape Cleric" },
+  { label = "cleric.b", card = "Starscape Cleric" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Revitalize"]
+library_top = ["Island"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { player = "P1", life = 18 },
+]
+
+# kind: harness-gap. Casting a spell with offspring cannot be scripted the same
+# way in both engines. XMage always asks "Pay {2}{B} for offspring?" and needs a
+# choose_optional answer (without one: "Missing CHOICE def"). The phase-rs runner
+# never surfaces the question: it declines the cost silently, even with five
+# Swamps, and then fails with "1 choose_optional answer(s) were unconsumed";
+# cast.kicker is rejected ("cast.kicker is scripted but Starscape Cleric has no
+# kicker"). Missing: an optional-additional-cost answer on cast for non-kicker
+# costs (CR 702.175a).
+# XMage with this script: a 2/1 Cleric and a 1/1 token Cleric, five Swamps
+# tapped. phase-rs: never pays the cost; with the choose_optional line removed
+# it has one 2/1 Cleric and two Swamps tapped.
+[[scenarios]]
+name = "SCP1 cast with the offspring cost paid: a 1/1 token copy is created"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "Starscape Cleric" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+]
+hand = ["Starscape Cleric"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Starscape Cleric", power = 2, toughness = 1, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Starscape Cleric", power = 1, toughness = 1, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Starscape Cleric", count = 2 },
+  { player = "P0", zone = "battlefield", card = "Swamp", tapped = true, count = 5 },
+]
+
+# kind: harness-gap. Casting a spell with offspring cannot be scripted the same
+# way in both engines. XMage always asks "Pay {2}{B} for offspring?" and needs a
+# choose_optional answer (without one: "Missing CHOICE def"). The phase-rs runner
+# never surfaces the question: it declines the cost silently, even with five
+# Swamps, and then fails with "1 choose_optional answer(s) were unconsumed";
+# cast.kicker is rejected ("cast.kicker is scripted but Starscape Cleric has no
+# kicker"). Missing: an optional-additional-cost answer on cast for non-kicker
+# costs (CR 702.175a).
+# The order_triggers entry is for XMage, which asks to order the two Clerics'
+# triggers (see SC4). XMage with this script satisfies every assertion below
+# (P0 23, P1 18). phase-rs never creates the token.
+[[scenarios]]
+name = "SCP2 the offspring token has the life-gain trigger"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "order_triggers", player = "P0", resolve = ["whenever you gain life", "whenever you gain life"], only = "xmage" },
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "Starscape Cleric" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+  { label = "plains.4", card = "Plains" },
+  { label = "plains.5", card = "Plains" },
+]
+hand = ["Starscape Cleric", "Revitalize"]
+library_top = ["Island"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { player = "P1", life = 18 },
+]
+
+# kind: harness-gap. An illegal block cannot be asserted: expect = "refused" is
+# valid only on cast and activate. Both engines do reject the block, but as a
+# runner error. phase-rs: "attack.blocks were unconsumed when the script ended".
+# XMage: "Block action does not identify a creature you control that can block
+# the attacker". Missing: expect = "refused" on attack.blocks (CR 509.1b, "This creature can't block").
+[[scenarios]]
+name = "SCP3 the Cleric can't be declared as a blocker"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["bears"], through = "damage", blocks = [{ blocker = "cleric", attacker = "bears" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { player = "P1", zone = "battlefield", card = "Starscape Cleric", damage = 0, count = 1 },
+]
+
+# kind: harness-gap. An illegal block cannot be asserted: expect = "refused" is
+# valid only on cast and activate. Both engines do reject the block, but as a
+# runner error. phase-rs: "attack.blocks were unconsumed when the script ended".
+# XMage: "Block action does not identify a creature you control that can block
+# the attacker". Missing: expect = "refused" on attack.blocks (CR 702.9b, flying).
+[[scenarios]]
+name = "SCP4 a creature without flying or reach can't block the Cleric"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["cleric"], through = "damage", blocks = [{ blocker = "bears", attacker = "cleric" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { player = "P0", zone = "battlefield", card = "Starscape Cleric", damage = 0, count = 1 },
+]

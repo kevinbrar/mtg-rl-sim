@@ -1,0 +1,144 @@
+# Starscape Cleric {1}{B} Creature — Bat Cleric 2/1
+# Offspring {2}{B} (You may pay an additional {2}{B} as you cast this spell.
+# If you do, when this creature enters, create a 1/1 token copy of it.)
+# Flying
+# This creature can't block.
+# Whenever you gain life, each opponent loses 1 life.
+#
+# Rulings (2024-07-26): each lifelink creature's combat damage is a separate
+# life-gain event and triggers separately; the token is a 1/1 copy with the
+# printed abilities.
+
+[[scenarios]]
+name = "SC2 gaining 3 life in one event makes each opponent lose 1 life once"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Revitalize"]
+library_top = ["Island"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { player = "P1", life = 19 },
+  { player = "P0", zone = "hand", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "SC3 an opponent gaining life does not trigger it"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Revitalize"]
+library_top = ["Island"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "SC5 two lifelink creatures dealing combat damage together are two life-gain events"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["hawk.a", "hawk.b"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+  { label = "hawk.a", card = "Healer's Hawk" },
+  { label = "hawk.b", card = "Healer's Hawk" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+  { player = "P1", life = 16 },
+]
+
+[[scenarios]]
+name = "SC6 flying: the Cleric deals its 2 damage unblocked and no life is gained"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["cleric"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 18 },
+  { player = "P0", zone = "battlefield", card = "Starscape Cleric", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "SC7 the trigger hits the opponent that controls no Cleric, on that opponent's turn"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Revitalize", player = "P1" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = []
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Revitalize"]
+library_top = ["Island"]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 23 },
+  { player = "P0", life = 19 },
+]

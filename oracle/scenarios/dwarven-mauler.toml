@@ -1,0 +1,197 @@
+# Dwarven Mauler {R} Creature — Dwarf Warrior 2/1
+# Equip abilities you activate that target this creature cost {2} less to
+# activate.
+#
+# Scryfall lists no rulings. CR 601.2f (via CR 602.2b): a cost reduction is
+# applied when the total cost is determined and cannot reduce the mana
+# component below nothing. CR 702.6a: equip targets a creature you control.
+# Each scenario keeps a second creature so that the equip target is a choice.
+
+[[scenarios]]
+name = "DM1 Equip {2} targeting the Mauler costs nothing"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["mauler"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler", card = "Dwarven Mauler" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "axe", card = "Marauder's Axe" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", attached_to = "mauler", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 4, toughness = 1, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 2, count = 1 },
+]
+
+[[scenarios]]
+name = "DM2 Equip {3} targeting the Mauler costs {1}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "sword", ability = "Equip {3}", targets = ["mauler"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler", card = "Dwarven Mauler" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "sword", card = "Greatsword" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Greatsword", attached_to = "mauler", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 5, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = true, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = false, count = 2 },
+]
+
+[[scenarios]]
+name = "DM3 Equip {3} targeting the Mauler with no mana is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "sword", ability = "Equip {3}", targets = ["mauler"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler", card = "Dwarven Mauler" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "sword", card = "Greatsword" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 2, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Greatsword", count = 1 },
+]
+
+[[scenarios]]
+name = "DM5 Equip {2} targeting another creature costs the full {2}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler", card = "Dwarven Mauler" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", attached_to = "bears", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 4, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = true, count = 2 },
+]
+
+[[scenarios]]
+name = "DM6 Equip {1} targeting the Mauler costs nothing, not less than nothing"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "splitter", ability = "Equip {1}", targets = ["mauler"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler", card = "Dwarven Mauler" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "splitter", card = "Bonesplitter" },
+  { label = "mountain", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Bonesplitter", attached_to = "mauler", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 4, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DM7 a second Mauler does not reduce an equip that targets the first"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "sword", ability = "Equip {3}", targets = ["mauler.a"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler.a", card = "Dwarven Mauler" },
+  { label = "mauler.b", card = "Dwarven Mauler" },
+  { label = "sword", card = "Greatsword" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 2, count = 2 },
+  { player = "P0", zone = "battlefield", card = "Greatsword", count = 1 },
+]
+
+[[scenarios]]
+name = "DM8 with two Maulers an Equip {3} targeting one of them costs {1}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "sword", ability = "Equip {3}", targets = ["mauler.a"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mauler.a", card = "Dwarven Mauler" },
+  { label = "mauler.b", card = "Dwarven Mauler" },
+  { label = "sword", card = "Greatsword" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Greatsword", attached_to = "mauler.a", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 5, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Dwarven Mauler", power = 2, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = true, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = false, count = 1 },
+]
