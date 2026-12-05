@@ -1,0 +1,301 @@
+# Jeskai Revelation {4}{U}{R}{W} Instant
+# Return target spell or permanent to its owner's hand. Jeskai Revelation
+# deals 4 damage to any target. Create two 1/1 white Monk creature tokens with
+# prowess. Draw two cards. You gain 4 life.
+#
+# Rulings (Scryfall, 2025-04-04):
+# - If a spell is returned to its owner's hand, it's removed from the stack
+#   and thus will not resolve. The spell isn't countered; it just no longer
+#   exists. This works even against a spell that can't be countered.
+# - If a copy of a spell is returned to its owner's hand, it's moved there,
+#   then it will cease to exist as a state-based action.
+# CR 702.108a: prowess gives +1/+1 until end of turn for a noncreature spell.
+#
+# The XMage test player can only pick a spell for "target spell or permanent"
+# (permanent picks are in oracle/planb-pending/jeskai-revelation.toml), and
+# the XMage runner only scripts the active player, so every scenario here
+# returns P0's own spell.
+
+[[scenarios]]
+name = "JR1 returns a spell to its owner's hand, 4 damage to a player, two Monks, two cards, 4 life"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "Jeskai Revelation", targets = ["memnite", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { player = "P0", life = 24 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1, colors = ["W"], types = ["Creature"], subtypes = ["Monk"] },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Jeskai Revelation", count = 1 },
+]
+
+[[scenarios]]
+name = "JR2 4 damage to a creature kills a 3/3 and leaves its controller's life alone"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "Jeskai Revelation", targets = ["memnite", "giant"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { player = "P0", life = 24 },
+  { zone = "graveyard", player = "P1", card = "Hill Giant", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hill Giant", count = 0 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1, colors = ["W"], types = ["Creature"], subtypes = ["Monk"] },
+]
+
+[[scenarios]]
+name = "JR3 4 damage to a planeswalker removes 4 loyalty"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "Jeskai Revelation", targets = ["memnite", "jace"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "jace", card = "Jace Beleren", counters = { loyalty = 5 } },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Jace Beleren", count = 1, counters = { loyalty = 1 } },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1, colors = ["W"], types = ["Creature"], subtypes = ["Monk"] },
+]
+
+[[scenarios]]
+name = "JR4 4 damage to its own controller, then 4 life: back to 20"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "Jeskai Revelation", targets = ["memnite", "@P0"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1, colors = ["W"], types = ["Creature"], subtypes = ["Monk"] },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Jeskai Revelation", count = 1 },
+]
+
+[[scenarios]]
+name = "JR5 returns a spell that can't be countered"
+active_player = 0
+script = [
+  { action = "cast", card = "Mistcutter Hydra", x = 0 },
+  { action = "cast", card = "Jeskai Revelation", targets = ["hydra", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "forest.1", card = "Forest" },
+]
+hand = [{ card = "Mistcutter Hydra", label = "hydra" }, "Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { player = "P0", life = 24 },
+  { zone = "hand", player = "P0", card = "Mistcutter Hydra", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mistcutter Hydra", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Mistcutter Hydra", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1, colors = ["W"], types = ["Creature"], subtypes = ["Monk"] },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Jeskai Revelation", count = 1 },
+]
+
+[[scenarios]]
+name = "JR6 the Monk tokens have prowess: a noncreature spell makes them 2/2"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "Jeskai Revelation", targets = ["memnite", "@P1"] },
+  { action = "pass_until_resolved" },
+  { action = "order_triggers", player = "P0", resolve = ["prowess", "prowess"], only = "xmage" },
+  { action = "cast", card = "Tormod's Crypt" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "Jeskai Revelation", "Tormod's Crypt"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 2, toughness = 2 },
+  { zone = "battlefield", player = "P0", card = "Tormod's Crypt", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 0 },
+]
+
+[[scenarios]]
+name = "JR7 the returned card is a normal card in hand and can be cast again"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "Jeskai Revelation", targets = ["memnite", "@P1"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1 },
+]

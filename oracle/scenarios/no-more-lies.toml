@@ -1,0 +1,93 @@
+# No More Lies {W}{U} Instant
+# Counter target spell unless its controller pays {3}. If that spell is
+# countered this way, exile it instead of putting it into its owner's
+# graveyard.
+#
+# Scryfall lists no rulings for this card.
+# CR 118.12: "unless [player] pays" - the player may pay; if they can't or
+# don't, the effect happens. CR 701.6a: countering normally puts the spell in
+# its owner's graveyard; here it is exiled instead. CR 101.2: a spell that
+# can't be countered is a legal target and resolves.
+#
+# Every scenario in which No More Lies resolves is in
+# oracle/planb-pending/no-more-lies.toml: the Phase runner has no answer for
+# the mana "unless pays" prompt. Only the cast restrictions run here.
+
+[[scenarios]]
+name = "NML1 can't be cast with no spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "No More Lies", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = ["No More Lies"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "No More Lies", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "NML2 needs white mana: two Islands are not enough with a spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "No More Lies", targets = ["memnite"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "No More Lies"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "No More Lies", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "NML3 needs blue mana: two Plains are not enough with a spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "No More Lies", targets = ["memnite"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "No More Lies"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "No More Lies", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = false },
+]
