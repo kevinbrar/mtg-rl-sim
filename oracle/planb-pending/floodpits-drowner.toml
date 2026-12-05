@@ -1,0 +1,37 @@
+# Pending scenarios for Floodpits Drowner (see oracle/scenarios/floodpits-drowner.toml).
+#
+# FD4 harness-gap: both engines reach = true and agree on every zone, but the
+# two cards are shuffled into the same library and the runner compares library
+# order (phase-rs: [Floodpits Drowner, Centaur Courser]; XMage: [Centaur
+# Courser, Floodpits Drowner]). Missing: a way to compare a library as an
+# unordered set after a shuffle.
+
+[[scenarios]]
+name = "FD4 the ability can target its controller's own stunned creature"
+active_player = 0
+script = [
+  { action = "activate", source = "drowner", ability = "{1}{U}, {T}:", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "drowner", card = "Floodpits Drowner" },
+  { label = "own", card = "Centaur Courser", counters = { stun = 1 } },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bear.2", card = "Grizzly Bears", tapped = true, counters = { stun = 1 } },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "library", player = "P0", card = "Floodpits Drowner", count = 1 },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]

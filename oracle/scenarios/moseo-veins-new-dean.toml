@@ -1,0 +1,151 @@
+# Moseo, Vein's New Dean {2}{B} Legendary Creature — Bird Skeleton Warlock 2/1
+# Flying
+# When Moseo enters, create a 1/1 black and green Pest creature token with
+# "Whenever this token attacks, you gain 1 life."
+# Infusion — At the beginning of your end step, if you gained life this turn,
+# return up to one target creature card with mana value X or less from your
+# graveyard to the battlefield, where X is the amount of life you gained this
+# turn.
+#
+# Ruling (2026-03-20): the last ability checks as your end step starts whether
+# you gained life this turn; if you didn't, it won't trigger at all.
+
+[[scenarios]]
+name = "MV1 cast: a 2/1 Moseo and one 1/1 black-green Pest token"
+active_player = 0
+script = [
+  { action = "cast", card = "Moseo, Vein's New Dean" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Moseo, Vein's New Dean"]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Moseo, Vein's New Dean", count = 1, power = 2, toughness = 1 },
+  { zone = "battlefield", player = "P0", card = "Pest", count = 1, power = 1, toughness = 1, types = ["Creature"], subtypes = ["Pest"], colors = ["B", "G"] },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "MV3 gained 3 life: a mana value 5 creature card is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+hand = ["Revitalize"]
+library_top = ["Forest", "Forest", "Forest"]
+graveyard = [
+  { card = "Air Elemental", label = "elemental" },
+]
+battlefield = [
+  { label = "moseo", card = "Moseo, Vein's New Dean" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { zone = "graveyard", player = "P0", card = "Air Elemental", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Air Elemental", count = 0 },
+]
+
+[[scenarios]]
+name = "MV5 no life gained this turn: the ability does not trigger"
+active_player = 0
+script = [
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Forest", "Forest"]
+graveyard = [
+  { card = "Memnite", label = "memnite" },
+]
+battlefield = [
+  { label = "moseo", card = "Moseo, Vein's New Dean" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+]
+
+[[scenarios]]
+name = "MV7 life gained on the opponent's turn does not carry to your next end step"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Forest", "Forest", "Forest"]
+graveyard = [
+  { card = "Memnite", label = "memnite" },
+]
+battlefield = [
+  { label = "moseo", card = "Moseo, Vein's New Dean" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "MV8 a noncreature card in the graveyard is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Revitalize" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+hand = ["Revitalize"]
+library_top = ["Forest", "Forest", "Forest"]
+graveyard = ["Divination"]
+battlefield = [
+  { label = "moseo", card = "Moseo, Vein's New Dean" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp"]
+graveyard = ["Memnite"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+]

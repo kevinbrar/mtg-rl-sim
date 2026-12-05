@@ -1,0 +1,217 @@
+# Pending scenarios for Tishana's Tidebinder (see oracle/scenarios/tishanas-tidebinder.toml).
+#
+# TT3-TT7 harness-gap: neither runner can name an activated or triggered
+# ability on the stack as a target, so the whole "counter ... that permanent
+# loses all abilities" clause is untested. Written here with the ability's
+# source label as the target.
+#   Phase runner: "trigger target label pyromancer is not legal for slot 0".
+#   XMage runner: "Targets list was setup by addTarget with [@pyromancer], but
+#     not used .. TargetStackObject (Select up to one activated or triggered
+#     ability) .. You must implement target class support in TestPlayer".
+# Missing: a target token for "the ability of <label> on the stack" in
+# `trigger_targets`, in both runners.
+#
+# TT8 xmage-bug: with nothing else on the stack, XMage still raises the
+# target prompt for the enters trigger ("target prompt arrived with an empty
+# cast.targets queue"); phase-rs raises none (with a scripted "@skip":
+# "1 trigger target group(s) were unconsumed when the script ended"). XMage's
+# only candidate is the enters trigger itself; CR 115.5: a spell or ability on
+# the stack is an illegal target for itself. Final boards are identical once
+# XMage is told "@skip". `trigger_targets` has no per-engine `only`, so the
+# scenario cannot be written to pass in both.
+
+[[scenarios]]
+name = "TT3 counters a creature's activated ability; the creature loses all abilities"
+active_player = 0
+script = [
+  { action = "activate", source = "pyromancer", ability = "{T}:", targets = ["bears"] },
+  { action = "trigger_targets", targets = ["pyromancer"] },
+  { action = "cast", card = "Tishana's Tidebinder" },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "activate", source = "pyromancer", ability = "{T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Tishana's Tidebinder"]
+library_top = ["Forest", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "pyromancer", card = "Prodigal Pyromancer" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp"]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tishana's Tidebinder", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, damage = 0 },
+]
+
+[[scenarios]]
+name = "TT4 counters an opposing creature's enters trigger; no stun counter is placed"
+active_player = 0
+script = [
+  { action = "trigger_targets", targets = ["bears"] },
+  { action = "cast", card = "Floodpits Drowner" },
+  { action = "trigger_targets", targets = ["drowner"] },
+  { action = "cast", card = "Tishana's Tidebinder" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Floodpits Drowner", label = "drowner" }, "Tishana's Tidebinder"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tishana's Tidebinder", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, tapped = false, counters = {} },
+]
+
+[[scenarios]]
+name = "TT5 the permanent gets its abilities back when the Tidebinder leaves the battlefield"
+active_player = 0
+script = [
+  { action = "activate", source = "pyromancer", ability = "{T}:", targets = ["bears"] },
+  { action = "trigger_targets", targets = ["pyromancer"] },
+  { action = "cast", card = "Tishana's Tidebinder" },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Murder", targets = ["tidebinder"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "pyromancer", ability = "{T}:", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Tishana's Tidebinder", label = "tidebinder" }, "Murder"]
+library_top = ["Forest", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "pyromancer", card = "Prodigal Pyromancer" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp"]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Tishana's Tidebinder", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, damage = 1 },
+]
+
+[[scenarios]]
+name = "TT6 an ability of a land is countered but the land keeps its abilities"
+active_player = 0
+script = [
+  { action = "activate", source = "wilds", ability = "{T}, Sacrifice" },
+  { action = "trigger_targets", targets = ["wilds"] },
+  { action = "cast", card = "Tishana's Tidebinder" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Tishana's Tidebinder"]
+library_top = ["Swamp", "Swamp"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "wilds", card = "Evolving Wilds" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Evolving Wilds", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 0 },
+  { zone = "library", player = "P0", card = "Swamp", count = 2 },
+]
+
+# TT7 is commented out because the loader rejects it and would stop the other
+# scenarios in this file from running: "script[0].expect on trigger_targets
+# needs a Forge-oracle suite". Missing: a refused trigger target in
+# Phase/XMage suites, plus a way to name a mana ability.
+# [[scenarios]]
+# name = "TT7 a mana ability can't be targeted: tapping a land for mana in response leaves no legal target"
+# active_player = 0
+# script = [
+#   { action = "trigger_targets", targets = ["island.1"], expect = "refused" },
+#   { action = "cast", card = "Tishana's Tidebinder" },
+#   { action = "pass_until_resolved" },
+# ]
+#
+# [scenarios.setup.P0]
+# hand = ["Tishana's Tidebinder"]
+# battlefield = [
+#   { label = "island.1", card = "Island" },
+#   { label = "island.2", card = "Island" },
+#   { label = "island.3", card = "Island" },
+# ]
+#
+# [scenarios.setup.P1]
+#
+# [scenarios.reach]
+# all = [
+#   { zone = "battlefield", player = "P0", card = "Tishana's Tidebinder", count = 1 },
+#   { zone = "battlefield", player = "P0", card = "Island", count = 3 },
+# ]
+
+[[scenarios]]
+name = "TT8 cast with no other ability on the stack: a 3/2 enters and nothing else happens"
+active_player = 0
+script = [
+  { action = "cast", card = "Tishana's Tidebinder" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Tishana's Tidebinder"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "pyromancer", card = "Prodigal Pyromancer" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tishana's Tidebinder", count = 1, power = 3, toughness = 2 },
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]

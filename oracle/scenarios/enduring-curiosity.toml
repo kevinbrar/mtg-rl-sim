@@ -1,0 +1,124 @@
+# Enduring Curiosity {2}{U}{U} Enchantment Creature — Cat Glimmer 4/3
+# Flash
+# Whenever a creature you control deals combat damage to a player, draw a card.
+# When Enduring Curiosity dies, if it was a creature, return it to the
+# battlefield under its owner's control. It's an enchantment. (It's not a
+# creature.)
+#
+# Ruling (2024-09-20): Cat and Glimmer are creature types; the returned
+# permanent has neither because it is not a creature.
+
+[[scenarios]]
+name = "EC1 cast: a 4/3 Enchantment Creature - Cat Glimmer enters"
+active_player = 0
+script = [
+  { action = "cast", card = "Enduring Curiosity" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Enduring Curiosity"]
+library_top = ["Forest", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enduring Curiosity", count = 1, power = 4, toughness = 3, creature = true, types = ["Enchantment", "Creature"], subtypes = ["Cat", "Glimmer"] },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+]
+
+[[scenarios]]
+name = "EC2 each creature that connects (itself included) draws a card; a blocked creature draws none"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["curiosity", "courser", "bear", "memnite"], through = "damage", blocks = [{ blocker = "wall", attacker = "bear" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Forest", "Forest", "Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "curiosity", card = "Enduring Curiosity" },
+  { label = "courser", card = "Centaur Courser" },
+  { label = "bear", card = "Grizzly Bears" },
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "wall", card = "Wall of Omens" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 12 },
+  { zone = "hand", player = "P0", card = "Forest", count = 3 },
+  { zone = "library", player = "P0", card = "Forest", count = 2 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "EC6 destroyed while it is not a creature, it stays in the graveyard"
+active_player = 0
+script = [
+  { action = "cast", card = "Murder", targets = ["curiosity"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Disenchant", targets = ["curiosity"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Murder", "Disenchant"]
+battlefield = [
+  { label = "curiosity", card = "Enduring Curiosity" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enduring Curiosity", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Enduring Curiosity", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Disenchant", count = 1 },
+]
+
+[[scenarios]]
+name = "EC7 flash: it can be cast with a spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Divination" },
+  { action = "cast", card = "Enduring Curiosity" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Enduring Curiosity", "Divination"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+  { label = "island.7", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enduring Curiosity", count = 1, creature = true },
+  { zone = "hand", player = "P0", card = "Forest", count = 2 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+]

@@ -1,0 +1,249 @@
+# Theorist's Proxy {1}{U} Creature — Illusion 0/3
+# Flash
+# When this creature enters, empower Jace 3. (Put three loyalty counters on a
+# Jace token you control. If you don't control one, first create a blue Jace
+# planeswalker token with "[-1]: Surveil 1" and "[-3]: Draw a card.")
+# {U}, Sacrifice this creature: The next spell you cast this turn can't be
+# countered.
+#
+# Rulings (2026-08-21): empower Jace won't put loyalty counters on nontoken
+# Jace planeswalkers; if you control a Jace planeswalker token you can't
+# create a new one.
+
+[[scenarios]]
+name = "TP1 cast with no Jace token: a blue Jace token with 3 loyalty"
+active_player = 0
+script = [
+  { action = "cast", card = "Theorist's Proxy" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Theorist's Proxy"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Theorist's Proxy", count = 1, power = 0, toughness = 3 },
+  { zone = "battlefield", player = "P0", card = "Jace", count = 1, types = ["Planeswalker"], subtypes = ["Jace"], colors = ["U"], counters = { loyalty = 3 } },
+]
+
+[[scenarios]]
+name = "TP2 a second Proxy adds 3 loyalty to the existing Jace token"
+active_player = 0
+script = [
+  { action = "cast", card = "Theorist's Proxy" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Theorist's Proxy" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Theorist's Proxy", "Theorist's Proxy"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Theorist's Proxy", count = 2 },
+  { zone = "battlefield", player = "P0", card = "Jace", count = 1, counters = { loyalty = 6 } },
+]
+
+[[scenarios]]
+name = "TP3 a nontoken Jace is not empowered: a new token is made"
+active_player = 0
+script = [
+  { action = "cast", card = "Theorist's Proxy" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Theorist's Proxy"]
+battlefield = [
+  { label = "beleren", card = "Jace Beleren", counters = { loyalty = 3 } },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Jace Beleren", count = 1, counters = { loyalty = 3 } },
+  { zone = "battlefield", player = "P0", card = "Jace", count = 1, counters = { loyalty = 3 } },
+]
+
+[[scenarios]]
+name = "TP4 sacrificed: the next spell cast this turn can't be countered"
+active_player = 0
+script = [
+  { action = "activate", source = "proxy", ability = "{U}, Sacrifice" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Divination" },
+  { action = "cast", card = "Cancel", targets = ["divination"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Divination", label = "divination" }, "Cancel"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "proxy", card = "Theorist's Proxy" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+  { label = "island.7", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Theorist's Proxy", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Cancel", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 2 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+]
+
+[[scenarios]]
+name = "TP5 only the next spell: the second spell cast that turn is countered"
+active_player = 0
+script = [
+  { action = "activate", source = "proxy", ability = "{U}, Sacrifice" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Divination" },
+  { action = "cast", card = "Cancel", targets = ["divination"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Divination", label = "divination" }, "Cancel", "Memnite"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "proxy", card = "Theorist's Proxy" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+  { label = "island.7", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Cancel", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 3 },
+]
+
+[[scenarios]]
+name = "TP6 this turn only: a spell cast on a later turn is countered"
+active_player = 0
+script = [
+  { action = "activate", source = "proxy", ability = "{U}, Sacrifice" },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Divination" },
+  { action = "cast", card = "Cancel", targets = ["divination"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Divination", label = "divination" }, "Cancel"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "proxy", card = "Theorist's Proxy" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Cancel", count = 1 },
+  # only the turn-3 draw step
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "library", player = "P0", card = "Forest", count = 2 },
+]
+
+[[scenarios]]
+name = "TP7 the ability has no {T}: usable the turn the Proxy enters, flash lets it be cast on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Divination" },
+  { action = "cast", card = "Theorist's Proxy" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "proxy", ability = "{U}, Sacrifice" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Theorist's Proxy", label = "proxy" }, "Divination"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Theorist's Proxy", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Jace", count = 1, counters = { loyalty = 3 } },
+]
+
+[[scenarios]]
+name = "TP8 without {U} available the ability can't be activated"
+active_player = 0
+script = [
+  { action = "activate", source = "proxy", ability = "{U}, Sacrifice", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "proxy", card = "Theorist's Proxy" },
+  { label = "swamp.1", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Theorist's Proxy", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Theorist's Proxy", count = 0 },
+]

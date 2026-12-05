@@ -1,0 +1,95 @@
+# Pending scenarios for Wan Shi Tong, Librarian (see oracle/scenarios/wan-shi-tong-librarian.toml).
+#
+# WST5, WST6 harness-gap: neither runner can answer a library search.
+#   Phase runner: "stack did not resolve within 128 actions;
+#     waiting_for=SearchChoice { .. }" (no action answers SearchChoice).
+#   XMage runner: "choose_cards label p1.swamp matched 0 cards in the
+#     card-choice prompt"; without choose_cards: "Missing TARGET def ..
+#     TargetCardInLibrary".
+# Missing: a search-choice action in both runners. So "Whenever an opponent
+# searches their library, put a +1/+1 counter on Wan Shi Tong and draw a card"
+# is untested in the oracle.
+#
+# WST8 harness-gap: a refused cast of an X spell cannot be written. With `x`:
+# "script[0].expect cannot be combined with choice scripts"; without `x` both
+# runners fail with "cast of an X-cost spell requires x".
+
+[[scenarios]]
+name = "WST5 an opponent searching their own library gives a counter and a card"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "choose_cards", cards = ["p1.swamp"] },
+  { action = "activate", source = "wilds", ability = "{T}, Sacrifice" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "wst", card = "Wan Shi Tong, Librarian" },
+]
+
+[scenarios.setup.P1]
+library_top = [{ card = "Swamp", label = "p1.swamp" }, "Swamp", "Swamp"]
+battlefield = [
+  { label = "wilds", card = "Evolving Wilds" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Wan Shi Tong, Librarian", count = 1, power = 2, toughness = 2, counters = { "+1/+1" = 1 } },
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Swamp", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Evolving Wilds", count = 1 },
+]
+
+[[scenarios]]
+name = "WST6 its controller searching their own library does not trigger it"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["p0.swamp"] },
+  { action = "activate", source = "wilds", ability = "{T}, Sacrifice" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+library_top = [{ card = "Swamp", label = "p0.swamp" }, "Swamp", "Swamp"]
+battlefield = [
+  { label = "wst", card = "Wan Shi Tong, Librarian" },
+  { label = "wilds", card = "Evolving Wilds" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Wan Shi Tong, Librarian", count = 1, power = 1, toughness = 1, counters = {} },
+  { zone = "hand", player = "P0", card = "Swamp", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1 },
+  { zone = "library", player = "P0", card = "Swamp", count = 2 },
+]
+
+# WST8 is commented out because the loader rejects it and would stop the other
+# scenarios in this file from running.
+# [[scenarios]]
+# name = "WST8 X is paid for: X=1 can't be cast with two Islands"
+# active_player = 0
+# script = [
+#   { action = "cast", card = "Wan Shi Tong, Librarian", x = 1, expect = "refused" },
+# ]
+#
+# [scenarios.setup.P0]
+# hand = ["Wan Shi Tong, Librarian"]
+# battlefield = [
+#   { label = "island.1", card = "Island" },
+#   { label = "island.2", card = "Island" },
+# ]
+#
+# [scenarios.setup.P1]
+#
+# [scenarios.reach]
+# all = [
+#   { zone = "hand", player = "P0", card = "Wan Shi Tong, Librarian", count = 1 },
+#   { zone = "battlefield", player = "P0", card = "Wan Shi Tong, Librarian", count = 0 },
+# ]
