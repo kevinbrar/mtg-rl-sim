@@ -1,3 +1,25 @@
+## Patch 0057 — a loyalty ability of a permanent that is not a planeswalker (CR 606.3)
+
+- `can_activate_loyalty_ability_impl` (`game/planeswalker.rs`) no longer
+  requires `CoreType::Planeswalker`. CR 606.3 lets a player activate a loyalty
+  ability of "a permanent they control"; CR 606.2 says only that planeswalkers
+  normally have them. The battlefield, controller, main-phase/empty-stack,
+  once-per-turn, restriction and CR 606.6 loyalty-counter gates are unchanged,
+  and the CR 704.5i zero-loyalty action in `sba.rs` still applies to
+  planeswalkers only.
+- Class: any permanent that keeps loyalty abilities while it is not a
+  planeswalker — Kaito, Bane of Nightmares on his controller's turn (ruling
+  2024-09-20; the only Standard-legal case in the pinned card data), a
+  permanent equipped with Luxior, Giada's Gift, planeswalkers after Sarkhan
+  the Masterless's +1 (ruling 2019-05-03).
+- Test: `loyalty_ability_of_non_planeswalker.rs` (6 tests; 5 fail without the
+  `planeswalker.rs` change, the sixth pins the unchanged timing and controller
+  gates). The non-walker leg of
+  `quoted_granted_loyalty_ability_requires_sorcery_speed` pinned the removed
+  type check; it now asserts refusal outside a main phase and activation
+  inside one.
+- Runtime-only; no parser or card-data change.
+
 ## Patch 0038 — tracked-set zone-choice timing
 
 - Treat a non-target `ChangeZone` selection over an action-scoped

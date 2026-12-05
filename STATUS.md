@@ -1,3 +1,22 @@
+## Phase patch 0057: loyalty abilities of a permanent that is not a planeswalker, CR 606.3 (Kaito, Bane of Nightmares)
+
+
+**What was wrong.** `can_activate_loyalty_ability_impl` (`phase/crates/engine/src/game/planeswalker.rs`) refused any loyalty activation unless the object had `CoreType::Planeswalker`. Kaito, Bane of Nightmares is only a creature on his controller's turn, so none of his three loyalty abilities could ever be activated ("Action not allowed: Cannot activate loyalty ability"). CR 606.3 says "a loyalty ability of a permanent they control"; ruling 2024-09-20: "You can still activate Kaito's loyalty abilities." XMage was right.
+
+**Fix.** `phase-patches/0057-Activate-a-loyalty-ability-of-a-permanent-that-is-no.patch` removes the type check. Battlefield, controller, timing, once-per-turn, restriction and CR 606.6 loyalty-counter gates are unchanged; the zero-loyalty state-based action still applies to planeswalkers only. Runtime-only, no parser or card-data change. Class: Kaito (only Standard-legal case), Luxior, Giada's Gift, Sarkhan the Masterless +1.
+
+**Evidence (local, patched tree 988bc34 + 0001..0051 + 0057, card-data-1342e81a0, mage-bench 2e68eef).**
+- Kaito suite, phase-rs vs XMage: 11 matched, 0 triaged, 0 failed. Without patch 0057: 7 matched, 4 failed (K3, K8, K9, K13).
+- Moved from `oracle/planb-pending/`: K3, K8, K9, K13.
+- New test `loyalty_ability_of_non_planeswalker.rs`: 6 pass; 5 fail without the fix.
+- One existing unit test (`quoted_granted_loyalty_ability_requires_sorcery_speed`) pinned the removed check and was updated in the same patch.
+- Full engine suite `cargo test -p phase-engine --no-fail-fast`: 29,538 passed, 0 failed (floor 29,400).
+- `cargo fmt --all --check` (phase) and `cargo fmt --check` (root) clean; `cargo clippy -p phase-engine --all-targets -- -D warnings` and `cargo clippy --workspace -- -D warnings` exit 0.
+
+**Still open.** K5, K6, K7 need `choose_surveil` in the XMage runner (phase-rs now reaches them). K10 needs a non-active player's cast in the XMage runner and a refused cast with an illegal target. K16, K17 (ninjutsu) need a stop after declare blockers and an activation from hand. Not run: Forge, mutants, CI on the branch, patches 0052-0056 ordering, Luxior/Sarkhan by name in either engine.
+
+Numbers above are from the fix session's local runs (https://app.devin.ai/sessions/0ba20564014040d093265a8e9deeedb1); CI numbers are in the PR.
+
 ## Plan B: a scenario suite for every deck card (84 new suites)
 
 - 94 of the 95 distinct non-basic cards in the six decks now have a suite in `oracle/scenarios/`; Cavern of Souls has none (every scenario written for it needs a harness capability that is missing, `oracle/planb-pending/cavern-of-souls.toml`). The RL gate (DECISIONS 2026-12-04 K) is not met yet.
