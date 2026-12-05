@@ -1,0 +1,500 @@
+From 56b6e20579b378bad635f0ba4cc546468d193690 Mon Sep 17 00:00:00 2001
+From: kevinbrar2024 <kevinbrar2024@gmail.com>
+Date: Sat, 5 Dec 2026 04:48:14 +0000
+Subject: [PATCH] Give the equipped creature +1/+0 for each hone counter on its
+ Equipment (CR 122.1j, CR 613.4c)
+
+Co-Authored-By: Devin AI <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+---
+ crates/engine/src/analysis/resource.rs        |   4 +-
+ crates/engine/src/game/coverage.rs            |   1 +
+ crates/engine/src/game/effects/counters.rs    |   3 +
+ crates/engine/src/game/layers.rs              |  47 +++++
+ .../hone_counter_equipped_creature.rs         | 193 ++++++++++++++++++
+ crates/engine/tests/integration/main.rs       |   1 +
+ .../phase-ai/src/policies/effect_classify.rs  |   3 +
+ crates/phase-ast/src/types/counter.rs         |  63 ++++++
+ .../src/game_action_payload_guard.rs          |   1 +
+ 9 files changed, 315 insertions(+), 1 deletion(-)
+ create mode 100644 crates/engine/tests/integration/hone_counter_equipped_creature.rs
+
+diff --git a/crates/engine/src/analysis/resource.rs b/crates/engine/src/analysis/resource.rs
+index 16324ecf2..ced4f2573 100644
+--- a/crates/engine/src/analysis/resource.rs
++++ b/crates/engine/src/analysis/resource.rs
+@@ -6515,7 +6515,8 @@ fn generic_counter_is_growable(ct: &CounterType) -> bool {
+         | CounterType::Fade
+         | CounterType::Age
+         | CounterType::Shield
+-        | CounterType::Finality => false,
++        | CounterType::Finality
++        | CounterType::Hone => false,
+     }
+ }
+ 
+@@ -6592,6 +6593,7 @@ pub(crate) fn counter_is_beneficial_materializable(ct: &CounterType) -> bool {
+         | CounterType::Age
+         | CounterType::Shield
+         | CounterType::Finality
++        | CounterType::Hone
+         | CounterType::Keyword(_) => false,
+     }
+ }
+diff --git a/crates/engine/src/game/coverage.rs b/crates/engine/src/game/coverage.rs
+index 8a4fd8f2d..45c990ac3 100644
+--- a/crates/engine/src/game/coverage.rs
++++ b/crates/engine/src/game/coverage.rs
+@@ -11630,6 +11630,7 @@ fn oracle_line_mentions_counter_type(lower: &str, counter_type: &CounterType) ->
+         | CounterType::Age
+         | CounterType::Shield
+         | CounterType::Finality
++        | CounterType::Hone
+         | CounterType::Generic(_) => {
+             let needle = format!("{} counter", counter_type.as_str()).to_lowercase();
+             lower.contains(&needle)
+diff --git a/crates/engine/src/game/effects/counters.rs b/crates/engine/src/game/effects/counters.rs
+index eb3b2c84f..8459525d0 100644
+--- a/crates/engine/src/game/effects/counters.rs
++++ b/crates/engine/src/game/effects/counters.rs
+@@ -82,6 +82,7 @@ fn sync_derived_from_counters(obj: &mut GameObject, counter_type: &CounterType)
+         | CounterType::Age
+         | CounterType::Shield
+         | CounterType::Finality
++        | CounterType::Hone
+         | CounterType::Keyword(_)
+         | CounterType::Generic(_) => {}
+     }
+@@ -98,7 +99,9 @@ fn sync_derived_from_counters(obj: &mut GameObject, counter_type: &CounterType)
+ pub(crate) fn counter_type_affects_layers(counter_type: &CounterType) -> bool {
+     // CR 613.1: Recompute the continuous-effect layer system whenever a
+     // counter change can alter condition-gated effects.
++    // CR 122.1j: a hone counter feeds layer 7c of the equipped creature.
+     counter_type.power_toughness_delta().is_some()
++        || counter_type.attached_creature_power_delta().is_some()
+         || matches!(
+             counter_type,
+             CounterType::Loyalty
+diff --git a/crates/engine/src/game/layers.rs b/crates/engine/src/game/layers.rs
+index 079992820..5c6d748ef 100644
+--- a/crates/engine/src/game/layers.rs
++++ b/crates/engine/src/game/layers.rs
+@@ -7569,9 +7569,19 @@ pub(crate) fn apply_prototype_characteristics(
+ /// effects and before the 7d power/toughness switch (CR 613.4d). Applying it
+ /// after the switch would transpose asymmetric P/T counters (e.g. `+0/+1`,
+ /// `-1/-0`) onto the wrong axis.
++///
++/// CR 122.1j: Counters on an attached Equipment that modify the equipped
++/// creature (hone counters) are folded into that creature's power in the same
++/// step.
+ fn apply_pt_counter_modifications(state: &mut GameState, ids: impl IntoIterator<Item = ObjectId>) {
+     for id in ids {
++        let attached_power_delta = attached_equipment_counter_power_delta(state, id);
+         if let Some(obj) = state.objects.get_mut(&id) {
++            if attached_power_delta != 0 {
++                if let Some(ref mut p) = obj.power {
++                    *p = saturating_pt_add(*p, attached_power_delta);
++                }
++            }
+             if !has_positive_counters(&obj.counters) {
+                 continue;
+             }
+@@ -7603,6 +7613,43 @@ fn apply_pt_counter_modifications(state: &mut GameState, ids: impl IntoIterator<
+     }
+ }
+ 
++/// CR 122.1j + CR 613.4c: The power `id` gets from counters on the Equipment
++/// attached to it. The bonus belongs to the counter, not to an ability of the
++/// Equipment, so it does not depend on the Equipment's abilities; it needs the
++/// bearer to be an Equipment and `id` to be a creature at this point of the
++/// layer pass (types are final after layer 4, CR 613.1d).
++fn attached_equipment_counter_power_delta(state: &GameState, id: ObjectId) -> i32 {
++    let Some(creature) = state.objects.get(&id) else {
++        return 0;
++    };
++    if !creature.card_types.core_types.contains(&CoreType::Creature) {
++        return 0;
++    }
++    creature
++        .attachments
++        .iter()
++        .filter_map(|attachment_id| state.objects.get(attachment_id))
++        .filter(|equipment| {
++            // CR 301.5: only an Equipment on the battlefield attached to this
++            // object counts; a stale `attachments` entry gives nothing.
++            equipment.zone == Zone::Battlefield
++                && equipment.attached_to.and_then(|t| t.as_object()) == Some(id)
++                && equipment
++                    .card_types
++                    .subtypes
++                    .iter()
++                    .any(|s| s == "Equipment")
++        })
++        .flat_map(|equipment| equipment.counters.iter())
++        .fold(0i32, |total, (counter_type, count)| {
++            let Some(power) = counter_type.attached_creature_power_delta() else {
++                return total;
++            };
++            let count = crate::game::arithmetic::u32_to_i32_saturating(*count);
++            total.saturating_add(power.saturating_mul(count))
++        })
++}
++
+ /// Collect all active continuous effects from permanents on the battlefield.
+ /// CR 613.1: Gather all active continuous effects for layer evaluation.
+ fn gather_active_continuous_effects(
+diff --git a/crates/engine/tests/integration/hone_counter_equipped_creature.rs b/crates/engine/tests/integration/hone_counter_equipped_creature.rs
+new file mode 100644
+index 000000000..f5908c682
+--- /dev/null
++++ b/crates/engine/tests/integration/hone_counter_equipped_creature.rs
+@@ -0,0 +1,193 @@
++//! CR 122.1j + CR 613.4c: a hone counter on an Equipment gives +1/+0 to any
++//! creature that Equipment is attached to. The bonus comes from the counter,
++//! not from an ability of the Equipment (Dwalin, Weaponmaster rulings of
++//! 2026-06-29), so it applies on any Equipment, follows the Equipment when it
++//! moves, and ends when the Equipment is unattached or the counters are gone.
++
++use engine::game::combat::AttackTarget;
++use engine::game::effects::attach;
++use engine::game::layers::evaluate_layers;
++use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
++use engine::types::counter::{parse_counter_type, CounterType};
++use engine::types::identifiers::ObjectId;
++use engine::types::phase::Phase;
++use engine::types::player::PlayerId;
++
++const DWALIN: &str = "First strike\nWhenever Dwalin enters or attacks, put a hone counter on each Equipment you control. (Each hone counter on an Equipment grants +1/+0 to equipped creature.)";
++
++fn equipment(scenario: &mut GameScenario, owner: PlayerId, name: &str, oracle: &str) -> ObjectId {
++    scenario
++        .add_artifact_from_oracle(owner, name, oracle)
++        .with_subtypes(vec!["Equipment"])
++        .id()
++}
++
++/// The type the parser gives "hone counter", so the tests build on any engine.
++fn hone_type() -> CounterType {
++    parse_counter_type("hone")
++}
++
++fn hone(runner: &mut GameRunner, object: ObjectId, count: u32) {
++    let counters = &mut runner
++        .state_mut()
++        .objects
++        .get_mut(&object)
++        .unwrap()
++        .counters;
++    if count == 0 {
++        counters.remove(&hone_type());
++    } else {
++        counters.insert(hone_type(), count);
++    }
++    evaluate_layers(runner.state_mut());
++}
++
++fn pt(runner: &GameRunner, object: ObjectId) -> (Option<i32>, Option<i32>) {
++    let obj = &runner.state().objects[&object];
++    (obj.power, obj.toughness)
++}
++
++fn hone_count(runner: &GameRunner, object: ObjectId) -> u32 {
++    runner.state().objects[&object]
++        .counters
++        .get(&hone_type())
++        .copied()
++        .unwrap_or(0)
++}
++
++/// Dwalin's attack trigger, through the parser and the counter-placement
++/// pipeline: the counter lands on each Equipment P0 controls, the equipped
++/// creature's power rises with no further action, and combat damage uses it.
++#[test]
++fn dwalin_attack_trigger_hones_equipment_and_raises_the_equipped_creature() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    let dwalin = scenario
++        .add_creature_from_oracle(P0, "Dwalin, Weaponmaster", 2, 1, DWALIN)
++        .id();
++    let sword = equipment(&mut scenario, P0, "Sword", "Equipped creature gets +1/+1.");
++    let loose = equipment(&mut scenario, P0, "Loose", "");
++    let theirs = equipment(&mut scenario, P1, "Theirs", "");
++    let mut runner = scenario.build();
++    attach::attach_to(runner.state_mut(), sword, dwalin);
++    evaluate_layers(runner.state_mut());
++    assert_eq!(pt(&runner, dwalin), (Some(3), Some(2)));
++
++    runner.advance_to_combat();
++    runner
++        .declare_attackers(&[(dwalin, AttackTarget::Player(P1))])
++        .expect("Dwalin attacks");
++    runner.advance_until_stack_empty();
++
++    assert_eq!(hone_count(&runner, sword), 1);
++    assert_eq!(hone_count(&runner, loose), 1);
++    assert_eq!(hone_count(&runner, theirs), 0, "only Equipment you control");
++    assert_eq!(pt(&runner, dwalin), (Some(4), Some(2)));
++
++    runner.combat_damage();
++    assert_eq!(runner.life(P1), 16);
++}
++
++/// A second trigger adds a second counter, and each counter counts.
++#[test]
++fn a_second_attack_trigger_adds_to_an_already_honed_equipment() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    let dwalin = scenario
++        .add_creature_from_oracle(P0, "Dwalin, Weaponmaster", 2, 1, DWALIN)
++        .id();
++    let sword = equipment(&mut scenario, P0, "Sword", "Equipped creature gets +1/+1.");
++    let mut runner = scenario.build();
++    attach::attach_to(runner.state_mut(), sword, dwalin);
++    hone(&mut runner, sword, 1);
++    assert_eq!(pt(&runner, dwalin), (Some(4), Some(2)));
++
++    runner.advance_to_combat();
++    runner
++        .declare_attackers(&[(dwalin, AttackTarget::Player(P1))])
++        .expect("Dwalin attacks");
++    runner.advance_until_stack_empty();
++
++    assert_eq!(hone_count(&runner, sword), 2);
++    assert_eq!(pt(&runner, dwalin), (Some(5), Some(2)));
++    runner.combat_damage();
++    assert_eq!(runner.life(P1), 15);
++}
++
++/// The bonus is the counter's: an Equipment with no abilities gives it, an
++/// unattached one gives nothing, and it follows the Equipment at once.
++#[test]
++fn each_counter_counts_on_any_equipment_and_follows_the_attachment() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    let bears = scenario.add_creature(P0, "Bears", 2, 2).id();
++    let courser = scenario.add_creature(P0, "Courser", 3, 3).id();
++    let blank = equipment(&mut scenario, P0, "Blank", "");
++    let mut runner = scenario.build();
++
++    hone(&mut runner, blank, 2);
++    assert_eq!(pt(&runner, bears), (Some(2), Some(2)), "unattached");
++    assert_eq!(pt(&runner, blank), (None, None));
++
++    attach::attach_to(runner.state_mut(), blank, bears);
++    evaluate_layers(runner.state_mut());
++    assert_eq!(pt(&runner, bears), (Some(4), Some(2)));
++    assert_eq!(pt(&runner, courser), (Some(3), Some(3)));
++
++    attach::attach_to(runner.state_mut(), blank, courser);
++    evaluate_layers(runner.state_mut());
++    assert_eq!(pt(&runner, bears), (Some(2), Some(2)));
++    assert_eq!(pt(&runner, courser), (Some(5), Some(3)));
++
++    hone(&mut runner, blank, 1);
++    assert_eq!(pt(&runner, courser), (Some(4), Some(3)));
++    hone(&mut runner, blank, 0);
++    assert_eq!(pt(&runner, courser), (Some(3), Some(3)));
++}
++
++/// Two honed Equipment add up, beside the creature's own +1/+1 counter and
++/// the Equipment's printed bonus.
++#[test]
++fn counters_on_several_equipment_add_to_the_creatures_other_modifiers() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    let bears = scenario
++        .add_creature(P0, "Bears", 2, 2)
++        .with_plus_counters(1)
++        .id();
++    let axe = equipment(&mut scenario, P0, "Axe", "Equipped creature gets +2/+0.");
++    let blank = equipment(&mut scenario, P0, "Blank", "");
++    let mut runner = scenario.build();
++    attach::attach_to(runner.state_mut(), axe, bears);
++    attach::attach_to(runner.state_mut(), blank, bears);
++    hone(&mut runner, axe, 2);
++    hone(&mut runner, blank, 3);
++
++    assert_eq!(pt(&runner, bears), (Some(10), Some(3)));
++}
++
++/// CR 122.1j names a hone counter "on an Equipment": the same counter on the
++/// creature itself or on an Aura attached to it gives nothing.
++#[test]
++fn a_hone_counter_off_an_equipment_gives_nothing() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    let bears = scenario.add_creature(P0, "Bears", 2, 2).id();
++    let aura = scenario
++        .add_enchantment_from_oracle(P0, "Aura", "Enchant creature")
++        .with_subtypes(vec!["Aura"])
++        .id();
++    let mut runner = scenario.build();
++    attach::attach_to(runner.state_mut(), aura, bears);
++    hone(&mut runner, aura, 2);
++    hone(&mut runner, bears, 2);
++
++    assert_eq!(
++        runner.state().objects[&aura]
++            .attached_to
++            .and_then(|t| t.as_object()),
++        Some(bears),
++        "reach guard: the Aura is attached"
++    );
++    assert_eq!(pt(&runner, bears), (Some(2), Some(2)));
++}
+diff --git a/crates/engine/tests/integration/main.rs b/crates/engine/tests/integration/main.rs
+index ab55eb5d3..f09bc8219 100644
+--- a/crates/engine/tests/integration/main.rs
++++ b/crates/engine/tests/integration/main.rs
+@@ -110,6 +110,7 @@ mod graveyard_permission_announcement;
+ mod grim_repriser_restriction;
+ mod hellkite_tyrant_steal_artifacts_2906;
+ mod heroic_sacrifice_redirect;
++mod hone_counter_equipped_creature;
+ mod hunters_insight_combat_draw;
+ mod indoraptor_enrage_chosen_opponent;
+ mod innocent_bystander_whole_event_damage;
+diff --git a/crates/phase-ai/src/policies/effect_classify.rs b/crates/phase-ai/src/policies/effect_classify.rs
+index 1a2954133..2887cab85 100644
+--- a/crates/phase-ai/src/policies/effect_classify.rs
++++ b/crates/phase-ai/src/policies/effect_classify.rs
+@@ -73,6 +73,9 @@ fn counter_sign_polarity(counter_type: &CounterType) -> EffectPolarity {
+         // replace a destruction and prevent damage — so they are strictly
+         // beneficial to it.
+         CounterType::Shield => EffectPolarity::Beneficial,
++        // CR 122.1j: a hone counter only ever adds power to the creature its
++        // Equipment is attached to.
++        CounterType::Hone => EffectPolarity::Beneficial,
+         // CR 122.1d: a stun counter stops the permanent from untapping, a
+         // strict penalty on its controller.
+         CounterType::Stun => EffectPolarity::Harmful,
+diff --git a/crates/phase-ast/src/types/counter.rs b/crates/phase-ast/src/types/counter.rs
+index bc57b7c01..7763062a0 100644
+--- a/crates/phase-ast/src/types/counter.rs
++++ b/crates/phase-ast/src/types/counter.rs
+@@ -61,6 +61,11 @@ pub enum CounterType {
+     /// battlefield, exile it instead." Persistent (no counter removed, unlike
+     /// shield CR 122.1c). See `game::replacement::apply_finality_counter_replacement`.
+     Finality,
++    /// CR 122.1j: A hone counter on an Equipment gives +1/+0 to any creature
++    /// that Equipment is attached to. The bonus comes from the counter, not
++    /// from an ability of the Equipment, and applies in layer 7c (CR 613.4c).
++    /// See `game::layers::apply_pt_counter_modifications`.
++    Hone,
+     /// CR 122.1b: A keyword counter grants its keyword to the permanent (flying,
+     /// first strike, deathtouch, lifelink, ...). Uses the parameterless
+     /// `KeywordKind` discriminant — keyword counters never carry parameters
+@@ -108,6 +113,7 @@ impl CounterType {
+             CounterType::Age => Cow::Borrowed("age"),
+             CounterType::Shield => Cow::Borrowed("shield"),
+             CounterType::Finality => Cow::Borrowed("finality"),
++            CounterType::Hone => Cow::Borrowed("hone"),
+             CounterType::Keyword(kind) => KEYWORD_COUNTERS
+                 .iter()
+                 .find(|(_, k)| k == kind)
+@@ -147,6 +153,32 @@ impl CounterType {
+             | CounterType::Age
+             | CounterType::Shield
+             | CounterType::Finality
++            // CR 122.1j: a hone counter changes the equipped creature's
++            // power, never its bearer's (see `attached_creature_power_delta`).
++            | CounterType::Hone
++            | CounterType::Keyword(_)
++            | CounterType::Generic(_) => None,
++        }
++    }
++
++    /// CR 122.1j: The power a counter of this kind on an Equipment gives to
++    /// each creature that Equipment is attached to. `None` for every kind
++    /// that modifies only its own bearer or nothing at all.
++    pub fn attached_creature_power_delta(&self) -> Option<i32> {
++        match self {
++            CounterType::Hone => Some(1),
++            CounterType::Plus1Plus1
++            | CounterType::Minus1Minus1
++            | CounterType::PowerToughness { .. }
++            | CounterType::Loyalty
++            | CounterType::Defense
++            | CounterType::Stun
++            | CounterType::Lore
++            | CounterType::Time
++            | CounterType::Fade
++            | CounterType::Age
++            | CounterType::Shield
++            | CounterType::Finality
+             | CounterType::Keyword(_)
+             | CounterType::Generic(_) => None,
+         }
+@@ -174,6 +206,8 @@ impl CounterType {
+     /// - CR 714.3 + CR 714.4: `Lore` (Saga chapter progression / sacrifice SBA).
+     /// - CR 122.1h: `Finality` (death→exile redirect — a state-gating
+     ///   replacement, not a monotone pump).
++    /// - CR 122.1j: `Hone` (changes another object's power through the
++    ///   attachment, so it is not a pump of its bearer).
+     /// - CR 122.1b: `Keyword(_)` (grants a keyword).
+     /// - CR 122.1: `Generic(_)` (arbitrary tracked markers).
+     pub fn is_monotone_loop_resource(&self) -> bool {
+@@ -190,6 +224,7 @@ impl CounterType {
+             | CounterType::Age
+             | CounterType::Shield
+             | CounterType::Finality
++            | CounterType::Hone
+             | CounterType::Keyword(_)
+             | CounterType::Generic(_) => false,
+         }
+@@ -342,6 +377,7 @@ pub fn try_parse_counter_type(text: &str) -> Option<CounterType> {
+         "age" => return Some(CounterType::Age),
+         "shield" => return Some(CounterType::Shield),
+         "finality" => return Some(CounterType::Finality),
++        "hone" => return Some(CounterType::Hone),
+         _ => {}
+     }
+     if let Some((power, toughness)) = parse_power_toughness_counter(trimmed) {
+@@ -611,6 +647,33 @@ mod tests {
+         assert_eq!(CounterType::Finality.power_toughness_delta(), None);
+     }
+ 
++    #[test]
++    fn hone_counter_parses_serializes_and_modifies_only_the_attached_creature() {
++        // CR 122.1j: "hone" is a first-class counter type, not a Generic.
++        // Serialized key is byte-identical to the legacy Generic("hone").
++        assert_eq!(parse_counter_type("hone"), CounterType::Hone);
++        assert_eq!(parse_counter_type("hone counter"), CounterType::Hone);
++        assert_eq!(try_parse_counter_type("hone"), Some(CounterType::Hone));
++        assert_eq!(CounterType::Hone.as_str().as_ref(), "hone");
++        assert_eq!(
++            serde_json::to_string(&CounterType::Hone).unwrap(),
++            "\"hone\""
++        );
++        let back: CounterType = serde_json::from_str("\"hone\"").unwrap();
++        assert_eq!(back, CounterType::Hone);
++        assert_eq!(CounterType::Hone.power_toughness_delta(), None);
++        assert_eq!(CounterType::Hone.attached_creature_power_delta(), Some(1));
++        assert_eq!(
++            CounterType::Plus1Plus1.attached_creature_power_delta(),
++            None
++        );
++        assert_eq!(
++            CounterType::Generic("charge".to_string()).attached_creature_power_delta(),
++            None
++        );
++        assert!(!CounterType::Hone.is_monotone_loop_resource());
++    }
++
+     #[test]
+     fn monotone_loop_resource_partition_is_exhaustive_and_correct() {
+         use crate::types::keywords::KeywordKind;
+diff --git a/crates/server-core/src/game_action_payload_guard.rs b/crates/server-core/src/game_action_payload_guard.rs
+index 6b762564c..b306e7190 100644
+--- a/crates/server-core/src/game_action_payload_guard.rs
++++ b/crates/server-core/src/game_action_payload_guard.rs
+@@ -278,6 +278,7 @@ fn guard_counter_type_payload(field: &str, counter_type: &CounterType) -> Result
+         | CounterType::Age
+         | CounterType::Shield
+         | CounterType::Finality
++        | CounterType::Hone
+         | CounterType::Keyword(_) => {}
+     }
+     Ok(())
+-- 
+2.56.1
+

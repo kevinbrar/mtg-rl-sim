@@ -1,3 +1,22 @@
+## Phase patch 0052: hone counters on an Equipment give the equipped creature +1/+0, CR 122.1j (Dwalin, Weaponmaster)
+
+
+**What was wrong.** A hone counter on an Equipment gave the equipped creature nothing in phase-rs. The counter was placed correctly, but "hone" was an untyped generic counter and layer 7c only read counters on the creature itself, so CR 122.1j was never applied. XMage applies it and is right by the rules.
+
+**Fix.** `phase-patches/0052-Give-the-equipped-creature-1-0-for-each-hone-counter.patch`: `CounterType::Hone`, `CounterType::attached_creature_power_delta()`, and layer 7c adds +1/+0 per hone counter on each battlefield Equipment attached to the creature; hone counter changes now trigger a layer recompute. Applies to any Equipment, whatever put the counter there. Cards using it today: Dwalin, Weaponmaster and Sting, Bilbo's Sword.
+
+**Evidence.**
+- Dwalin suite, patched engine vs XMage: 9 matched, 0 triaged, 0 failed. Without patch 0052: 5 matched, 0 triaged, 4 failed (DW4, DW7, DW8, DW9).
+- DW4, DW7, DW8, DW9 moved from `oracle/planb-pending/` to `oracle/scenarios/dwalin-weaponmaster.toml` unchanged; the pending file is gone.
+- 5 new engine tests in `tests/integration/hone_counter_equipped_creature.rs`: 5 pass with the patch; 4 fail with `layers.rs` reverted.
+- `cargo test -p phase-engine`: 29,537 passed, 0 failed (floor 29,400).
+- `cargo fmt --check`, `cargo fmt --all --check`, `cargo clippy -p phase-engine --all-targets -- -D warnings`, `cargo clippy --workspace -- -D warnings`, `ruff format --check`, `ruff check`: all exit 0.
+- Sting with 3 hone counters equipped to Grizzly Bears (ad-hoc, not in the repo): 5/2 in XMage and patched phase-rs, 2/2 unpatched.
+
+**Still open.** Sting, Bilbo's Sword has no suite; its enters trigger is not checked against XMage. Mutants not run for this patch.
+
+Numbers above are from the fix session's local runs (https://app.devin.ai/sessions/71eae1b28bed477b9d876ad3fcf77c12); CI numbers are in the PR.
+
 ## Plan B: a scenario suite for every deck card (84 new suites)
 
 - 94 of the 95 distinct non-basic cards in the six decks now have a suite in `oracle/scenarios/`; Cavern of Souls has none (every scenario written for it needs a harness capability that is missing, `oracle/planb-pending/cavern-of-souls.toml`). The RL gate (DECISIONS 2026-12-04 K) is not met yet.
