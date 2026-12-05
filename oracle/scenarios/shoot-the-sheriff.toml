@@ -104,6 +104,188 @@ all = [
 ]
 
 [[scenarios]]
+name = "STS4 an Assassin is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["outlaw"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "outlaw", card = "Royal Assassin" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Royal Assassin", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Royal Assassin", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "STS5 a Mercenary is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["outlaw"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "outlaw", card = "Outcaster Greenblade" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Outcaster Greenblade", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Outcaster Greenblade", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "STS6 a Pirate is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["outlaw"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "outlaw", card = "Headstrong Brute" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Headstrong Brute", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Headstrong Brute", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "STS7 a Rogue is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["outlaw"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "outlaw", card = "Merfolk Looter" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Merfolk Looter", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Merfolk Looter", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "STS8 a Warlock is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["outlaw"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "outlaw", card = "Barrow Witches" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Barrow Witches", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Barrow Witches", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "STS10 with only outlaws on the battlefield the spell can't be cast"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+  { label = "own", card = "Hired Blade" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "a", card = "Royal Assassin" },
+  { label = "b", card = "Headstrong Brute" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Royal Assassin", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Headstrong Brute", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Hired Blade", count = 1 },
+]
+
+[[scenarios]]
 name = "STS11 a noncreature permanent is not a legal target"
 active_player = 0
 step = "precombat_main"
