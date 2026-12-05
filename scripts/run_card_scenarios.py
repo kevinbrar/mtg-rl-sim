@@ -1256,11 +1256,10 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
                 "sacrifice",
                 "alternative_cost",
                 "x",
-                "expect",
             } & action.keys():
                 raise ValueError(
-                    f"{context} cannot be combined with x, kicker, sacrifice, "
-                    "alternative_cost or expect"
+                    f"{context} cannot be combined with x, kicker, sacrifice or "
+                    "alternative_cost"
                 )
         if "sacrifice" in action:
             context = f"{name}: script[{index}].sacrifice"

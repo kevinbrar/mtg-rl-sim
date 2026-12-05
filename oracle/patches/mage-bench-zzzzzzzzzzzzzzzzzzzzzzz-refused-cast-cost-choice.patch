@@ -1,0 +1,57 @@
+diff --git a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+--- a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
++++ b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+@@ -452,13 +452,16 @@
+                             throw new IllegalArgumentException(
+                                     "cast.cost_choice must be \"first\" or \"second\"");
+                         }
+-                        if (hasX || expectRefused || action.has("kicker")
++                        if (hasX || action.has("kicker")
+                                 || action.has("sacrifice") || action.has("alternative_cost")) {
+                             throw new IllegalArgumentException(
+-                                    "cast.cost_choice cannot be combined with x, kicker, sacrifice, alternative_cost or expect");
++                                    "cast.cost_choice cannot be combined with x, kicker, sacrifice or alternative_cost");
+                         }
+                         // OrCost asks one yes/no: yes pays the first cost, no the second.
+-                        actingPlayer.addScenarioOptionalAnswer("first".equals(costChoice) ? "yes" : "no", null);
++                        // A refused cast answers it inside its own attempt.
++                        if (!expectRefused) {
++                            actingPlayer.addScenarioOptionalAnswer("first".equals(costChoice) ? "yes" : "no", null);
++                        }
+                     }
+                     if (hasX) {
+                         setChoice(actingPlayer, "X=" + x);
+@@ -486,7 +489,12 @@
+                     if (expectRefused) {
+                         scheduleExpectedRefusal(
+                                 actionIndex, "cast", card, source, null, scriptedTargets,
+-                                action.has("kicker") ? action.get("kicker").getAsBoolean() : null,
++                                action.has("kicker")
++                                        ? Boolean.valueOf(action.get("kicker").getAsBoolean())
++                                        : action.has("cost_choice")
++                                                ? Boolean.valueOf("first".equals(
++                                                        action.get("cost_choice").getAsString()))
++                                                : null,
+                                 turn, step, actingPlayer);
+                     } else if (source.equals("graveyard")) {
+                         scriptedTargets.forEach(actingPlayer::addTarget);
+@@ -891,7 +899,7 @@
+             String sourceZone,
+             String ability,
+             List<String> targets,
+-            Boolean kicker,
++            Boolean optionalAnswer,
+             int turn,
+             PhaseStep step,
+             TestPlayer actingPlayer) {
+@@ -905,8 +913,8 @@
+                     JsonObject before = result().getAsJsonObject("projection").deepCopy();
+                     boolean accepted;
+                     actingPlayer.beginScenarioExpectedRefusal(scriptIndex);
+-                    if (kicker != null) {
+-                        actingPlayer.addRefusalOptionalAnswer(kicker);
++                    if (optionalAnswer != null) {
++                        actingPlayer.addRefusalOptionalAnswer(optionalAnswer);
+                     }
+                     try {
+                         if (kind.equals("cast")) {
