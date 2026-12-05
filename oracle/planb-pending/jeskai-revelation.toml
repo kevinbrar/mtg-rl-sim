@@ -1,0 +1,181 @@
+# Jeskai Revelation {4}{U}{R}{W} Instant
+# Return target spell or permanent to its owner's hand. Jeskai Revelation
+# deals 4 damage to any target. Create two 1/1 white Monk creature tokens with
+# prowess. Draw two cards. You gain 4 life.
+#
+# Rulings (Scryfall, 2025-04-04):
+# - If a spell is returned to its owner's hand, it's removed from the stack
+#   and thus will not resolve. The spell isn't countered; it just no longer
+#   exists. This works even against a spell that can't be countered.
+# - If a copy of a spell is returned to its owner's hand, it's moved there,
+#   then it will cease to exist as a state-based action.
+# CR 702.108a: prowess gives +1/+1 until end of turn for a noncreature spell.
+# CR 115.1 / 601.2c: the first target must be a spell or a permanent.
+#
+# harness-gap, XMage runner (JRP1-JRP2): the XMage test player cannot pick a
+# permanent for TargetSpellOrPermanent ("You must implement target class
+# support in TestPlayer"), so no scenario that returns a permanent can run in
+# XMage. Phase passes JRP1-JRP2.
+# harness-gap, both runners (JRP3-JRP4): expect = "refused" cannot name one
+# illegal target while a legal one exists, and the caster's own lands are
+# always legal first targets.
+# Observed: JRP1-JRP2 Phase reaches every assertion; XMage "Targets list was
+# setup by addTarget with [@armodon, targetPlayer=PlayerB], but not used".
+# JRP3 Phase "refused cast target Some(Player(PlayerId(1))) is not legal for
+# slot 0" (the engine does not offer the player, the runner cannot record
+# that as a refusal); XMage "target definition [targetPlayer=PlayerB] is not
+# supported ... for target class TargetSpellOrPermanent". JRP4 the same shape.
+# harness-gap, validator: "one permanent as both targets (it is returned and
+# takes no damage)" would be targets = ["bears", "bears"], which the runner
+# rejects with "cast.targets cannot repeat labels"; not written as a scenario.
+
+[[scenarios]]
+name = "JRP1 returns an opponent's permanent, 4 damage to a player, two Monks, two cards, 4 life"
+active_player = 0
+script = [
+  { action = "cast", card = "Jeskai Revelation", targets = ["armodon", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "armodon", card = "Trained Armodon" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { player = "P0", life = 24 },
+  { zone = "hand", player = "P1", card = "Trained Armodon", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Trained Armodon", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1, colors = ["W"], types = ["Creature"], subtypes = ["Monk"] },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Jeskai Revelation", count = 1 },
+]
+
+[[scenarios]]
+name = "JRP2 returns its controller's own land to hand"
+active_player = 0
+script = [
+  { action = "cast", card = "Jeskai Revelation", targets = ["island.1", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 2, power = 1, toughness = 1, colors = ["W"], types = ["Creature"], subtypes = ["Monk"] },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Jeskai Revelation", count = 1 },
+]
+
+[[scenarios]]
+name = "JRP3 a player is not a legal first target"
+active_player = 0
+script = [
+  { action = "cast", card = "Jeskai Revelation", targets = ["@P1", "@P0"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Jeskai Revelation"]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Jeskai Revelation", count = 1 },
+  { player = "P1", life = 20 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Monk", count = 0 },
+]
+
+[[scenarios]]
+name = "JRP4 a card in a graveyard is not a legal first target"
+active_player = 0
+script = [
+  { action = "cast", card = "Jeskai Revelation", targets = ["dead", "@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Jeskai Revelation"]
+graveyard = [{ card = "Grizzly Bears", label = "dead" }]
+library_top = ["Grizzly Bears", "Walking Corpse", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Jeskai Revelation", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { player = "P1", life = 20 },
+]

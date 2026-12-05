@@ -1,0 +1,98 @@
+# We Say Thee Nay! {1}{U} Instant - Arcane
+# Teamwork 2 (As an additional cost to cast this spell, you may tap any number
+# of creatures you control with total power 2 or more.)
+# Counter target spell unless its controller pays {2}. Counter that spell
+# unless its controller pays {4} instead if this spell was cast using
+# teamwork.
+#
+# Scryfall lists no rulings for this card.
+# CR 118.12: "unless [player] pays". CR 701.6a: a countered spell goes to its
+# owner's graveyard. CR 601.2b/f: an additional cost is paid on top of the
+# mana cost, never in place of it.
+#
+# Every scenario in which the spell resolves is in
+# oracle/planb-pending/we-say-thee-nay.toml: the Phase runner has no answer
+# for the mana "unless pays" prompt and no runner scripts teamwork. Only the
+# cast restrictions run here.
+
+[[scenarios]]
+name = "WSN1 can't be cast with no spell on the stack, even with creatures to tap"
+active_player = 0
+script = [
+  { action = "cast", card = "We Say Thee Nay!", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = ["We Say Thee Nay!"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "We Say Thee Nay!", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "WSN2 teamwork is an additional cost, not an alternative: one Island is not enough"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["memnite"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "giant", card = "Hill Giant" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "We Say Thee Nay!"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "We Say Thee Nay!", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Hill Giant", count = 1, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "WSN3 needs blue mana: two Mountains are not enough with a spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["memnite"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "We Say Thee Nay!"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "We Say Thee Nay!", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
+]

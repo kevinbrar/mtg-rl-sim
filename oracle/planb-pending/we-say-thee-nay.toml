@@ -1,0 +1,289 @@
+# We Say Thee Nay! {1}{U} Instant - Arcane
+# Teamwork 2 (As an additional cost to cast this spell, you may tap any number
+# of creatures you control with total power 2 or more.)
+# Counter target spell unless its controller pays {2}. Counter that spell
+# unless its controller pays {4} instead if this spell was cast using
+# teamwork.
+#
+# Scryfall lists no rulings for this card.
+# CR 118.12: "unless [player] pays". CR 701.6a: a countered spell goes to its
+# owner's graveyard. CR 601.2b/f: an additional cost is paid on top of the
+# mana cost, never in place of it.
+#
+# harness-gap, Phase runner (WSNP1-WSNP4): the runner stops at the engine's
+# UnlessPayment { cost: Mana } prompt ("stack did not resolve within 128
+# actions; waiting_for=UnlessPayment"). XMage asks "Pay {2}?" as a yes/no,
+# answered here with choose_optional ("yes" pays, "no" declines); the Phase
+# runner needs the same answer for UnlessPayment.
+# harness-gap, both runners (WSNP5-WSNP8): `cast` has no field for teamwork
+# (whether to use it and which creatures to tap). XMage asks "Teamwork 2?"
+# first, answered here by the first choose_optional answer; the creatures to
+# tap would be teamwork = ["label", ...] on the cast, written as a comment.
+#
+# Observed (Phase 988bc34 + patches, XMage 2e68eef):
+# WSNP1-WSNP4, WSNP7: XMage reaches every assertion; Phase runner error above.
+# WSNP5-WSNP6: XMage "Found wrong choice command" at the creature pick;
+#   Phase runner error above, with cost {2} because teamwork was never offered.
+# WSNP8: XMage accepts the cast without teamwork ("expected refusal but cast
+#   was accepted"); Phase "refused cast consumed 0 of 1 scripted target slot(s)".
+# Whether Phase applies teamwork at all (taps creatures, raises {2} to {4}) is
+# NOT verified by any run.
+
+[[scenarios]]
+name = "WSNP1 no teamwork, controller has no mana left: the creature spell is countered"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "exile", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP2 no teamwork, controller has one spare mana: {2} can't be paid"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP3 no teamwork, controller pays {2}: the spell resolves"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 5, tapped = true },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP4 a spell that can't be countered resolves"
+active_player = 0
+script = [
+  { action = "cast", card = "Vexing Shusher" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["shusher"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+hand = [{ card = "Vexing Shusher", label = "shusher" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Vexing Shusher", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Vexing Shusher", count = 0 },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP5 teamwork: the creatures are tapped and three spare mana can't pay {4}"
+active_player = 0
+script = [
+  # on the We Say Thee Nay! cast: teamwork = ["bears"]
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["yes", "no"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "giant", card = "Hill Giant" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Hill Giant", count = 1, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = false },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP6 teamwork: controller pays {4} and the spell resolves"
+active_player = 0
+script = [
+  # on the We Say Thee Nay! cast: teamwork = ["bears"]
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["yes", "yes"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+  { label = "island.7", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "giant", card = "Hill Giant" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 7, tapped = true },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP7 teamwork is optional: with untapped creatures and no teamwork the cost stays {2}"
+active_player = 0
+script = [
+  # on the We Say Thee Nay! cast: teamwork = []
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no", "yes"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "giant", card = "Hill Giant" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Island", count = 5, tapped = true },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP8 teamwork needs total power 2: a cast that taps a lone 1/1 for teamwork is refused"
+active_player = 0
+script = [
+  # teamwork = ["sprite1"] on the refused cast
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["memnite"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "sprite1", card = "Zephyr Sprite" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "We Say Thee Nay!"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "We Say Thee Nay!", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1, tapped = false },
+]

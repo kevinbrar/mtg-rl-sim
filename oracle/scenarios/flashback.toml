@@ -1,0 +1,268 @@
+# Flashback {R} Instant
+# Target instant or sorcery card in your graveyard gains flashback until end
+# of turn. The flashback cost is equal to its mana cost. (You may cast that
+# card from your graveyard for its flashback cost. Then exile it.)
+#
+# Rulings (Scryfall, 2026-03-20):
+# - If a card with no mana cost gains flashback, it has no flashback cost. It
+#   can't be cast this way.
+# - A spell cast using flashback will always be exiled afterward, whether it
+#   resolves, is countered, or leaves the stack in some other way.
+# - You must still follow any timing restrictions and permissions, including
+#   those based on the card's type.
+# CR 702.34a, CR 118.6 (an unpayable cost), CR 115.1 (targets).
+
+[[scenarios]]
+name = "FB1 an instant in the graveyard gains flashback, is cast for its mana cost and is exiled"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["shock"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "shock", from = "graveyard", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+hand = ["Flashback"]
+graveyard = [{ label = "shock", card = "Shock" }]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { zone = "exile", player = "P0", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Flashback", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 2 },
+]
+
+[[scenarios]]
+name = "FB2 without Flashback the instant can't be cast from the graveyard"
+active_player = 0
+script = [
+  { action = "cast", card = "shock", from = "graveyard", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+hand = ["Flashback"]
+graveyard = [{ label = "shock", card = "Shock" }]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "hand", player = "P0", card = "Flashback", count = 1 },
+]
+
+[[scenarios]]
+name = "FB3 the flashback cost is the mana cost: {1}{U} is not castable with one Island left"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["twice"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "twice", from = "graveyard", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "island.1", card = "Island" },
+]
+hand = ["Flashback"]
+graveyard = [{ label = "twice", card = "Think Twice" }]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Think Twice", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Flashback", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "FB4 the flashback cost is the mana cost: {1}{R} is cast with two Mountains left"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["strike"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "strike", from = "graveyard", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+]
+hand = ["Flashback"]
+graveyard = [{ label = "strike", card = "Lightning Strike" }]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 17 },
+  { zone = "exile", player = "P0", card = "Lightning Strike", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Flashback", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 3 },
+]
+
+[[scenarios]]
+name = "FB5 a sorcery in the graveyard gains flashback and is cast in the main phase"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["divination"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "divination", from = "graveyard" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = ["Flashback"]
+graveyard = [{ label = "divination", card = "Divination" }]
+library_top = ["Grizzly Bears", "Memnite", "Walking Corpse"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Divination", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Flashback", count = 1 },
+]
+
+[[scenarios]]
+name = "FB6 a creature card in the graveyard is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "mountain.1", card = "Mountain" }]
+hand = ["Flashback"]
+graveyard = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Flashback", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "FB7 an instant in the opponent's graveyard is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["shock"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "mountain.1", card = "Mountain" }]
+hand = ["Flashback"]
+
+[scenarios.setup.P1]
+graveyard = [{ label = "shock", card = "Shock" }]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Flashback", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "FB8 a spell cast with flashback is exiled when it is countered"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["shock"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "shock", from = "graveyard", targets = ["@P1"] },
+  { action = "cast", card = "Cancel", targets = ["shock"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = ["Flashback", "Cancel"]
+graveyard = [{ label = "shock", card = "Shock" }]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "exile", player = "P0", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 0 },
+  { zone = "graveyard", card = "Cancel", count = 1 },
+]
+
+[[scenarios]]
+name = "FB9 a sorcery with flashback can't be cast while a spell is on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["divination"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "divination", from = "graveyard", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = ["Flashback", "Memnite"]
+graveyard = [{ label = "divination", card = "Divination" }]
+library_top = ["Grizzly Bears", "Hill Giant", "Walking Corpse"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Flashback", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", tapped = false, count = 3 },
+]
