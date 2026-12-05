@@ -1,0 +1,288 @@
+# Inspiring Vantage — Land
+# This land enters tapped unless you control two or fewer other lands.
+# {T}: Add {R} or {W}.
+#
+# Rulings (Scryfall, 2016-09-20): as your first, second or third land it enters
+# untapped; with three or more other lands it enters tapped. Lands entering at
+# the same time are not counted.
+# CR 614.1d: "enters tapped unless" is a replacement effect; it counts only
+# lands the player already controls. CR 106.1/605: each activation adds one mana
+# of one of the two colours.
+
+[[scenarios]]
+name = "IV1 first land (no other lands) enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Inspiring Vantage" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Inspiring Vantage", count = 0 },
+]
+
+[[scenarios]]
+name = "IV2 second land (one other land) enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Inspiring Vantage" }]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Inspiring Vantage", count = 0 },
+]
+
+[[scenarios]]
+name = "IV3 third land (two other lands) enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Inspiring Vantage" }]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Inspiring Vantage", count = 0 },
+]
+
+[[scenarios]]
+name = "IV4 fourth land (three other lands) enters tapped and gives no mana this turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Inspiring Vantage" }, "Raging Goblin"]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+  { label = "other.2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Inspiring Vantage", count = 0 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "IV5 five other lands enters tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Inspiring Vantage" }]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+  { label = "other.2", card = "Forest" },
+  { label = "other.3", card = "Forest" },
+  { label = "other.4", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Inspiring Vantage", count = 0 },
+]
+
+[[scenarios]]
+name = "IV6 opponent's lands and your nonland permanents are not other lands you control"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Inspiring Vantage" }]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "p1.land.0", card = "Forest" },
+  { label = "p1.land.1", card = "Forest" },
+  { label = "p1.land.2", card = "Forest" },
+  { label = "p1.land.3", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Inspiring Vantage", count = 0 },
+]
+
+[[scenarios]]
+name = "IV7 played untapped as the third land, taps for {R} the same turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Inspiring Vantage" }, "Raging Goblin"]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "IV8 taps for {R}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Raging Goblin"]
+battlefield = [
+  { label = "land", card = "Inspiring Vantage" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "IV9 taps for {W}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Savannah Lions"]
+battlefield = [
+  { label = "land", card = "Inspiring Vantage" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "IV10 does not tap for {U}, {B} or {G}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Zephyr Sprite", expect = "refused" },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Zephyr Sprite", "Typhoid Rats", "Llanowar Elves"]
+battlefield = [
+  { label = "land", card = "Inspiring Vantage" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "hand", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 0 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Llanowar Elves", count = 0 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "IV11 taps for one mana only: {R} is spent, a second spell is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Raging Goblin", "Savannah Lions"]
+battlefield = [
+  { label = "land", card = "Inspiring Vantage" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Inspiring Vantage", tapped = true, count = 1 },
+]

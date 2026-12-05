@@ -1,0 +1,444 @@
+# Dalkovan Encampment — Land
+# This land enters tapped unless you control a Swamp or a Mountain.
+# {T}: Add {W}.
+# {2}{W}, {T}: Whenever you attack this turn, create two 1/1 red Warrior
+# creature tokens that are tapped and attacking. Sacrifice them at the
+# beginning of the next end step.
+#
+# Rulings (Scryfall, 2025-04-04): you must already control a Swamp or Mountain
+# as it enters; the last ability creates a delayed triggered ability that
+# triggers each time you declare at least one attacker this turn, even if the
+# Encampment has left the battlefield, and not if you declare no attackers.
+# CR 305.6/205.3i: "a Swamp" is any land with the subtype, basic or not.
+# CR 508.4: tokens put onto the battlefield attacking were never declared.
+
+[[scenarios]]
+name = "DE1 no Swamp or Mountain enters tapped and gives no mana this turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Dalkovan Encampment" }, "Savannah Lions"]
+battlefield = [
+  { label = "other.0", card = "Island" },
+  { label = "other.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Dalkovan Encampment", count = 0 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "DE2 controlling a Swamp enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Dalkovan Encampment" }]
+battlefield = [
+  { label = "other.0", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Dalkovan Encampment", count = 0 },
+]
+
+[[scenarios]]
+name = "DE3 controlling a Mountain enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Dalkovan Encampment" }]
+battlefield = [
+  { label = "other.0", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Dalkovan Encampment", count = 0 },
+]
+
+[[scenarios]]
+name = "DE4 an opponent's Swamp and Mountain do not count"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Dalkovan Encampment" }]
+battlefield = [
+  { label = "other.0", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "p1.0", card = "Swamp" },
+  { label = "p1.1", card = "Mountain" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Dalkovan Encampment", count = 0 },
+]
+
+[[scenarios]]
+name = "DE5 a nonbasic land with the Swamp and Mountain types counts"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Dalkovan Encampment" }]
+battlefield = [
+  { label = "other.0", card = "Badlands" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Dalkovan Encampment", count = 0 },
+]
+
+[[scenarios]]
+name = "DE6 as the only land enters tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Dalkovan Encampment" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Dalkovan Encampment", count = 0 },
+]
+
+[[scenarios]]
+name = "DE7 played untapped beside a Swamp, taps for {W} the same turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Dalkovan Encampment" }, "Savannah Lions"]
+battlefield = [
+  { label = "swamp", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DE8 does not tap for {B}, {R}, {U} or {G}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+  { action = "cast", card = "Zephyr Sprite", expect = "refused" },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Typhoid Rats",
+  "Raging Goblin",
+  "Zephyr Sprite",
+  "Llanowar Elves",
+]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DE9 activated, then attacking creates two tapped attacking 1/1 red Warriors that deal damage"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{2}{W}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["courser"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+  { label = "plains", card = "Plains" },
+  { label = "forest", card = "Forest" },
+  { label = "island", card = "Island" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Warrior", count = 2, tapped = true, power = 1, toughness = 1, colors = ["R"], subtypes = ["Warrior"], creature = true },
+  { player = "P1", life = 15 },
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "DE11 without the activation an attack creates no Warriors"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["courser"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+  { label = "plains", card = "Plains" },
+  { label = "forest", card = "Forest" },
+  { label = "island", card = "Island" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Warrior", count = 0 },
+  { player = "P1", life = 17 },
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DE10 the Warriors are sacrificed at the beginning of the next end step (the attacker died in combat)"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{2}{W}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["courser"], through = "damage", blocks = [{ blocker = "wall", attacker = "courser" }] },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Island", "Island"]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+  { label = "plains", card = "Plains" },
+  { label = "forest", card = "Forest" },
+  { label = "island", card = "Island" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "wall", card = "Craw Wurm" }]
+library_top = ["Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Warrior", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Craw Wurm", count = 1 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "DE12 activated but no attack this turn: an attack on your next turn creates no Warriors"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{2}{W}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "attack", attackers = ["courser"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+  { label = "plains", card = "Plains" },
+  { label = "forest", card = "Forest" },
+  { label = "island", card = "Island" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Warrior", count = 0 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "DE13 two Encampments activated: one attack creates four Warriors"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{2}{W}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "land.2", ability = "{2}{W}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "order_triggers", player = "P0", resolve = ["whenever you attack this turn", "whenever you attack this turn"], only = "xmage" },
+  { action = "attack", attackers = ["courser"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+  { label = "land.2", card = "Dalkovan Encampment" },
+  { label = "plains.0", card = "Plains" },
+  { label = "plains.1", card = "Plains" },
+  { label = "forest.0", card = "Plains" },
+  { label = "forest.1", card = "Plains" },
+  { label = "island.0", card = "Plains" },
+  { label = "island.1", card = "Plains" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Warrior", count = 4, tapped = true },
+  { player = "P1", life = 13 },
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = true, count = 2 },
+]
+
+[[scenarios]]
+name = "DE14 the activation needs {2}{W} from other sources: with two other lands it is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{2}{W}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+  { label = "plains", card = "Plains" },
+  { label = "forest", card = "Forest" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DE15 a tapped Encampment cannot pay {T}: the activation is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{2}{W}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment", tapped = true },
+  { label = "plains", card = "Plains" },
+  { label = "forest", card = "Forest" },
+  { label = "island", card = "Island" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DE16 the activation needs {W}: three other lands with no white source are refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{2}{W}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Dalkovan Encampment" },
+  { label = "swamp", card = "Swamp" },
+  { label = "forest", card = "Forest" },
+  { label = "island", card = "Island" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dalkovan Encampment", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", tapped = false, count = 1 },
+]
