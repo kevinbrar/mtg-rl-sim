@@ -1,0 +1,42 @@
+# Fire Magic {R} Instant (FIN 136)
+# Tiered (Choose one additional cost.)
+# - Fire -- {0} -- Fire Magic deals 1 damage to each creature.
+# - Fira -- {2} -- Fire Magic deals 2 damage to each creature.
+# - Firaga -- {5} -- Fire Magic deals 3 damage to each creature.
+#
+# Rulings 2025-06-06: you choose exactly one mode as you cast the spell and
+# pay its additional cost; the mana value is 1 whichever mode is chosen.
+
+[[scenarios]]
+name = "FM2 with no mana Fire Magic can't be cast"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "own.golem", card = "Hexplate Golem" },
+  { label = "own.t1", card = "Memnite" },
+  { label = "own.t2", card = "Grizzly Bears" },
+  { label = "own.t3", card = "Centaur Courser" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "opp.golem", card = "Hexplate Golem" },
+  { label = "opp.t1", card = "Memnite" },
+  { label = "opp.t2", card = "Grizzly Bears" },
+  { label = "opp.t3", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Fire Magic", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+]

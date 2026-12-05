@@ -1,0 +1,219 @@
+# Requiting Hex -- scenarios the runners cannot express (kind: harness-gap).
+# Oracle: As an additional cost to cast this spell, you may blight 1. Destroy
+# target creature with mana value 2 or less. If this spell's additional cost
+# was paid, you gain 2 life. Rulings 2025-11-17 as in the suite header.
+#
+# Missing, Phase runner: a cast cannot accept an optional additional cost that
+# is not kicker (cast.kicker is rejected for this card, cast.cost_choice needs
+# an "A or B" cost) and there is no handler for WaitingFor::BlightChoice; the
+# cast always declines without consuming a choose_optional answer.
+# Missing, XMage runner: the "Blight 1?" chooseUse takes a choose_optional
+# answer, but the creature choice of BlightCost (TargetPermanent, not a
+# target) is not fed by choose_cards: "Missing CHOICE def ... PlayerA".
+# So RH1 (decline while a creature is controlled) runs in XMage only, and the
+# paid branch (RH2, RH3, RH7, RH8, RH9) runs in neither engine.
+
+[[scenarios]]
+name = "RH1 without blighting: destroys a mana value 2 creature and gains no life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Requiting Hex", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "own", card = "Centaur Courser" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1, counters = {} },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "RH2 blight 1 paid: a -1/-1 counter goes on the caster's creature, the target is destroyed and the caster gains 2"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["own"] },
+  { action = "cast", card = "Requiting Hex", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "own", card = "Centaur Courser" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1, counters = { "-1/-1" = 1 } },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { player = "P0", life = 22 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "RH3 the blighted creature may die from the counter; the spell still resolves and gains 2"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["own"] },
+  { action = "cast", card = "Requiting Hex", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "own", card = "Memnite" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { player = "P0", life = 22 },
+]
+
+[[scenarios]]
+name = "RH7 the blighted creature may itself be the target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["own"] },
+  { action = "cast", card = "Requiting Hex", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { player = "P0", life = 22 },
+]
+
+[[scenarios]]
+name = "RH8 blight paid but the target is gone on resolution: the counter stays and no life is gained"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["own"] },
+  { action = "cast", card = "Requiting Hex", targets = ["bears"] },
+  { action = "cast", card = "Shock", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Mountain" },
+  { label = "own", card = "Centaur Courser" },
+]
+hand = ["Requiting Hex", "Shock"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1, counters = { "-1/-1" = 1 } },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "RH9 the blight counter and a +1/+1 counter on the same creature remove each other"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["own"] },
+  { action = "cast", card = "Requiting Hex", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "own", card = "Centaur Courser", counters = { "+1/+1" = 1 } },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1, counters = {}, power = 3, toughness = 3 },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { player = "P0", life = 22 },
+]

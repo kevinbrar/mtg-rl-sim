@@ -1,0 +1,336 @@
+# Fire Magic -- scenarios the runners cannot express (kind: harness-gap).
+# Oracle: Tiered (Choose one additional cost.) Fire {0}: 1 damage to each
+# creature. Fira {2}: 2 damage to each creature. Firaga {5}: 3 damage to each
+# creature. Rulings 2025-06-06: exactly one mode is chosen as the spell is
+# cast and its additional cost is paid.
+#
+# Missing in both runners: a mode choice on `cast`. The Phase runner panics
+# with "SpellCast reached WaitingFor::ModeChoice but no .modes(..) were
+# declared" even when only Fire is payable, and CardScenarioProjectionTest
+# has no setModeChoice path. The field assumed below is `mode = <1-based
+# index>` on the cast action.
+
+[[scenarios]]
+name = "FM1 Fire ({0}): 1 damage to each creature, both players"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", mode = 1 },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "own.golem", card = "Hexplate Golem" },
+  { label = "own.t1", card = "Memnite" },
+  { label = "own.t2", card = "Grizzly Bears" },
+  { label = "own.t3", card = "Centaur Courser" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "opp.golem", card = "Hexplate Golem" },
+  { label = "opp.t1", card = "Memnite" },
+  { label = "opp.t2", card = "Grizzly Bears" },
+  { label = "opp.t3", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hexplate Golem", count = 1, damage = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hexplate Golem", count = 1, damage = 1 },
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Fire Magic", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "FM3 Fira ({2}): 2 damage to each creature and three lands are tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", mode = 2 },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+  { label = "land.6", card = "Mountain" },
+  { label = "own.golem", card = "Hexplate Golem" },
+  { label = "own.t1", card = "Memnite" },
+  { label = "own.t2", card = "Grizzly Bears" },
+  { label = "own.t3", card = "Centaur Courser" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "opp.golem", card = "Hexplate Golem" },
+  { label = "opp.t1", card = "Memnite" },
+  { label = "opp.t2", card = "Grizzly Bears" },
+  { label = "opp.t3", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hexplate Golem", count = 1, damage = 2 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hexplate Golem", count = 1, damage = 2 },
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Fire Magic", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 3, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 3, tapped = false },
+]
+
+[[scenarios]]
+name = "FM4 Firaga ({5}): 3 damage to each creature and six lands are tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", mode = 3 },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+  { label = "land.6", card = "Mountain" },
+  { label = "own.golem", card = "Hexplate Golem" },
+  { label = "own.t1", card = "Memnite" },
+  { label = "own.t2", card = "Grizzly Bears" },
+  { label = "own.t3", card = "Centaur Courser" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "opp.golem", card = "Hexplate Golem" },
+  { label = "opp.t1", card = "Memnite" },
+  { label = "opp.t2", card = "Grizzly Bears" },
+  { label = "opp.t3", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hexplate Golem", count = 1, damage = 3 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Hexplate Golem", count = 1, damage = 3 },
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Fire Magic", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 6, tapped = true },
+]
+
+[[scenarios]]
+name = "FM5 with six lands the cheapest tier may still be chosen"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", mode = 1 },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+  { label = "land.6", card = "Mountain" },
+  { label = "own.golem", card = "Hexplate Golem" },
+  { label = "own.t1", card = "Memnite" },
+  { label = "own.t2", card = "Grizzly Bears" },
+  { label = "own.t3", card = "Centaur Courser" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "opp.golem", card = "Hexplate Golem" },
+  { label = "opp.t1", card = "Memnite" },
+  { label = "opp.t2", card = "Grizzly Bears" },
+  { label = "opp.t3", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hexplate Golem", count = 1, damage = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hexplate Golem", count = 1, damage = 1 },
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Fire Magic", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 5, tapped = false },
+]
+
+[[scenarios]]
+name = "FM6 Fira is refused with only two lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", mode = 2, expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "own.golem", card = "Hexplate Golem" },
+  { label = "own.t1", card = "Memnite" },
+  { label = "own.t2", card = "Grizzly Bears" },
+  { label = "own.t3", card = "Centaur Courser" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "opp.golem", card = "Hexplate Golem" },
+  { label = "opp.t1", card = "Memnite" },
+  { label = "opp.t2", card = "Grizzly Bears" },
+  { label = "opp.t3", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Fire Magic", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "FM7 Firaga is refused with only five lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", mode = 3, expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+  { label = "own.golem", card = "Hexplate Golem" },
+  { label = "own.t1", card = "Memnite" },
+  { label = "own.t2", card = "Grizzly Bears" },
+  { label = "own.t3", card = "Centaur Courser" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "opp.golem", card = "Hexplate Golem" },
+  { label = "opp.t1", card = "Memnite" },
+  { label = "opp.t2", card = "Grizzly Bears" },
+  { label = "opp.t3", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Fire Magic", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 5, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "FM8 Fire with no creatures on the battlefield still resolves"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fire Magic", mode = 1 },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+]
+hand = ["Fire Magic"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Fire Magic", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 1, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]

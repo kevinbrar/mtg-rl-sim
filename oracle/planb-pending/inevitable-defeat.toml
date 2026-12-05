@@ -1,0 +1,43 @@
+# Inevitable Defeat -- scenario the runners cannot express (kind: harness-gap).
+# Oracle: Exile target nonland permanent. Its controller loses 3 life and you
+# gain 3 life. CR 704.5a: a player with 0 or less life loses the game.
+#
+# Missing: one script that both runners accept when the game ends while the
+# spell resolves. Phase needs the pass_until_resolved below; the XMage runner
+# then fails with "Player PlayerA must have 0 actions but found 1" because
+# the game is over before the queued pass is used. Without the pass XMage
+# reaches the assertions (P1 at 0 life and lost, P0 at 23) and Phase leaves
+# the spell on the stack.
+
+[[scenarios]]
+name = "ID6 at 3 life the target's controller loses the game"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 3
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", lost = true },
+  { player = "P0", lost = false },
+  { player = "P0", life = 23 },
+  { player = "P1", life = 0 },
+]

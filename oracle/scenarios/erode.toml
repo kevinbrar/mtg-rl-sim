@@ -1,0 +1,264 @@
+# Erode {W} Instant (SOS 15)
+# Destroy target creature or planeswalker. Its controller may search their
+# library for a basic land card, put it onto the battlefield tapped, then
+# shuffle.
+#
+# Ruling 2026-03-20: if the target is illegal as Erode tries to resolve, it
+# won't resolve and none of its effects will happen. No player will search
+# their library.
+# CR 701.8 / 702.12b: an indestructible target is not destroyed, but the rest
+# of the spell still happens (CR 608.2b applies only to illegal targets).
+#
+# The runners script choices for the active player only, so the searching
+# player is the caster wherever the search is answered; the libraries hold one
+# name besides the land so the shuffle cannot change the projection.
+
+[[scenarios]]
+name = "ER2 the controller may decline the search"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Erode", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Erode"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 2 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+]
+
+[[scenarios]]
+name = "ER5 the target is destroyed in response: Erode does not resolve and nobody searches"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Erode", targets = ["own"] },
+  { action = "cast", card = "Shock", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Mountain" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Erode", "Shock"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 2 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+]
+
+[[scenarios]]
+name = "ER6 a noncreature artifact is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Erode", targets = ["ingot"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+]
+hand = ["Erode"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "ingot", card = "Darksteel Ingot" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Erode", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Darksteel Ingot", count = 1 },
+]
+
+[[scenarios]]
+name = "ER7 an enchantment is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Erode", targets = ["glory"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+]
+hand = ["Erode"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "glory", card = "Glorious Anthem" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Erode", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Glorious Anthem", count = 1 },
+]
+
+[[scenarios]]
+name = "ER8 a land is not a legal target and with no creature or planeswalker Erode can't be cast"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Erode", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+]
+hand = ["Erode"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Erode", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "ER9 a player is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Erode", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+]
+hand = ["Erode"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Erode", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "ER12 destroys a planeswalker; its controller declines the search"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Erode", targets = ["jace"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "jace", card = "Jace Beleren" },
+]
+hand = ["Erode"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Jace Beleren", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Jace Beleren", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "ER13 an indestructible target is not destroyed and its controller is still asked"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Erode", targets = ["myr"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "myr", card = "Darksteel Myr" },
+]
+hand = ["Erode"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Darksteel Myr", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Darksteel Myr", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+]
