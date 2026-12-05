@@ -1,0 +1,281 @@
+# Meticulous Archive — Land — Plains Island
+# ({T}: Add {W} or {U}.)
+# This land enters tapped.
+# When this land enters, surveil 1. (Look at the top card of your library. You may
+# put it into your graveyard.)
+#
+# Scryfall lists no rulings for this card. CR 701.25a (surveil N: look at the top N
+# cards, put any number into the graveyard and the rest back on top), CR 701.25c
+# (surveil with an empty library looks at nothing), CR 603.3 (the enters trigger
+# uses the stack), CR 305.6 (basic land types grant the intrinsic mana ability).
+#
+# The surveil choice itself (MA-P1 graveyard, MA-P2 keep on top) is in
+# oracle/planb-pending/meticulous-archive.toml: the XMage runner has no
+# `choose_surveil` action. Scenarios here that play the land from hand use an
+# empty library, where surveil 1 looks at no card and asks nothing (CR 701.25c).
+
+
+[[scenarios]]
+name = "MA1 played from hand it enters tapped, costs no life and has both land types"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "archive" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Meticulous Archive", label = "archive" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", types = ["Land"], subtypes = ["Island", "Plains"], count = 1 },
+  { zone = "hand", player = "P0", card = "Meticulous Archive", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "MA2 entered tapped, it gives no {W} the turn it is played"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "archive" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Meticulous Archive", label = "archive" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "MA3 entered tapped, it gives no {U} the turn it is played"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "archive" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Meticulous Archive", label = "archive" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "MA4 untapped, it taps for {W}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = ["Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "MA5 untapped, it taps for {U}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = ["Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "MA6 untapped, it gives no {B}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = ["Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+]
+
+[[scenarios]]
+name = "MA7 untapped, it gives no {R}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = ["Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+]
+
+[[scenarios]]
+name = "MA8 untapped, it gives no {G}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = ["Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+]
+
+[[scenarios]]
+name = "MA9 it taps for one mana, a second spell can't be paid"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = ["Savannah Lions", "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+]
+
+[[scenarios]]
+name = "MA10 its Plains type lets Isolated Chapel enter untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = [{ card = "Isolated Chapel", label = "check" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Isolated Chapel", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "MA11 its Island type lets Sulfur Falls enter untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = [{ card = "Sulfur Falls", label = "check" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sulfur Falls", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "MA12 it has no other land type, Dragonskull Summit enters tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ card = "Meticulous Archive", label = "archive" }]
+hand = [{ card = "Dragonskull Summit", label = "check" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonskull Summit", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = false, count = 1 },
+]
