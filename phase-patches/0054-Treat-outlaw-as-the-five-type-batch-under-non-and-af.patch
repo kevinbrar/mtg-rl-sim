@@ -1,0 +1,270 @@
+From 3f5b54f0bd2123e748587fe76857fb91720e05a8 Mon Sep 17 00:00:00 2001
+From: kevinbrar2024 <kevinbrar2024@gmail.com>
+Date: Sat, 5 Dec 2026 05:00:19 +0000
+Subject: [PATCH] Treat outlaw as the five-type batch under 'non-' and
+ 'affinity for' (CR 700.12, CR 702.41a, CR 702.73a)
+
+'non-outlaw' parsed to Non(Subtype("Outlaw")) and 'affinity for outlaws'
+to Subtype("Outlaw"). Outlaw is not a creature type, so the first excluded
+nothing and the second counted nothing. Both now reuse the shared outlaw
+batch filter: AnyOf(Assassin, Mercenary, Pirate, Rogue, Warlock).
+
+Co-Authored-By: Devin AI <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+---
+ crates/engine/tests/integration/main.rs       |   1 +
+ .../tests/integration/outlaw_batch_filters.rs | 192 ++++++++++++++++++
+ crates/phase-ast/src/types/keywords.rs        |   8 +
+ .../phase-parser/src/parser/oracle_target.rs  |   7 +
+ 4 files changed, 208 insertions(+)
+ create mode 100644 crates/engine/tests/integration/outlaw_batch_filters.rs
+
+diff --git a/crates/engine/tests/integration/main.rs b/crates/engine/tests/integration/main.rs
+index ab55eb5d3..a93364f3b 100644
+--- a/crates/engine/tests/integration/main.rs
++++ b/crates/engine/tests/integration/main.rs
+@@ -210,6 +210,7 @@ mod ogre_battlecaster_8775;
+ mod ogre_marauder_defending_player_unless_sacrifice;
+ mod one_time_boon;
+ mod oracle_parser;
++mod outlaw_batch_filters;
+ mod ozolith_leaves_battlefield_counters;
+ mod pain_magnification_single_source_damage;
+ mod palisade_giant_redirect;
+diff --git a/crates/engine/tests/integration/outlaw_batch_filters.rs b/crates/engine/tests/integration/outlaw_batch_filters.rs
+new file mode 100644
+index 000000000..0f02350a9
+--- /dev/null
++++ b/crates/engine/tests/integration/outlaw_batch_filters.rs
+@@ -0,0 +1,192 @@
++//! CR 700.12: an outlaw is a permanent with the Assassin, Mercenary, Pirate,
++//! Rogue, or Warlock creature type. Outlaw is not itself a creature type, so
++//! "non-outlaw" and "affinity for outlaws" must test those five types.
++//! CR 702.73a: a changeling has every creature type, so it is an outlaw.
++
++use engine::game::casting::{can_cast_object_now, effective_spell_cost};
++use engine::game::scenario::{GameRunner, GameScenario, P0, P1};
++use engine::types::identifiers::ObjectId;
++use engine::types::keywords::Keyword;
++use engine::types::mana::{ManaCost, ManaCostShard, ManaType, ManaUnit};
++use engine::types::phase::Phase;
++use engine::types::zones::Zone;
++
++const SHOOT_THE_SHERIFF: &str = "Destroy target non-outlaw creature. (Assassins, Mercenaries, Pirates, Rogues, and Warlocks are outlaws. Everyone else is fair game.)";
++const NON_OUTLAW_SWEEP: &str = "This spell deals 2 damage to each non-outlaw creature.";
++const HELLSPUR_BRUTE: &str = "Affinity for outlaws (This spell costs {1} less to cast for each Assassin, Mercenary, Pirate, Rogue, and/or Warlock you control.)\nTrample";
++
++const OUTLAW_TYPES: [&str; 5] = ["Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"];
++
++fn mana(scenario: &mut GameScenario, mana_type: ManaType, count: usize) {
++    scenario.with_mana_pool(
++        P0,
++        (0..count)
++            .map(|_| ManaUnit::new(mana_type, ObjectId(0), false, vec![]))
++            .collect(),
++    );
++}
++
++/// CR 205.3m: the creature-type catalog a real game loads from the card
++/// database; CR 702.73a changelings are every type in it.
++fn load_creature_types(runner: &mut GameRunner) {
++    runner.state_mut().all_creature_types = OUTLAW_TYPES
++        .iter()
++        .chain(["Bear", "Human", "Shapeshifter", "Soldier"].iter())
++        .map(|subtype| subtype.to_string())
++        .collect();
++}
++
++fn black(generic: u32) -> ManaCost {
++    ManaCost::Cost {
++        shards: vec![ManaCostShard::Black],
++        generic,
++    }
++}
++
++/// Whether Shoot the Sheriff can be cast when the only creature is `subtypes`
++/// (plus changeling when `changeling`).
++fn sheriff_castable(subtypes: Vec<&str>, changeling: bool) -> bool {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    mana(&mut scenario, ManaType::Black, 2);
++    {
++        let mut creature = scenario.add_creature(P1, "Only Creature", 2, 2);
++        creature.with_subtypes(subtypes);
++        if changeling {
++            creature.with_keyword(Keyword::Changeling);
++        }
++    }
++    let spell = scenario
++        .add_spell_to_hand_from_oracle(P0, "Shoot the Sheriff", true, SHOOT_THE_SHERIFF)
++        .with_mana_cost(black(1))
++        .id();
++    let mut runner = scenario.build();
++    load_creature_types(&mut runner);
++    can_cast_object_now(runner.state(), P0, spell)
++}
++
++#[test]
++fn non_outlaw_target_excludes_each_outlaw_type() {
++    for outlaw in OUTLAW_TYPES {
++        assert!(
++            !sheriff_castable(vec!["Human", outlaw], false),
++            "{outlaw} is an outlaw and must not be a legal target"
++        );
++    }
++    assert!(sheriff_castable(vec!["Human", "Soldier"], false));
++    assert!(sheriff_castable(vec![], false));
++}
++
++#[test]
++fn non_outlaw_target_excludes_changelings() {
++    assert!(!sheriff_castable(vec!["Shapeshifter"], true));
++    assert!(sheriff_castable(vec!["Shapeshifter"], false));
++}
++
++#[test]
++fn non_outlaw_target_destroys_only_the_non_outlaw() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    mana(&mut scenario, ManaType::Black, 2);
++    let bear = scenario
++        .add_creature(P1, "Bear", 2, 2)
++        .with_subtypes(vec!["Bear"])
++        .id();
++    let rogue = scenario
++        .add_creature(P1, "Looter", 1, 1)
++        .with_subtypes(vec!["Merfolk", "Rogue"])
++        .id();
++    let spell = scenario
++        .add_spell_to_hand_from_oracle(P0, "Shoot the Sheriff", true, SHOOT_THE_SHERIFF)
++        .with_mana_cost(black(1))
++        .id();
++    let mut runner = scenario.build();
++
++    let outcome = runner.cast(spell).target_object(bear).resolve();
++    assert_eq!(outcome.zone_of(bear), Zone::Graveyard);
++    assert_eq!(outcome.zone_of(rogue), Zone::Battlefield);
++}
++
++#[test]
++fn non_outlaw_mass_damage_spares_outlaws() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    mana(&mut scenario, ManaType::Red, 2);
++    let outlaws: Vec<ObjectId> = OUTLAW_TYPES
++        .iter()
++        .map(|outlaw| {
++            scenario
++                .add_creature(P1, outlaw, 2, 2)
++                .with_subtypes(vec![outlaw])
++                .id()
++        })
++        .collect();
++    let changeling = scenario
++        .add_creature(P1, "Changeling", 2, 2)
++        .with_subtypes(vec!["Shapeshifter"])
++        .with_keyword(Keyword::Changeling)
++        .id();
++    let bear = scenario
++        .add_creature(P1, "Bear", 2, 2)
++        .with_subtypes(vec!["Bear"])
++        .id();
++    let own_soldier = scenario
++        .add_creature(P0, "Soldier", 2, 2)
++        .with_subtypes(vec!["Human", "Soldier"])
++        .id();
++    let spell = scenario
++        .add_spell_to_hand_from_oracle(P0, "Sweep", false, NON_OUTLAW_SWEEP)
++        .with_mana_cost(ManaCost::generic(2))
++        .id();
++    let mut runner = scenario.build();
++    load_creature_types(&mut runner);
++
++    let outcome = runner.cast(spell).resolve();
++    for outlaw in outlaws {
++        assert_eq!(outcome.zone_of(outlaw), Zone::Battlefield);
++    }
++    assert_eq!(outcome.zone_of(changeling), Zone::Battlefield);
++    assert_eq!(outcome.zone_of(bear), Zone::Graveyard);
++    assert_eq!(outcome.zone_of(own_soldier), Zone::Graveyard);
++}
++
++#[test]
++fn affinity_for_outlaws_counts_the_five_types_and_changelings() {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    // Three outlaws under P0's control: a Pirate, a Rogue Warlock (counted
++    // once), and a changeling. The Soldier and P1's Assassin don't count.
++    scenario
++        .add_creature(P0, "Pirate", 1, 1)
++        .with_subtypes(vec!["Human", "Pirate"]);
++    scenario
++        .add_creature(P0, "Rogue Warlock", 1, 1)
++        .with_subtypes(vec!["Rogue", "Warlock"]);
++    scenario
++        .add_creature(P0, "Changeling", 1, 1)
++        .with_subtypes(vec!["Shapeshifter"])
++        .with_keyword(Keyword::Changeling);
++    scenario
++        .add_creature(P0, "Soldier", 1, 1)
++        .with_subtypes(vec!["Human", "Soldier"]);
++    scenario
++        .add_creature(P1, "Assassin", 1, 1)
++        .with_subtypes(vec!["Assassin"]);
++    let brute = scenario
++        .add_creature_to_hand_from_oracle(P0, "Hellspur Brute", 5, 4, HELLSPUR_BRUTE)
++        .with_mana_cost(ManaCost::Cost {
++            shards: vec![ManaCostShard::Red],
++            generic: 4,
++        })
++        .id();
++    let mut runner = scenario.build();
++    load_creature_types(&mut runner);
++
++    assert_eq!(
++        effective_spell_cost(runner.state(), P0, brute),
++        Some(ManaCost::Cost {
++            shards: vec![ManaCostShard::Red],
++            generic: 1,
++        })
++    );
++}
+diff --git a/crates/phase-ast/src/types/keywords.rs b/crates/phase-ast/src/types/keywords.rs
+index c2c26cb0f..3fad19ea8 100644
+--- a/crates/phase-ast/src/types/keywords.rs
++++ b/crates/phase-ast/src/types/keywords.rs
+@@ -2580,6 +2580,14 @@ fn parse_affinity_type(s: &str) -> Option<TypedFilter> {
+                     return Some(filter);
+                 }
+             }
++            // CR 702.41a + CR 700.12: "affinity for outlaws" counts permanents
++            // with any of the five outlaw creature types. Outlaw is a batch,
++            // not a subtype.
++            if let Ok(("", batch @ TypeFilter::AnyOf(_))) =
++                super::text_grammar::parse_type_filter_word(&lower)
++            {
++                return Some(TypedFilter::new(batch));
++            }
+             // CR 702.41a + CR 205.3: otherwise the text is a subtype. Use the shared
+             // subtype parser first so irregular plurals such as "Elves" are
+             // canonicalized to their rules name ("Elf"). Unknown names are still
+diff --git a/crates/phase-parser/src/parser/oracle_target.rs b/crates/phase-parser/src/parser/oracle_target.rs
+index d563ca502..e2e877aa9 100644
+--- a/crates/phase-parser/src/parser/oracle_target.rs
++++ b/crates/phase-parser/src/parser/oracle_target.rs
+@@ -5190,6 +5190,13 @@ fn classify_negation(negated: &str) -> NegationResult {
+         return NegationResult::Prop(FilterProp::NotHistoric);
+     }
+ 
++    // CR 700.12: "non-outlaw" negates the outlaw batch (Assassin, Mercenary,
++    // Pirate, Rogue, Warlock). Outlaw is not a creature type, so it must not
++    // fall through to `Non(Subtype("Outlaw"))`, which no object ever has.
++    if let Ok(("", batch @ TypeFilter::AnyOf(_))) = nom_target::parse_type_filter_word(negated) {
++        return NegationResult::Type(TypeFilter::Non(Box::new(batch)));
++    }
++
+     match negated {
+         // Color negation — parallel to HasColor
+         "white" => NegationResult::Prop(FilterProp::NotColor {
+-- 
+2.56.1
+

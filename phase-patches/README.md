@@ -589,3 +589,24 @@ based on `988bc3412f5d4e475c1837fbc88062b14d1f5489`.
 - The kicker is priced against the kicked spell (`kicker_is_payable`), as the
   kicker announcement does, so Vine Gecko's reduction counts.
 - Runtime-only; no parser or card-data change.
+
+## Patch 0054 — outlaw is the five-type batch under "non-" and "affinity for" (CR 700.12, CR 702.41a)
+
+- `oracle_target.rs` `classify_negation`: "non-outlaw" now negates the shared
+  outlaw batch filter (`parse_type_filter_word` → `AnyOf(Assassin, Mercenary,
+  Pirate, Rogue, Warlock)`). Before, it fell through to
+  `Non(Subtype("Outlaw"))`; Outlaw is not a creature type (CR 205.3m), so the
+  filter excluded nothing.
+- `keywords.rs` `parse_affinity_type`: "affinity for outlaws" uses the same
+  batch filter instead of `Subtype("Outlaw")`, which counted nothing.
+- Regression: `outlaw_batch_filters.rs` (each outlaw type and a changeling are
+  illegal targets of "target non-outlaw creature", a non-outlaw is destroyed,
+  "each non-outlaw creature" damage spares outlaws, affinity for outlaws counts
+  three outlaws including a changeling).
+- Parser change; card data changes for exactly three of 36,406 records
+  generated from the same MTGJSON input with and without the patch: Shoot the
+  Sheriff, Caught in the Crossfire, Hellspur Brute. The card-data release
+  pinned in `ci/card-data.txt` predates this patch and must be regenerated
+  before CI's `xmage-diff` can match STS4–STS8 and STS10.
+- Not fixed here: Discreet Retreat's mana restriction still carries
+  `spell_type: "Outlaw"` (`ManaSpendRestriction`, a string-typed spell type).
