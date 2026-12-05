@@ -1,0 +1,174 @@
+# Tablet of Discovery — scenarios the harness cannot run (kind: harness-gap).
+#
+# "You may play that card this turn." The milled card starts in the library.
+# scripts/run_card_scenarios.py accepts an accepted `cast ... from = "graveyard"`
+# only for a card whose setup label is in the graveyard at setup
+# ("script[N].card must be a graveyard setup label"), and `play_land` has no
+# `from` field at all, so neither the cast nor the land play of the milled card
+# can be scripted. Not run in either engine.
+#
+# "{T}: Add {R}{R}. Spend this mana only to cast instant and sorcery spells."
+# used to pay (TD5, TD6, TD11): the XMage runner has no action that picks which
+# of a permanent's two mana abilities pays a cost. Its test player auto-pays
+# with the first one ({T}: Add {R}), so the cast fails with "Can't find ability
+# to activate command: Cast Lightning Strike". `choose_mana` names sources, not
+# abilities, and is Phase/Forge only. Phase ran all three and reached the
+# expected result. A one-off JUnit probe on the pinned XMage (not committed)
+# that called activateManaAbility("{T}: Add {R}{R}") first cast Lightning Strike
+# for 3 and did not offer Goblin Piker, so XMage itself agrees with Phase.
+# What is missing: an XMage-side way to choose the mana ability, for example
+# `choose_mana` with `ability = "{T}: Add {R}{R}"`.
+
+[[scenarios]]
+name = "TD1 cast, mill the top card, and cast that instant from the graveyard with the Tablet"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Tablet of Discovery" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "milled", from = "graveyard", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Tablet of Discovery", label = "tablet" },
+]
+library_top = [
+  { card = "Shock", label = "milled" },
+  { card = "Island", label = "next" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+  { zone = "library", player = "P0", card = "Shock", count = 0 },
+  { player = "P1", life = 18 },
+]
+
+
+[[scenarios]]
+name = "TD1b cast, mill a land, and play that land from the graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Tablet of Discovery" },
+  { action = "pass_until_resolved" },
+  { action = "play_land", card = "milled", from = "graveyard" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Tablet of Discovery", label = "tablet" },
+]
+library_top = [
+  { card = "Island", label = "milled" },
+  { card = "Shock", label = "next" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Island", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Island", count = 0 },
+  { zone = "library", player = "P0", card = "Shock", count = 1 },
+]
+[[scenarios]]
+name = "TD5 {T}: Add {R}{R} pays for a {1}{R} instant"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Lightning Strike", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Lightning Strike",
+]
+battlefield = [
+  { label = "tablet", card = "Tablet of Discovery" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Lightning Strike", count = 1 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "TD6 {T}: Add {R}{R} pays for a {1}{R} sorcery"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Volcanic Hammer", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Volcanic Hammer",
+]
+battlefield = [
+  { label = "tablet", card = "Tablet of Discovery" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Volcanic Hammer", count = 1 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "TD11 a Mountain and the restricted {R}{R} together pay for a {2}{R} instant"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fiery Temper", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Fiery Temper",
+]
+battlefield = [
+  { label = "tablet", card = "Tablet of Discovery" },
+  { label = "land.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Fiery Temper", count = 1 },
+  { player = "P1", life = 17 },
+]

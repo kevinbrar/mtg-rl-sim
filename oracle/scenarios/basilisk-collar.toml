@@ -1,0 +1,227 @@
+# Basilisk Collar {1} Artifact — Equipment
+# Equipped creature has deathtouch and lifelink.
+# Equip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)
+#
+# Scryfall lists no rulings. CR 702.2b (deathtouch), CR 702.15b (lifelink),
+# CR 702.6a (equip: your creature, sorcery timing), CR 301.5c + CR 704.5n (an
+# Equipment whose creature leaves stays on the battlefield unattached).
+
+[[scenarios]]
+name = "COL1 cast, equip, and unblocked combat damage gains that much life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Basilisk Collar" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Basilisk Collar", label = "collar" }]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", attached_to = "bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = true, count = 3 },
+  { player = "P0", life = 22 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "COL2 a 1/1 with the Collar kills its 3/3 blocker, gains 1, and leaves the Collar behind"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["memnite"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["memnite"], through = "damage", blocks = [{ blocker = "courser", attacker = "memnite" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "collar", card = "Basilisk Collar" },
+  { label = "memnite", card = "Memnite" },
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [{ label = "courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", count = 1 },
+  { player = "P0", life = 21 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "COL3 moving the Collar takes lifelink from the first creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["courser"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["courser", "bears"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "collar", card = "Basilisk Collar" },
+  { label = "courser", card = "Centaur Courser" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Plains" },
+  { label = "land.4", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", attached_to = "bears", count = 1 },
+  { player = "P0", life = 22 },
+  { player = "P1", life = 15 },
+]
+
+[[scenarios]]
+name = "COL4 the unequipped creature beside the Collar has neither keyword"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["memnite"], through = "damage", blocks = [{ blocker = "courser", attacker = "memnite" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "collar", card = "Basilisk Collar" },
+  { label = "memnite", card = "Memnite" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [{ label = "courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", damage = 1, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", attached_to = "bears", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "COL5 equip isn't offered when the only creature is an opponent's"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["courser"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "collar", card = "Basilisk Collar" },
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = false, count = 2 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", power = 3, toughness = 3, count = 1 },
+]
+
+[[scenarios]]
+name = "COL6 equip only as a sorcery: not offered while a spell is on the stack"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["bears"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Shock",
+]
+battlefield = [
+  { label = "collar", card = "Basilisk Collar" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = false, count = 2 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "COL7 equip can't be activated with one land for {2}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "collar", card = "Basilisk Collar" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = false, count = 1 },
+]

@@ -1,0 +1,228 @@
+# Skateboard {1} Artifact — Equipment
+# When this Equipment enters, tap target permanent.
+# Equipped creature gets +1/+0 and has haste.
+# Equip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)
+#
+# Scryfall lists no rulings. The trigger's target is any permanent and is not
+# optional (CR 603.3d): it may be a land or the Skateboard itself.
+
+[[scenarios]]
+name = "SK1 cast, tap an opponent's creature, equip a creature cast this turn, and it can use its {T} ability at once"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["courser"] },
+  { action = "cast", card = "Skateboard" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Prodigal Pyromancer" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "board", ability = "Equip {1}", targets = ["pyro"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "pyro", ability = "{T}", targets = ["memnite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Skateboard", label = "board" },
+  { card = "Prodigal Pyromancer", label = "pyro" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Skateboard", attached_to = "pyro", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", power = 2, toughness = 1, tapped = true, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "SK2 the trigger can tap an opponent's land"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["p1.land"] },
+  { action = "cast", card = "Skateboard" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Skateboard", label = "board" },
+]
+battlefield = [
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "p1.land", card = "Mountain" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Mountain", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Skateboard", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "SK3 the trigger can tap the Skateboard itself"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["board"] },
+  { action = "cast", card = "Skateboard" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Skateboard", label = "board" },
+]
+battlefield = [
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Skateboard", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "SK4 equipping a creature that was already here gives +1/+0"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "board", ability = "Equip {1}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "board", card = "Skateboard" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Skateboard", attached_to = "bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 2, count = 1 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "SK5 equip isn't offered when the only creature is an opponent's"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "board", ability = "Equip {1}", targets = ["courser"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "board", card = "Skateboard" },
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Skateboard", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "SK6 equip only as a sorcery: not offered while a spell is on the stack"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "activate", source = "board", ability = "Equip {1}", targets = ["bears"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Shock",
+]
+battlefield = [
+  { label = "board", card = "Skateboard" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Skateboard", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "SK7 without the Skateboard a creature cast this turn can't use its {T} ability"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Prodigal Pyromancer" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "pyro", ability = "{T}", targets = ["memnite"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Prodigal Pyromancer", label = "pyro" },
+]
+battlefield = [
+  { label = "board", card = "Skateboard" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", power = 1, toughness = 1, tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Skateboard", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+]

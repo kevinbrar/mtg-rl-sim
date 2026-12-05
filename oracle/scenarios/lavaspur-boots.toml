@@ -1,0 +1,189 @@
+# Lavaspur Boots {1} Artifact — Equipment
+# Equipped creature gets +1/+0 and has haste and ward {1}. (Whenever it becomes
+# the target of a spell or ability an opponent controls, counter it unless that
+# player pays {1}.)
+# Equip {1}
+#
+# Scryfall lists no rulings. CR 702.10b (haste), CR 702.21a (ward triggers only
+# for an opponent's spell or ability).
+
+[[scenarios]]
+name = "LB1 cast, equip a creature cast this turn, and it can use its {T} ability at once"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Lavaspur Boots" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Prodigal Pyromancer" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["pyro"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "pyro", ability = "{T}", targets = ["memnite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Lavaspur Boots", label = "boots" },
+  { card = "Prodigal Pyromancer", label = "pyro" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Lavaspur Boots", attached_to = "pyro", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", power = 2, toughness = 1, tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 5 },
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "LB2 without the Boots a creature cast this turn can't use its {T} ability"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Prodigal Pyromancer" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "pyro", ability = "{T}", targets = ["memnite"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Prodigal Pyromancer", label = "pyro" },
+]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", power = 1, toughness = 1, tapped = false, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "LB3 its controller's own spell doesn't trigger ward"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Shock",
+]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Lavaspur Boots", count = 1 },
+]
+
+[[scenarios]]
+name = "LB4 equip {1} can't be activated with no untapped land"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Forest", tapped = true },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Lavaspur Boots", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 2, toughness = 2, count = 1 },
+]
+
+[[scenarios]]
+name = "LB5 equip isn't offered when the only creature is an opponent's"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["courser"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Lavaspur Boots", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", power = 3, toughness = 3, count = 1 },
+]
+
+[[scenarios]]
+name = "LB6 the equipped creature attacks for +1"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Lavaspur Boots", attached_to = "bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 2, tapped = true, count = 1 },
+  { player = "P1", life = 17 },
+]

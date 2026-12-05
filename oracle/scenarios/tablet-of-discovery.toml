@@ -1,0 +1,219 @@
+# Tablet of Discovery {2}{R} Artifact
+# When this artifact enters, mill a card. You may play that card this turn.
+# {T}: Add {R}.
+# {T}: Add {R}{R}. Spend this mana only to cast instant and sorcery spells.
+#
+# Ruling 2026-03-20: if more than one card is milled by the first ability, any
+# of the milled cards may be played that turn. CR 106.6 (mana with a spending
+# restriction), CR 116.2a + CR 305.1 (playing a land from another zone).
+#
+# In the mana scenarios the Tablet is the only mana source, so the ability an
+# engine uses is forced by the cost.
+
+[[scenarios]]
+name = "TD2 exactly one card is milled and it stays in the graveyard if not played"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Tablet of Discovery" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Tablet of Discovery", label = "tablet" },
+]
+library_top = [
+  { card = "Shock", label = "milled" },
+  { card = "Lightning Strike", label = "next" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "library", player = "P0", card = "Lightning Strike", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Lightning Strike", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 3 },
+]
+
+[[scenarios]]
+name = "TD3 the permission covers only the milled card, not a card already in the graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Tablet of Discovery" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "old", from = "graveyard", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Tablet of Discovery", label = "tablet" },
+]
+graveyard = [
+  { card = "Shock", label = "old" },
+]
+library_top = [
+  { card = "Lightning Strike", label = "milled" },
+  { card = "Island", label = "next" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Lightning Strike", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "TD4 the permission ends with the turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Tablet of Discovery" },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "milled", from = "graveyard", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Tablet of Discovery", label = "tablet" },
+]
+library_top = [
+  { card = "Shock", label = "milled" },
+  { card = "Island", label = "next" },
+  { card = "Island", label = "next.2" },
+  { card = "Island", label = "next.3" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = false, count = 1 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "TD7 the restricted {R}{R} can't pay for a {1}{R} creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Goblin Piker", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Goblin Piker",
+]
+battlefield = [
+  { label = "tablet", card = "Tablet of Discovery" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Goblin Piker", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "TD8 {T}: Add {R} is unrestricted and pays for an {R} creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Raging Goblin",
+]
+battlefield = [
+  { label = "tablet", card = "Tablet of Discovery" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "TD9 the restricted {R}{R} can't pay for an activated ability costing {2}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "collar", ability = "Equip {2}", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "tablet", card = "Tablet of Discovery" },
+  { label = "collar", card = "Basilisk Collar" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Basilisk Collar", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "TD10 the Tablet makes at most {R}{R}: a {2}{R} instant can't be cast with it alone"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Fiery Temper", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Fiery Temper",
+]
+battlefield = [
+  { label = "tablet", card = "Tablet of Discovery" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Fiery Temper", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tablet of Discovery", tapped = false, count = 1 },
+  { player = "P1", life = 20 },
+]

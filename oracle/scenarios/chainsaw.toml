@@ -1,0 +1,277 @@
+# Chainsaw {1}{R} Artifact — Equipment
+# When this Equipment enters, it deals 3 damage to up to one target creature.
+# Whenever one or more creatures die, put a rev counter on this Equipment.
+# Equipped creature gets +X/+0, where X is the number of rev counters on this Equipment.
+# Equip {3}
+#
+# Scryfall lists no rulings. CR 603.2c: a "one or more" trigger fires once per
+# event, so creatures that die together give one counter and creatures that
+# die at different times give one each. CR 115.6: "up to one" may be zero.
+
+[[scenarios]]
+name = "CH1 the enters trigger kills a 3/3 and that death puts a rev counter on it"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["courser"] },
+  { action = "cast", card = "Chainsaw" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Chainsaw", label = "chainsaw" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", counters = { rev = 1 }, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 2 },
+]
+
+[[scenarios]]
+name = "CH2 the enters trigger deals exactly 3 to a 2/4, which lives, so no counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["spider"] },
+  { action = "cast", card = "Chainsaw" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Chainsaw", label = "chainsaw" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "spider", card = "Giant Spider" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", counters = { rev = 0 }, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Giant Spider", damage = 3, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Giant Spider", count = 0 },
+]
+
+[[scenarios]]
+name = "CH3 up to one target: the trigger may target nothing"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["@skip"] },
+  { action = "cast", card = "Chainsaw" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Chainsaw", label = "chainsaw" },
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", counters = { rev = 0 }, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", damage = 0, count = 1 },
+]
+
+[[scenarios]]
+name = "CH4 two creatures dying together in combat give one rev counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["mine"], through = "damage", blocks = [{ blocker = "theirs", attacker = "mine" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "chainsaw", card = "Chainsaw" },
+  { label = "mine", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "theirs", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", counters = { rev = 1 }, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "CH5 two creatures dying at different times give two rev counters"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["bears.1"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["bears.2"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Shock",
+  "Shock",
+]
+battlefield = [
+  { label = "chainsaw", card = "Chainsaw" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears.1", card = "Grizzly Bears" },
+  { label = "bears.2", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", counters = { rev = 2 }, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 2 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 2 },
+]
+
+[[scenarios]]
+name = "CH6 equipped creature gets +X/+0 for X rev counters and hits for that much"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "chainsaw", ability = "Equip {3}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "chainsaw", card = "Chainsaw", counters = { rev = 2 } },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", attached_to = "bears", counters = { rev = 2 }, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 4, toughness = 2, count = 1 },
+  { player = "P1", life = 16 },
+]
+
+[[scenarios]]
+name = "CH7 with no rev counters the equipped creature gets nothing"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "chainsaw", ability = "Equip {3}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "chainsaw", card = "Chainsaw" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", attached_to = "bears", counters = { rev = 0 }, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 3 },
+]
+
+[[scenarios]]
+name = "CH8 the equipped creature dying counts and leaves the Chainsaw behind"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "chainsaw", ability = "Equip {3}", targets = ["memnite"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["memnite"], through = "damage", blocks = [{ blocker = "courser", attacker = "memnite" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "chainsaw", card = "Chainsaw", counters = { rev = 1 } },
+  { label = "memnite", card = "Memnite" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", counters = { rev = 2 }, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", damage = 2, count = 1 },
+]
+
+[[scenarios]]
+name = "CH9 equip {3} can't be activated with two lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "chainsaw", ability = "Equip {3}", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "chainsaw", card = "Chainsaw" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Chainsaw", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 2 },
+]
