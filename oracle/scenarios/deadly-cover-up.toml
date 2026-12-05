@@ -1,0 +1,112 @@
+# Deadly Cover-Up {3}{B}{B} Sorcery
+# As an additional cost to cast this spell, you may collect evidence 6.
+# (Exile cards with total mana value 6 or greater from your graveyard.)
+# Destroy all creatures. If evidence was collected, exile a card from an
+# opponent's graveyard. Then search its owner's graveyard, hand, and library
+# for any number of cards with that name and exile them. That player
+# shuffles, then draws a card for each card exiled from their hand this way.
+#
+# Rulings (2024-02-02):
+# - If you exile a basic land card this way, you may leave any cards with
+#   that name in the zone they are in. You don't have to exile them all.
+# - If the cards in your graveyard have a total mana value less than the
+#   number specified, you can't choose to collect evidence.
+# - Once you begin to cast a spell that allows you to collect evidence as an
+#   additional cost, no player may take actions until you're done.
+
+[[scenarios]]
+name = "DC1 cannot be cast with four lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Deadly Cover-Up", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+graveyard = [
+  { label = "gy.shock", card = "Shock" },
+  { label = "gy.forest", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Deadly Cover-Up", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "DC2 cannot be cast with a single black source"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Deadly Cover-Up", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+graveyard = [
+  { label = "gy.shock", card = "Shock" },
+  { label = "gy.forest", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Deadly Cover-Up", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]

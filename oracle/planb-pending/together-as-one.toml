@@ -1,0 +1,150 @@
+# Together as One: scenarios that are NOT in oracle/scenarios/together-as-one.toml because they do not match
+# between phase-rs and XMage, or because the scenario language cannot express them.
+# The comment above each scenario gives the kind (engine-bug, xmage-bug, harness-gap),
+# what each engine did when it was run, and the rule or ruling.
+
+# harness-gap: an XMage suite cannot say which lands pay for a spell. choose_mana only names units of a
+# setup mana_pool (the loader rejects this script: "choose_mana.sources must name mana_pool sources")
+# and the XMage runner implements neither mana_pool nor choose_mana. Not run in either engine.
+# Ruling 2025-11-21 (converge counts colors of mana spent) is therefore only tested with boards where
+# every land must be tapped.
+[[scenarios]]
+name = "TO-P1 X counts colors of mana spent, not colors of lands controlled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_mana", player = "P0", sources = ["land.1", "land.2", "land.3", "land.4", "land.5", "land.6"] },
+  { action = "cast", card = "Together as One", targets = ["@P0", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Island" },
+  { label = "land.2", card = "Island" },
+  { label = "land.3", card = "Island" },
+  { label = "land.4", card = "Island" },
+  { label = "land.5", card = "Island" },
+  { label = "land.6", card = "Island" },
+  { label = "land.7", card = "Mountain" },
+  { label = "land.8", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { player = "P0", life = 21 },
+  { player = "P1", life = 19 },
+]
+
+# harness-gap: the loader rejects a repeated entry in cast.targets ("cast.targets cannot repeat labels"),
+# so one player cannot be named for both target slots. Not run in either engine.
+# Two damage then two life gained: P0 ends at 20.
+[[scenarios]]
+name = "TO-P2 the caster may be both the drawing player and the damaged target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P0", "@P0"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Plains" },
+  { label = "land.4", card = "Swamp" },
+  { label = "land.5", card = "Swamp" },
+  { label = "land.6", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 2 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+# harness-gap: Phase runner fails with "refused cast target ... is not legal for slot 1" instead of
+# recording a refusal, so a refusal that rests on one illegal target cannot be written.
+# XMage also fails: "Target: selected 0, more possible 2, TargetAnyTarget (Select any target (deal damage))".
+# Neither engine accepted the hexproof creature as a target; neither produced a refusal result.
+[[scenarios]]
+name = "TO-P3 a hexproof creature cannot be the damage target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P0", "opp.scout"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Island" },
+  { label = "land.2", card = "Island" },
+  { label = "land.3", card = "Island" },
+  { label = "land.4", card = "Island" },
+  { label = "land.5", card = "Island" },
+  { label = "land.6", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+battlefield = [
+  { label = "opp.scout", card = "Gladecover Scout" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Together as One", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Gladecover Scout", count = 1 },
+  { player = "P0", life = 20 },
+]

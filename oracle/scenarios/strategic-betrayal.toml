@@ -1,0 +1,98 @@
+# Strategic Betrayal {1}{B} Sorcery
+# Target opponent exiles a creature they control and their graveyard.
+#
+# Ruling (2023-11-10): The target opponent chooses which creature they control
+# to exile as Strategic Betrayal resolves. If that player doesn't control a
+# creature as Strategic Betrayal resolves, they'll simply exile their graveyard.
+#
+# CR 115.1 / 702.11b: the creature is chosen, not targeted, so hexproof does
+# not protect it. CR 102.3 / 115.1: only an opponent is a legal target.
+
+# Ruling 2023-11-10.
+[[scenarios]]
+name = "SB1 an opponent with no creature just exiles their graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+  { label = "gy.2", card = "Grizzly Bears" },
+]
+battlefield = [
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Shock", count = 1 },
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+[[scenarios]]
+name = "SB2 cannot be cast without black mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+]
+battlefield = [
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+]

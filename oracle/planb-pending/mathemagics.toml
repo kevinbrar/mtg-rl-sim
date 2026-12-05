@@ -1,0 +1,126 @@
+# Mathemagics: scenarios that are NOT in oracle/scenarios/mathemagics.toml because they do not match
+# between phase-rs and XMage, or because the scenario language cannot express them.
+# The comment above each scenario gives the kind (engine-bug, xmage-bug, harness-gap),
+# what each engine did when it was run, and the rule or ruling.
+
+# harness-gap: the loader rejects cast.x together with expect = "refused"
+# ("expect cannot be combined with choice scripts"), so a refusal for one given X cannot be written. Not run in either engine.
+# {X}{X}{U}{U} with X=1 is four mana; three Islands are not enough.
+[[scenarios]]
+name = "MM-P1 X=1 cannot be paid with three lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Mathemagics", x = 1, targets = ["@P0"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Mathemagics",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Mathemagics", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+]
+
+# harness-gap: Phase runner fails a refused cast of an X spell without x ("cast of an X-cost spell requires x")
+# and the loader rejects x together with expect = "refused", so no refusal can be written for an X spell.
+# XMage fails the same way: "cast of an X-cost spell requires x". No result from either engine.
+[[scenarios]]
+name = "MM-P2 cannot be cast with a single blue source"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Mathemagics", targets = ["@P0"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Mathemagics",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Mathemagics", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+]
+
+# harness-gap: the target player loses as the spell resolves. XMage ends the game there and fails
+# with "Player PlayerA must have 0 actions but found 1 ... waitStackResolved" (the pass_until_resolved
+# was never consumed); without pass_until_resolved Phase leaves the spell on the stack (reach false).
+# Phase alone with this script: reach true (P1 lost). XMage game log: "PlayerB lost the game due draw
+# from empty library".
+# CR 121.4, 704.5b: the fourth draw is from an empty library, so P1 loses.
+[[scenarios]]
+name = "MM-P3 X=2 against a three-card library decks the target player"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Mathemagics", x = 2, targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Mathemagics",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", lost = true },
+]

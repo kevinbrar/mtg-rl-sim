@@ -1,0 +1,152 @@
+# Stock Up: scenarios that are NOT in oracle/scenarios/stock-up.toml because they do not match
+# between phase-rs and XMage, or because the scenario language cannot express them.
+# The comment above each scenario gives the kind (engine-bug, xmage-bug, harness-gap),
+# what each engine did when it was run, and the rule or ruling.
+
+# harness-gap: XMage asks for the order of the bottomed cards (PlayerImpl.putCardsOnBottomOfLibrary,
+# one card-choice prompt per card but the last) and fails with "card-choice prompt arrived with an
+# empty choose_cards queue"; Phase orders them itself (WaitingFor::DigBottomOrder is not scripted) and
+# fails any extra group with "2 choose_cards group(s) were unconsumed when the script ended".
+# No single script runs in both. Run separately each engine gives the asserted result:
+# Phase with this script: reach true. XMage with two extra one-card groups: reach true, hand Divination, Shock;
+# library Forest, Mountain, Swamp, Swamp, Swamp.
+# The three bottomed cards share a name, so their order needs no script;
+# the ordered library projection must read Forest, Mountain, Swamp x3.
+[[scenarios]]
+name = "SU-P1 takes two of the top five, the other three go under the rest of the library"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["top.2", "top.4"] },
+  { action = "cast", card = "Stock Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Stock Up",
+]
+library_top = [
+  { label = "top.1", card = "Swamp" },
+  { label = "top.2", card = "Shock" },
+  { label = "top.3", card = "Swamp" },
+  { label = "top.4", card = "Divination" },
+  { label = "top.5", card = "Swamp" },
+  { label = "top.6", card = "Forest" },
+  { label = "top.7", card = "Mountain" },
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { zone = "hand", player = "P0", card = "Divination", count = 1 },
+  { zone = "hand", player = "P0", card = "Swamp", count = 0 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Stock Up", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3 },
+]
+
+# harness-gap: XMage asks for the order of the bottomed cards (PlayerImpl.putCardsOnBottomOfLibrary,
+# one card-choice prompt per card but the last) and fails with "card-choice prompt arrived with an
+# empty choose_cards queue"; Phase orders them itself (WaitingFor::DigBottomOrder is not scripted) and
+# fails any extra group with "2 choose_cards group(s) were unconsumed when the script ended".
+# No single script runs in both. Run separately each engine gives the asserted result:
+# Phase with this script: reach true. XMage with two extra one-card groups: reach true, hand Divination, Shock;
+# library Forest, Swamp, Swamp, Swamp.
+[[scenarios]]
+name = "SU-P2 the sixth card is not looked at and cannot be taken"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["top.1", "top.5"] },
+  { action = "cast", card = "Stock Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Stock Up",
+]
+library_top = [
+  { label = "top.1", card = "Shock" },
+  { label = "top.2", card = "Swamp" },
+  { label = "top.3", card = "Swamp" },
+  { label = "top.4", card = "Swamp" },
+  { label = "top.5", card = "Divination" },
+  { label = "top.6", card = "Forest" },
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { zone = "hand", player = "P0", card = "Divination", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { zone = "hand", player = "P0", card = "Swamp", count = 0 },
+]
+
+# harness-gap: "choose_bottom_order" does not exist; not run in either engine. No action scripts the
+# order of cards put on the bottom of the library ("in any order") in Phase: its DigBottomOrder prompt
+# is answered by the runner, not the script (XMage would take one choose_cards group per card). Wanted library after resolution, top first:
+# Forest, Mountain, Swamp, Plains.
+[[scenarios]]
+name = "SU-P3 the three bottomed cards go under the library in the order the player picks"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["top.2", "top.4"] },
+  { action = "choose_bottom_order", player = "P0", cards = ["top.5", "top.1", "top.3"] },
+  { action = "cast", card = "Stock Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Stock Up",
+]
+library_top = [
+  { label = "top.1", card = "Swamp" },
+  { label = "top.2", card = "Shock" },
+  { label = "top.3", card = "Plains" },
+  { label = "top.4", card = "Divination" },
+  { label = "top.5", card = "Mountain" },
+  { label = "top.6", card = "Forest" },
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { zone = "hand", player = "P0", card = "Divination", count = 1 },
+]

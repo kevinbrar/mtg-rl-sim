@@ -1,0 +1,289 @@
+# Together as One {6} Sorcery
+# Converge - Target player draws X cards, Together as One deals X damage to
+# any target, and you gain X life, where X is the number of colors of mana
+# spent to cast this spell.
+#
+# Rulings (2025-07-25):
+# - The maximum number of colors of mana you can spend to cast a spell is
+#   five. Colorless is not a color.
+# - If there are any alternative or additional costs to cast a spell with a
+#   converge ability, the mana spent to pay those costs will count.
+# - If you cast a spell with converge without spending any mana to cast it,
+#   the number of colors spent to cast it will be zero.
+# - If you copy a spell with a converge ability, no mana was spent to cast
+#   the copy.
+
+# Six lands of five colors: the sixth mana repeats a color, so X is 5, not 6.
+[[scenarios]]
+name = "TO1 five colors: caster draws five, opponent takes five, caster gains five"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P0", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Island" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Forest" },
+  { label = "land.6", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 5 },
+  { player = "P0", life = 25 },
+  { player = "P1", life = 15 },
+  { zone = "graveyard", player = "P0", card = "Together as One", count = 1 },
+  { zone = "hand", player = "P1", card = "Swamp", count = 0 },
+]
+
+[[scenarios]]
+name = "TO2 two colors: opponent draws two, two damage is marked on a creature, caster gains two"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P1", "opp.courser"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Island" },
+  { label = "land.2", card = "Island" },
+  { label = "land.3", card = "Island" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+  { label = "land.6", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+  "Swamp",
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P1", card = "Swamp", count = 2 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { player = "P0", life = 22 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, damage = 2 },
+]
+
+[[scenarios]]
+name = "TO3 three colors: three damage kills a 3/3"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P0", "opp.courser"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Island" },
+  { label = "land.2", card = "Island" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Swamp" },
+  { label = "land.5", card = "Mountain" },
+  { label = "land.6", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+  "Swamp",
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 3 },
+  { player = "P0", life = 23 },
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+]
+
+[[scenarios]]
+name = "TO4 one color: everything is one"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P0", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Island" },
+  { label = "land.2", card = "Island" },
+  { label = "land.3", card = "Island" },
+  { label = "land.4", card = "Island" },
+  { label = "land.5", card = "Island" },
+  { label = "land.6", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { player = "P0", life = 21 },
+  { player = "P1", life = 19 },
+  { zone = "graveyard", player = "P0", card = "Together as One", count = 1 },
+]
+
+# Ruling 2025-07-25: colorless is not a color.
+[[scenarios]]
+name = "TO5 colorless mana only: X is zero and nothing happens"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P0", "@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Wastes" },
+  { label = "land.2", card = "Wastes" },
+  { label = "land.3", card = "Wastes" },
+  { label = "land.4", card = "Wastes" },
+  { label = "land.5", card = "Wastes" },
+  { label = "land.6", card = "Wastes" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Together as One", count = 1 },
+]
+
+[[scenarios]]
+name = "TO6 cannot be cast with five lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Together as One", targets = ["@P0", "@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Together as One",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Island" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Together as One", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+]
