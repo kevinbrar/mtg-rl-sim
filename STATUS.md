@@ -1,6 +1,6 @@
 ## Card coverage before RL (K, 2026-12-04)
 
-- 9 of the 95 distinct non-basic cards in the six decks have a scenario suite; 86 do not. Every one gets an XMage- or Forge-checked suite before the RL environment is started (`DECISIONS.md`, 2026-12-04). Not started.
+- 10 of the 95 distinct non-basic cards in the six decks have a scenario suite; 85 do not. Every one gets an XMage- or Forge-checked suite before the RL environment is started (`DECISIONS.md`, 2026-12-04). Not started.
 
 ## A refused cast can script its "A or B" cost answer (harness; Bitter Triumph BT7–BT10)
 
