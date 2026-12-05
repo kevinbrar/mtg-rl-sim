@@ -1,0 +1,232 @@
+# Sunbillow Verge — Land
+# {T}: Add {W}.
+# {T}: Add {R}. Activate only if you control a Mountain or a Plains.
+#
+# Scryfall lists no rulings. Mana abilities cannot be scripted directly, so
+# each scenario makes the Verge the only untapped mana source and casts a
+# one-mana spell of the colour under test: Savannah Lions ({W}) or
+# Raging Goblin ({R}). The other lands start tapped, so they count for the
+# "you control" condition but cannot pay.
+#
+# CR 602.5b: an "Activate only if" restriction is checked when the ability is
+# activated. CR 605.1a: both abilities are mana abilities. CR 205.3i: the
+# condition looks at the land types Mountain and Plains, not at the basic supertype,
+# so a nonbasic land with one of those types satisfies it.
+
+[[scenarios]]
+name = "SV1 played from hand it enters untapped and taps for {W}"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Sunbillow Verge", label = "verge" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "SV2 with no Mountain or Plains the {R} ability cannot be activated"
+active_player = 0
+script = [
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Sunbillow Verge" },
+]
+hand = ["Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "SV3 controlling a Mountain the Verge taps for {R}"
+active_player = 0
+script = [
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Sunbillow Verge" },
+  { label = "basic", card = "Mountain", tapped = true },
+]
+hand = ["Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "SV4 controlling a Plains the Verge taps for {R}"
+active_player = 0
+script = [
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Sunbillow Verge" },
+  { label = "basic", card = "Plains", tapped = true },
+]
+hand = ["Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "SV5 with the condition met it still taps for {W}, and only once"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Sunbillow Verge" },
+  { label = "basic", card = "Mountain", tapped = true },
+]
+hand = ["Savannah Lions", "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "SV6 another basic land and the opponent's Mountain and Plains do not meet the condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Sunbillow Verge" },
+  { label = "other", card = "Forest", tapped = true },
+]
+hand = ["Raging Goblin"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "opp.1", card = "Mountain" },
+  { label = "opp.2", card = "Plains" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "SV7 a nonbasic land with the land type meets the condition (Plateau)"
+active_player = 0
+script = [
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Sunbillow Verge" },
+  { label = "dual", card = "Plateau", tapped = true },
+]
+hand = ["Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "SV8 played beside a Plains it taps for {R} the turn it enters"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "basic", card = "Plains", tapped = true },
+]
+hand = [{ card = "Sunbillow Verge", label = "verge" }, "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "SV9 two Verges do not meet each other's condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge.1", card = "Sunbillow Verge" },
+  { label = "verge.2", card = "Sunbillow Verge" },
+]
+hand = ["Raging Goblin", "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Sunbillow Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+]

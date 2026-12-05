@@ -1,0 +1,232 @@
+# Bleachbone Verge — Land
+# {T}: Add {B}.
+# {T}: Add {W}. Activate only if you control a Plains or a Swamp.
+#
+# Scryfall lists no rulings. Mana abilities cannot be scripted directly, so
+# each scenario makes the Verge the only untapped mana source and casts a
+# one-mana spell of the colour under test: Typhoid Rats ({B}) or
+# Savannah Lions ({W}). The other lands start tapped, so they count for the
+# "you control" condition but cannot pay.
+#
+# CR 602.5b: an "Activate only if" restriction is checked when the ability is
+# activated. CR 605.1a: both abilities are mana abilities. CR 205.3i: the
+# condition looks at the land types Plains and Swamp, not at the basic supertype,
+# so a nonbasic land with one of those types satisfies it.
+
+[[scenarios]]
+name = "BV1 played from hand it enters untapped and taps for {B}"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Bleachbone Verge", label = "verge" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "BV2 with no Plains or Swamp the {W} ability cannot be activated"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Bleachbone Verge" },
+]
+hand = ["Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "BV3 controlling a Plains the Verge taps for {W}"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Bleachbone Verge" },
+  { label = "basic", card = "Plains", tapped = true },
+]
+hand = ["Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "BV4 controlling a Swamp the Verge taps for {W}"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Bleachbone Verge" },
+  { label = "basic", card = "Swamp", tapped = true },
+]
+hand = ["Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "BV5 with the condition met it still taps for {B}, and only once"
+active_player = 0
+script = [
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Bleachbone Verge" },
+  { label = "basic", card = "Plains", tapped = true },
+]
+hand = ["Typhoid Rats", "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "BV6 another basic land and the opponent's Plains and Swamp do not meet the condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Bleachbone Verge" },
+  { label = "other", card = "Forest", tapped = true },
+]
+hand = ["Savannah Lions"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "opp.1", card = "Plains" },
+  { label = "opp.2", card = "Swamp" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "BV7 a nonbasic land with the land type meets the condition (Scrubland)"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Bleachbone Verge" },
+  { label = "dual", card = "Scrubland", tapped = true },
+]
+hand = ["Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "BV8 played beside a Swamp it taps for {W} the turn it enters"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "basic", card = "Swamp", tapped = true },
+]
+hand = [{ card = "Bleachbone Verge", label = "verge" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "BV9 two Verges do not meet each other's condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge.1", card = "Bleachbone Verge" },
+  { label = "verge.2", card = "Bleachbone Verge" },
+]
+hand = ["Savannah Lions", "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Bleachbone Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+]
