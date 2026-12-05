@@ -603,10 +603,10 @@ based on `988bc3412f5d4e475c1837fbc88062b14d1f5489`.
   illegal targets of "target non-outlaw creature", a non-outlaw is destroyed,
   "each non-outlaw creature" damage spares outlaws, affinity for outlaws counts
   three outlaws including a changeling).
-- Parser change; card data changes for exactly three of 36,406 records
+- Parser change; card data changes for exactly three records
   generated from the same MTGJSON input with and without the patch: Shoot the
   Sheriff, Caught in the Crossfire, Hellspur Brute. The card-data release
   pinned in `ci/card-data.txt` predates this patch and must be regenerated
   before CI's `xmage-diff` can match STS4–STS8 and STS10.
-- Not fixed here: Discreet Retreat's mana restriction still carries
+- Not changed and not tested here: Discreet Retreat's mana restriction carries
   `spell_type: "Outlaw"` (`ManaSpendRestriction`, a string-typed spell type).
