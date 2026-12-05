@@ -9,10 +9,9 @@
 # (surveil with an empty library looks at nothing), CR 603.3 (the enters trigger
 # uses the stack), CR 305.6 (basic land types grant the intrinsic mana ability).
 #
-# The surveil choice itself (MA-P1 graveyard, MA-P2 keep on top) is in
-# oracle/planb-pending/meticulous-archive.toml: the XMage runner has no
-# `choose_surveil` action. Scenarios here that play the land from hand use an
-# empty library, where surveil 1 looks at no card and asks nothing (CR 701.25c).
+# MA-P1..MA-P3 answer the surveil with `choose_surveil` (graveyard / keep on
+# top). The other scenarios that play the land from hand use an empty library,
+# where surveil 1 looks at no card and asks nothing (CR 701.25c).
 
 
 [[scenarios]]
@@ -278,4 +277,87 @@ hand = [{ card = "Dragonskull Summit", label = "check" }]
 all = [
   { zone = "battlefield", player = "P0", card = "Dragonskull Summit", tapped = true, count = 1 },
   { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "MA-P1 enters tapped and surveil 1 puts the top card into the graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "archive" },
+  { action = "choose_surveil", player = "P0", cards = ["top"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Meticulous Archive", label = "archive" }]
+library_top = [{ label = "top", card = "Grizzly Bears" }, { label = "second", card = "Memnite" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "library", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 0 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "MA-P2 surveil 1 may leave the top card on the library"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "archive" },
+  { action = "choose_surveil", player = "P0", cards = [] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Meticulous Archive", label = "archive" }]
+library_top = [{ label = "top", card = "Grizzly Bears" }, { label = "second", card = "Memnite" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "library", player = "P0", card = "Memnite", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "MA-P3 surveil looks at one card only and the surveilled card is not drawn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "archive" },
+  { action = "choose_surveil", player = "P0", cards = ["top"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Meticulous Archive", label = "archive" }, "Savannah Lions"]
+library_top = [{ label = "top", card = "Grizzly Bears" }, { label = "second", card = "Memnite" }, { label = "third", card = "Ornithopter" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Meticulous Archive", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 0 },
+  { zone = "library", player = "P0", card = "Memnite", count = 1 },
+  { zone = "library", player = "P0", card = "Ornithopter", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
 ]

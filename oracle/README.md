@@ -49,11 +49,17 @@ the library, and the other looked-at cards stay on top in their current order
 (`cards = []` keeps everything). Neither order is scriptable: kept cards and
 bottomed cards both keep the order in which they were looked at, whatever
 the order of `cards`. A scry with no cards to look at takes no entry.
-A scry with no `choose_scry` entry fails in both runners, a `choose_scry`
-entry cannot answer a surveil (or the reverse) in Phase (Forge keeps separate
-queues and does not check the order between the two), and the loader
-rejects `choose_scry` outside Forge-oracle suites because the XMage runner
-does not implement it. In Phase, a resolution step ends only at a priority
+`choose_surveil` has the same shape: `cards` lists the labels put into the
+graveyard. Both are per-player FIFOs with one entry per prompt, in Phase,
+XMage and Forge. A scry or surveil with no entry fails in every runner, as
+do an entry nothing asked for, a label that was not looked at, and an entry
+for the other player. A `choose_scry` entry cannot answer a surveil (or the
+reverse) in Phase and XMage (Forge keeps separate queues and does not check
+the order between the two), and there a `choose_cards` group cannot answer
+either.
+XMage also asks for the order of two or more cards kept on top or put on the
+bottom; its runner answers those prompts itself in looked-at order, and only
+inside a scry or surveil. In Phase, a resolution step ends only at a priority
 window or a finished game; any other prompt left open fails the scenario.
 A `play_land` action may answer the land's "as this land enters" prompts:
 `land_type` names the basic land type and `pay_life` (a boolean) accepts or

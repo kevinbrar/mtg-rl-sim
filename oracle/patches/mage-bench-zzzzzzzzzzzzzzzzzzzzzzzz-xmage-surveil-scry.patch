@@ -1,0 +1,232 @@
+diff --git a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+index 0ff94dd5ca..8a31f95430 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
++++ b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+@@ -147,6 +147,14 @@ public class TestPlayer implements Player {
+     private final Deque<String> activeTriggerPlacement = new ArrayDeque<>();
+     private boolean strictTargetQueue = false;
+     private boolean strictCardChoiceQueue = false;
++    // Scripted scry / surveil answers (choose_scry, choose_surveil), one entry per prompt.
++    private record ScenarioLibraryLook(String action, List<String> labels) {
++    }
++
++    private final Deque<ScenarioLibraryLook> scenarioLibraryLooks = new ArrayDeque<>();
++    // Looked-at cards of the scry / surveil in progress, top first; null outside one.
++    private List<UUID> scenarioLibraryLookOrder;
++    private final List<String> scenarioLibraryLookFailures = new ArrayList<>();
+ 
+     private String[] groupsForTargetHandling = null; // predefined targets list from cast/activate command
+ 
+@@ -210,6 +218,10 @@ public class TestPlayer implements Player {
+         this.activeTriggerPlacement.addAll(testPlayer.activeTriggerPlacement);
+         this.strictTargetQueue = testPlayer.strictTargetQueue;
+         this.strictCardChoiceQueue = testPlayer.strictCardChoiceQueue;
++        this.scenarioLibraryLooks.addAll(testPlayer.scenarioLibraryLooks);
++        this.scenarioLibraryLookOrder = testPlayer.scenarioLibraryLookOrder == null
++                ? null : new ArrayList<>(testPlayer.scenarioLibraryLookOrder);
++        this.scenarioLibraryLookFailures.addAll(testPlayer.scenarioLibraryLookFailures);
+     }
+ 
+     public void addChoice(String choice) {
+@@ -474,6 +486,107 @@ public class TestPlayer implements Player {
+         return matches.get(0);
+     }
+ 
++    public void addScenarioLibraryLook(String action, List<String> labels) {
++        scenarioLibraryLooks.addLast(new ScenarioLibraryLook(action, new ArrayList<>(labels)));
++    }
++
++    public void assertNoScenarioLibraryLooks() {
++        if (!scenarioLibraryLookFailures.isEmpty()) {
++            throw new IllegalStateException(String.join("; ", scenarioLibraryLookFailures));
++        }
++        if (!scenarioLibraryLooks.isEmpty()) {
++            throw new IllegalStateException(scenarioLibraryLooks.size()
++                    + " choose_surveil / choose_scry choice(s) were unconsumed when the script ended: "
++                    + scenarioLibraryLooks);
++        }
++    }
++
++    private IllegalStateException scenarioLibraryLookFailure(String message) {
++        // kept for the end-of-scenario check in case a caller swallows the exception
++        scenarioLibraryLookFailures.add(message);
++        return new IllegalStateException(message);
++    }
++
++    private static String scenarioLibraryLookAction(Target target) {
++        String message = target.getTargetName();
++        if (message == null) {
++            return null;
++        }
++        if (message.endsWith("to PUT on the BOTTOM of your library (Scry)")) {
++            return "choose_scry";
++        }
++        if (message.endsWith("to PUT into your GRAVEYARD (Surveil)")) {
++            return "choose_surveil";
++        }
++        return null;
++    }
++
++    // Answers PlayerImpl.scry / doSurveil's card prompt from the choose_scry / choose_surveil queue.
++    private boolean answerScenarioLibraryLook(
++            String action, Cards cards, TargetCard target, Ability source, Game game) {
++        ScenarioLibraryLook scripted = scenarioLibraryLooks.pollFirst();
++        String prompt = action.equals("choose_scry") ? "Scry" : "Surveil";
++        if (scripted == null) {
++            throw scenarioLibraryLookFailure(prompt + " prompt has no " + action + " entry");
++        }
++        if (!scripted.action().equals(action)) {
++            throw scenarioLibraryLookFailure(
++                    prompt + " prompt was answered by a " + scripted.action() + " entry");
++        }
++        if (scripted.labels().size() > target.getMaxNumberOfTargets()) {
++            throw scenarioLibraryLookFailure(action + " names " + scripted.labels().size()
++                    + " cards but the prompt allows at most " + target.getMaxNumberOfTargets());
++        }
++        List<Card> offered = new ArrayList<>(cards.getCards(game));
++        for (String label : scripted.labels()) {
++            List<Card> matches = offered.stream()
++                    .filter(card -> hasObjectTargetNameOrAlias(card, ALIAS_PREFIX + label))
++                    .toList();
++            if (matches.size() != 1) {
++                throw scenarioLibraryLookFailure(action + " label " + label + " matched "
++                        + matches.size() + " of the looked-at cards");
++            }
++            target.addTarget(matches.get(0).getId(), source, game);
++        }
++        if (target.getTargets().size() != scripted.labels().size()) {
++            throw scenarioLibraryLookFailure(action + " selected " + target.getTargets().size()
++                    + " of " + scripted.labels().size() + " scripted cards");
++        }
++        scenarioLibraryLookOrder = new ArrayList<>(cards);
++        target.setSkipChoice(true);
++        return target.isChosen(game);
++    }
++
++    // PlayerImpl asks for the order of 2+ cards kept on top or put on the bottom. Scenarios do
++    // not script it: both groups keep the order in which the cards were looked at.
++    private boolean answerScenarioLibraryLookOrder(Target target, Cards fromCards, Game game) {
++        String message = target.getTargetName();
++        boolean toTop = message != null && message.startsWith("card ORDER to put on the TOP of ");
++        boolean toBottom = message != null && message.startsWith("card ORDER to put on the BOTTOM of ");
++        if (!toTop && !toBottom || fromCards == null || fromCards.isEmpty()) {
++            throw scenarioLibraryLookFailure(
++                    "unexpected card prompt during a scripted scry / surveil: " + message);
++        }
++        UUID picked = null;
++        int pickedIndex = -1;
++        for (UUID cardId : fromCards) {
++            int index = scenarioLibraryLookOrder.indexOf(cardId);
++            if (index < 0) {
++                throw scenarioLibraryLookFailure(
++                        "library order prompt offers a card the scry / surveil did not look at");
++            }
++            // top: the last card chosen ends topmost, so start from the deepest looked-at card;
++            // bottom: the last card chosen ends bottommost, so start from the first looked-at card
++            if (picked == null || (toTop ? index > pickedIndex : index < pickedIndex)) {
++                picked = cardId;
++                pickedIndex = index;
++            }
++        }
++        target.add(picked, game);
++        target.setSkipChoice(true);
++        return true;
++    }
++
+     public void assertNoCardChoiceGroups() {
+         if (!cardChoiceGroups.isEmpty()) {
+             throw new IllegalStateException("card choice group(s) were unconsumed: " + cardChoiceGroups);
+@@ -3154,6 +3267,10 @@ public class TestPlayer implements Player {
+     @Override
+     public boolean chooseTarget(Outcome outcome, Cards cards, TargetCard target, Ability source, Game game) {
+         UUID abilityControllerId = target.getAffectedAbilityControllerId(this.getId());
++        String scenarioLibraryLookAction = strictCardChoiceQueue ? scenarioLibraryLookAction(target) : null;
++        if (scenarioLibraryLookAction != null) {
++            return answerScenarioLibraryLook(scenarioLibraryLookAction, cards, target, source, game);
++        }
+ 
+         if (strictTargetQueue && !target.isNotTarget()
+                 && skipOptionalTargetWithoutCandidates(target, abilityControllerId, source, game, cards)) {
+@@ -4963,6 +5080,9 @@ public class TestPlayer implements Player {
+     }
+ 
+     private boolean makeChoose(Outcome outcome, Target target, Ability source, Game game, Cards fromCards) {
++        if (strictCardChoiceQueue && scenarioLibraryLookOrder != null) {
++            return answerScenarioLibraryLookOrder(target, fromCards, game);
++        }
+         if (strictCardChoiceQueue && target instanceof TargetCard) {
+             return makeScenarioCardChoice(outcome, target, source, game, fromCards);
+         }
+@@ -5414,12 +5534,20 @@ public class TestPlayer implements Player {
+         if (game.getTurnNum() == 1 && game.getStep() == null) {
+             return false;
+         }
+-        return computerPlayer.scry(value, source, game);
++        try {
++            return computerPlayer.scry(value, source, game);
++        } finally {
++            scenarioLibraryLookOrder = null;
++        }
+     }
+ 
+     @Override
+     public SurveilResult doSurveil(int value, Ability source, Game game) {
+-        return computerPlayer.doSurveil(value, source, game);
++        try {
++            return computerPlayer.doSurveil(value, source, game);
++        } finally {
++            scenarioLibraryLookOrder = null;
++        }
+     }
+ 
+     @Override
+diff --git a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+index 37646acf16..c365dd4000 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
++++ b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+@@ -765,6 +765,29 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+                         actingPlayer.addScenarioOptionalAnswer(answer.getAsString(), sourceId);
+                     }
+                 }
++                case "choose_scry", "choose_surveil" -> {
++                    rejectUnknownKeys(action, Set.of("action", "player", "cards"), "script." + kind);
++                    String choicePlayer = requiredString(action, "player");
++                    if (!choicePlayer.equals("P0") && !choicePlayer.equals("P1")) {
++                        throw new IllegalArgumentException(kind + ".player must be P0 or P1");
++                    }
++                    if (!action.has("cards") || !action.get("cards").isJsonArray()) {
++                        throw new IllegalArgumentException(kind + " needs cards");
++                    }
++                    List<String> cards = strings(action.getAsJsonArray("cards"));
++                    if (Set.copyOf(cards).size() != cards.size()) {
++                        throw new IllegalArgumentException(kind + ".cards cannot repeat labels");
++                    }
++                    int lookPlayer = choicePlayer.equals("P0") ? 0 : 1;
++                    for (String label : cards) {
++                        if (labelZones.get(label) != Zone.LIBRARY
++                                || !Integer.valueOf(lookPlayer).equals(labelPlayers.get(label))) {
++                            throw new IllegalArgumentException(
++                                    kind + " label " + label + " must be in " + choicePlayer + "'s library_top");
++                        }
++                    }
++                    player(lookPlayer).addScenarioLibraryLook(kind, cards);
++                }
+                 case "choose_discard" -> {
+                     rejectUnknownKeys(action, Set.of("action", "player", "cards"), "script.choose_discard");
+                     String choicePlayer = requiredString(action, "player");
+@@ -882,6 +905,15 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+         return turn;
+     }
+ 
++    // choose_scry / choose_surveil: every scripted answer must be consumed and no prompt may fail.
++    {
++        afterExecute.add(() -> {
++            for (int index = 0; index < 2; index++) {
++                player(index).assertNoScenarioLibraryLooks();
++            }
++        });
++    }
++
+     private static boolean hasBeholdAsEntersAbility(Card card, Game game) {
+         for (Ability ability : card.getAbilities(game)) {
+             if (ability instanceof AsEntersBattlefieldAbility

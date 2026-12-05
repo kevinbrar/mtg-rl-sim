@@ -2626,8 +2626,12 @@ library_top = [{ label = "top", card = "Island" }]
 """
     xmage_scry = tmp_path / "xmage-scry.toml"
     xmage_scry.write_text(scry_body % "top", encoding="utf-8")
-    with pytest.raises(ValueError, match="choose_scry needs a Forge-oracle suite"):
-        load_specs([xmage_scry])
+    load_specs([xmage_scry])
+
+    invalid_xmage_scry = tmp_path / "invalid-xmage-scry.toml"
+    invalid_xmage_scry.write_text(scry_body % "not-top", encoding="utf-8")
+    with pytest.raises(ValueError, match="must be in P0's library_top"):
+        load_specs([invalid_xmage_scry])
 
     invalid_scry = tmp_path / "invalid-scry.toml"
     invalid_scry.write_text(

@@ -10,8 +10,8 @@
 # flying lets it block a creature with flying. CR 104.3b + CR 704.5a: an
 # opponent at 1 life loses when the trigger resolves.
 #
-# The scry is answered only with an empty library here: the XMage runner has
-# no choose_scry (see oracle/planb-pending/dream-beavers.toml).
+# DBP1/DBP2 answer the scry with `choose_scry` (keep on top / put on the
+# bottom); the other scenarios use an empty library, where the scry asks nothing.
 
 [[scenarios]]
 name = "DB1 cast for {B}: opponent loses 1, you gain 1, the scry sees an empty library"
@@ -176,4 +176,66 @@ all = [
   { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
   { player = "P0", life = 20 },
   { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "DBP1 scry 1 keeps the looked-at card on top: it is the next card drawn"
+active_player = 0
+script = [
+  { action = "cast", card = "Dream Beavers" },
+  { action = "choose_scry", player = "P0", cards = [] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Opt" },
+  { action = "choose_scry", player = "P0", cards = [] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "island.1", card = "Island" },
+]
+hand = ["Dream Beavers", "Opt"]
+library_top = ["Mountain", "Forest", "Plains"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 1 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { player = "P0", life = 21 },
+  { player = "P1", life = 19 },
+]
+
+[[scenarios]]
+name = "DBP2 scry 1 puts the looked-at card on the bottom: the second card is drawn instead"
+active_player = 0
+script = [
+  { action = "cast", card = "Dream Beavers" },
+  { action = "choose_scry", player = "P0", cards = ["top"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Opt" },
+  { action = "choose_scry", player = "P0", cards = [] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "island.1", card = "Island" },
+]
+hand = ["Dream Beavers", "Opt"]
+library_top = [{ label = "top", card = "Mountain" }, "Forest", "Plains"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 0 },
+  { player = "P0", life = 21 },
+  { player = "P1", life = 19 },
 ]

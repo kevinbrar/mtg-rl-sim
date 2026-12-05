@@ -106,6 +106,9 @@ all = [
   { zone = "hand", player = "P0", card = "Swamp", count = 0 },
 ]
 
+# Phase cannot script this order at all: it raises WaitingFor::DigBottomOrder only when every looked-at
+# card is bottomed (dig.rs, keep count 0); after keeping two cards it bottoms the rest in looked-at order
+# without asking, so an order action would have no Phase prompt to answer.
 # harness-gap: "choose_bottom_order" does not exist; not run in either engine. No action scripts the
 # order of cards put on the bottom of the library ("in any order") in Phase: its DigBottomOrder prompt
 # is answered by the runner, not the script (XMage would take one choose_cards group per card). Wanted library after resolution, top first:

@@ -14,11 +14,11 @@
 #      controller's turn, so in Phase none of his three abilities can ever be
 #      activated.
 #      XMage: reach = true for K3, K8, K9 and K13.
-# K5, K6, K7  harness-gap, and blocked in Phase by the engine-bug above.
+# K5, K6, K7  engine-bug (phase-rs wrong), the same bug as K3 above.
 #      "0: Surveil 2. Then draw a card for each opponent who lost life this
 #      turn." Phase: "Action not allowed: Cannot activate loyalty ability".
-#      XMage runner: "unsupported action choose_surveil".
-#      Missing: `choose_surveil` in the XMage runner.
+#      XMage (with `choose_surveil`): reach = true for K5, K6 and K7.
+#      Rule: CR 606.3 and the 2024-09-20 ruling quoted above.
 # K10  harness-gap. Hexproof during Kaito's controller's turn (CR 702.11b).
 #      Phase runner: "refused cast target Some(Object(ObjectId(1))) is not
 #      legal for slot 0" (the engine does not offer Kaito as a target; the
