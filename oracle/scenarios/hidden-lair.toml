@@ -1,0 +1,289 @@
+# Hidden Lair — Land
+# {T}: Add {C}.
+# {T}: Add {U} or {B}. Activate only if this land entered this turn or if you control a basic land.
+#
+# Scryfall lists no rulings. CR 602.5b: the "Activate only if" restriction is
+# checked when the ability is activated. CR 205.4a / 305.6-305.8: "basic land"
+# means a land with the basic supertype, so Wastes counts and a nonbasic land
+# with basic land types (Scrubland, a Plains Swamp) does not.
+#
+# Mana abilities cannot be scripted directly: each scenario leaves the Lair as
+# the only untapped mana source and casts a one-mana spell. Scenarios where
+# the Lair did not enter this turn start with it on the battlefield and pass
+# two turns first.
+
+[[scenarios]]
+name = "HL1 the turn it enters it taps for {U}, and only once"
+active_player = 0
+script = [
+  { action = "play_land", card = "lair" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Hidden Lair", label = "lair" }, "Merfolk of the Pearl Trident", "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+]
+
+[[scenarios]]
+name = "HL2 the turn it enters it taps for {B}"
+active_player = 0
+script = [
+  { action = "play_land", card = "lair" },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Hidden Lair", label = "lair" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+]
+
+[[scenarios]]
+name = "HL3 the turn it enters it makes no colour other than {U} or {B}"
+active_player = 0
+script = [
+  { action = "play_land", card = "lair" },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Hidden Lair", label = "lair" }, "Savannah Lions", "Raging Goblin", "Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+]
+
+[[scenarios]]
+name = "HL4 on a later turn with no basic land it makes neither {U} nor {B}"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lair", card = "Hidden Lair" },
+]
+hand = ["Merfolk of the Pearl Trident", "Typhoid Rats"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+]
+
+[[scenarios]]
+name = "HL5 on a later turn with no basic land it still taps for {C}"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lair", card = "Hidden Lair" },
+]
+hand = ["Bonesplitter"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+]
+
+[[scenarios]]
+name = "HL6 on a later turn with a basic land it taps for {U}"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lair", card = "Hidden Lair" },
+  { label = "basic", card = "Forest", tapped = true },
+]
+hand = ["Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+]
+
+[[scenarios]]
+name = "HL7 on a later turn with a basic land it taps for {B}"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lair", card = "Hidden Lair" },
+  { label = "basic", card = "Forest", tapped = true },
+]
+hand = ["Typhoid Rats"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+]
+
+[[scenarios]]
+name = "HL8 Wastes is a basic land"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lair", card = "Hidden Lair" },
+  { label = "basic", card = "Wastes", tapped = true },
+]
+hand = ["Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+]
+
+[[scenarios]]
+name = "HL9 a nonbasic land with basic land types is not a basic land (Scrubland)"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lair", card = "Hidden Lair" },
+  { label = "dual", card = "Scrubland" },
+]
+hand = ["Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+]
+
+[[scenarios]]
+name = "HL10 the opponent's basic land does not count"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lair", card = "Hidden Lair" },
+]
+hand = ["Typhoid Rats"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "opp", card = "Swamp" },
+]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+]
+
+[[scenarios]]
+name = "HL11 a Lair played from hand stops making {U} once the turn it entered is over"
+active_player = 0
+script = [
+  { action = "play_land", card = "lair" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Hidden Lair", label = "lair" }, "Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Hidden Lair", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+]

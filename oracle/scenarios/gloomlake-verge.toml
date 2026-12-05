@@ -1,0 +1,232 @@
+# Gloomlake Verge — Land
+# {T}: Add {U}.
+# {T}: Add {B}. Activate only if you control an Island or a Swamp.
+#
+# Scryfall lists no rulings. Mana abilities cannot be scripted directly, so
+# each scenario makes the Verge the only untapped mana source and casts a
+# one-mana spell of the colour under test: Merfolk of the Pearl Trident ({U}) or
+# Typhoid Rats ({B}). The other lands start tapped, so they count for the
+# "you control" condition but cannot pay.
+#
+# CR 602.5b: an "Activate only if" restriction is checked when the ability is
+# activated. CR 605.1a: both abilities are mana abilities. CR 205.3i: the
+# condition looks at the land types Island and Swamp, not at the basic supertype,
+# so a nonbasic land with one of those types satisfies it.
+
+[[scenarios]]
+name = "GV1 played from hand it enters untapped and taps for {U}"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Gloomlake Verge", label = "verge" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "GV2 with no Island or Swamp the {B} ability cannot be activated"
+active_player = 0
+script = [
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Gloomlake Verge" },
+]
+hand = ["Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "GV3 controlling an Island the Verge taps for {B}"
+active_player = 0
+script = [
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Gloomlake Verge" },
+  { label = "basic", card = "Island", tapped = true },
+]
+hand = ["Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "GV4 controlling a Swamp the Verge taps for {B}"
+active_player = 0
+script = [
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Gloomlake Verge" },
+  { label = "basic", card = "Swamp", tapped = true },
+]
+hand = ["Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "GV5 with the condition met it still taps for {U}, and only once"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Gloomlake Verge" },
+  { label = "basic", card = "Island", tapped = true },
+]
+hand = ["Merfolk of the Pearl Trident", "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "GV6 another basic land and the opponent's Island and Swamp do not meet the condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Gloomlake Verge" },
+  { label = "other", card = "Forest", tapped = true },
+]
+hand = ["Typhoid Rats"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "opp.1", card = "Island" },
+  { label = "opp.2", card = "Swamp" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "GV7 a nonbasic land with the land type meets the condition (Underground Sea)"
+active_player = 0
+script = [
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Gloomlake Verge" },
+  { label = "dual", card = "Underground Sea", tapped = true },
+]
+hand = ["Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "GV8 played beside a Swamp it taps for {B} the turn it enters"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "basic", card = "Swamp", tapped = true },
+]
+hand = [{ card = "Gloomlake Verge", label = "verge" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 0 },
+]
+
+[[scenarios]]
+name = "GV9 two Verges do not meet each other's condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge.1", card = "Gloomlake Verge" },
+  { label = "verge.2", card = "Gloomlake Verge" },
+]
+hand = ["Typhoid Rats", "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Gloomlake Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+]

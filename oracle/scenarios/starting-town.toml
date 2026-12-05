@@ -1,0 +1,220 @@
+# Starting Town — Land — Town
+# This land enters tapped unless it's your first, second, or third turn of the game.
+# {T}: Add {C}.
+# {T}, Pay 1 life: Add one mana of any color.
+#
+# Ruling 2025-06-06: Town is a land type with no special meaning. It doesn't
+# grant the land any intrinsic abilities.
+#
+# "Your first, second, or third turn" counts the turns of the land's
+# controller, not game turns: for the player on the draw the third turn is
+# game turn 6. CR 119.4: a player can pay life only if their life total is at
+# least the payment, so a player at 1 life can pay 1 life and then loses
+# (CR 704.5a). CR 106.1b / 107.4c: {C} can be paid only with colorless mana,
+# so the any-color ability cannot pay it.
+#
+# Mana abilities cannot be scripted directly: each scenario leaves one way to
+# pay for the spell that is cast.
+#
+# The "any color" ability, and the fourth turn of the player who starts the
+# scenario as active player, are in oracle/planb-pending/starting-town.toml
+# (harness gaps). The tapped branch is covered here through the player who
+# does not start as active player (ST6, ST11).
+
+[[scenarios]]
+name = "ST1 on your first turn it enters untapped and taps for {C} at no life cost"
+active_player = 0
+script = [
+  { action = "play_land", card = "town" },
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Starting Town", label = "town" }, "Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = true, subtypes = ["Town"], count = 1 },
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "ST2 on your second turn it enters untapped"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "play_land", card = "town" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Starting Town", label = "town" }, "Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Starting Town", subtypes = ["Town"], count = 1 },
+]
+
+[[scenarios]]
+name = "ST3 on your third turn it enters untapped"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "play_land", card = "town" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Starting Town", label = "town" }, "Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "ST5 on the draw, your third turn (game turn 6) it enters untapped"
+active_player = 1
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "play_land", card = "town" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Starting Town", label = "town" }, "Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "ST6 on the draw, your fourth turn (game turn 8) it enters tapped and gives no mana"
+active_player = 1
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "play_land", card = "town" },
+  { action = "cast", card = "Bonesplitter", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Starting Town", label = "town" }, "Bonesplitter"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Bonesplitter", count = 1 },
+]
+
+[[scenarios]]
+name = "ST7 on the play, the opponent's Town enters untapped on their third turn (game turn 6)"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "play_land", card = "town" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+hand = [{ card = "Starting Town", label = "town" }]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Starting Town", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "ST9 {C} is paid with the first ability and costs no life"
+active_player = 0
+script = [
+  { action = "cast", card = "Spatial Contortion", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "town", card = "Starting Town" },
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Spatial Contortion"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 1 },
+  { player = "P0", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Spatial Contortion", count = 1 },
+]
+
+[[scenarios]]
+name = "ST11 on the play, the opponent's Town enters tapped on their fourth turn (game turn 8)"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "play_land", card = "town" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+hand = [{ card = "Starting Town", label = "town" }]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Starting Town", tapped = true, count = 1 },
+]
+
