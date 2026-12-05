@@ -5,8 +5,9 @@
 ## A refused cast can script its "A or B" cost answer (harness; Bitter Triumph BT7–BT10)
 
 - Harness only, no engine change: `cast` accepts `cost_choice` together with `expect = "refused"` in Phase and XMage. The answer is given inside the refused attempt, and Phase counts a cast undone before the spell reaches the stack as refused.
-- XMage: `bitter-triumph` BT1–BT10 match, 10 matched, 0 triaged, 0 failed (`runs/card-scenarios/lc-4/known-diffs-report.json`).
+- XMage: `bitter-triumph` BT1–BT10 match, 10 matched, 0 triaged, 0 failed (`runs/card-scenarios/lc-5/known-diffs-report.json`).
 - Control: BT10 at 8 life (the 6 life is payable) fails in both runners; XMage reports "expected refusal but cast was accepted" (`runs/card-scenarios/lc-ctl/known-diffs-report.json`).
+- Found by Devin Review and fixed in this PR: a cast undone after Phase chose its only legal target itself counted as refused without the scripted target being checked. The targets are now read from the attempt's `BecomesTarget` events; BT10 with `targets = ["swamp.1"]` fails in Phase ("refused cast announced targets ..., script has ...", `runs/card-scenarios/lc-ctl2`), and BT1–BT10 still match (`runs/card-scenarios/lc-5`).
 - Not run locally: the other XMage suites, the Forge suites, the full engine suite (no engine change).
 
 ## A spell castable only on its "instead" clause's targets was offered without the cost to pay for it (Phase patch 0051)

@@ -332,6 +332,15 @@ fn refusal_attempt_runner(runner: &GameRunner) -> GameRunner {
     GameRunner::from_state(runner.state().clone())
 }
 
+fn note_announced_targets(announced: &mut Vec<TargetRef>, events: &[GameEvent], spell: ObjectId) {
+    announced.extend(events.iter().filter_map(|event| match event {
+        GameEvent::BecomesTarget {
+            target, source_id, ..
+        } if *source_id == spell => Some(target.clone()),
+        _ => None,
+    }));
+}
+
 fn attempt_refused_cast(
     runner: &mut GameRunner,
     spell: ObjectId,
@@ -342,15 +351,17 @@ fn attempt_refused_cast(
     refusal_cost_prompts: &mut Vec<Value>,
 ) -> Result<(), ClassifiedActError> {
     let mut cost_choice = cost_choice;
+    let mut announced: Vec<TargetRef> = Vec::new();
     let cast = GameAction::CastSpell {
         object_id: spell,
         card_id: runner.state().objects[&spell].card_id,
         targets: Vec::new(),
         payment_mode: engine::types::game_state::CastPaymentMode::Auto,
     };
-    runner
+    let result = runner
         .act(cast)
         .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+    note_announced_targets(&mut announced, &result.events, spell);
 
     let mut selected_slots = 0;
     for _ in 0..64 {
@@ -392,9 +403,10 @@ fn attempt_refused_cast(
                         selection.current_slot
                     )));
                 }
-                runner
+                let result = runner
                     .act(GameAction::ChooseTarget { target })
                     .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+                note_announced_targets(&mut announced, &result.events, spell);
                 selected_slots += 1;
             }
             WaitingFor::CollectEvidenceChoice {
@@ -417,17 +429,19 @@ fn attempt_refused_cast(
                     "script_index": script_index,
                     "prompt": prompt,
                 }));
-                runner
+                let result = runner
                     .act(GameAction::SelectCards { cards })
                     .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+                note_announced_targets(&mut announced, &result.events, spell);
             }
             WaitingFor::OptionalCostChoice {
                 player: chooser, ..
             } if chooser == player && cost_choice.is_some() => {
                 let pay = cost_choice.take().expect("cost choice was checked");
-                runner
+                let result = runner
                     .act(GameAction::DecideOptionalCost { pay })
                     .map_err(|error| ClassifiedActError::Engine(error.to_string()))?;
+                note_announced_targets(&mut announced, &result.events, spell);
             }
             WaitingFor::Priority { .. } => {
                 if cost_choice.is_some() {
@@ -438,6 +452,14 @@ fn attempt_refused_cast(
                 // CR 732.1: a cast that turns out illegal after its choices is
                 // reversed without an error; the spell never reaches the stack.
                 if !runner.state().stack.iter().any(|entry| entry.id == spell) {
+                    // Targets the engine chose itself are checked against
+                    // the script before the reversal counts as a refusal.
+                    let scripted: Vec<TargetRef> = targets.iter().flatten().cloned().collect();
+                    if scripted != announced {
+                        return Err(ClassifiedActError::Harness(format!(
+                            "refused cast announced targets {announced:?}, script has {scripted:?}"
+                        )));
+                    }
                     return Err(ClassifiedActError::Engine(
                         "cast was reversed before the spell reached the stack".to_string(),
                     ));
