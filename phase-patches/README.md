@@ -589,3 +589,22 @@ based on `988bc3412f5d4e475c1837fbc88062b14d1f5489`.
 - The kicker is priced against the kicked spell (`kicker_is_payable`), as the
   kicker announcement does, so Vine Gecko's reduction counts.
 - Runtime-only; no parser or card-data change.
+
+## Patch 0058 — a keyword cost equal to a missing mana cost can't be paid
+
+- CR 118.6 + CR 202.1b, and the Flashback / Snapcaster Mage ruling ("If a card
+  with no mana cost gains flashback, it has no flashback cost. It can't be cast
+  this way."): `effective_flashback_cost`, `effective_escape_data`,
+  `effective_harmonize_cost`, `effective_mayhem_cost` and
+  `effective_disturb_cost` return `None` when the keyword states its cost as the
+  card's mana cost (`SelfManaCost`, `SelfManaCostReduced`) and the card has
+  none. Before, the cost concretized to `ManaCost::NoCost`, which the payment
+  path pays as nothing, so Ancestral Vision was cast from the graveyard free.
+- `has_flashback_keyword`, `has_harmonize_keyword`, the escape arm of
+  `has_effective_graveyard_cast_keyword` and the escape casting candidate read
+  those lookups, so a costless keyword opens no graveyard route and is not
+  offered. A printed `{0}` and a stated keyword cost of `{0}` stay payable.
+- Regression: `keyword_cost_equal_to_missing_mana_cost.rs` (Flashback, Past in
+  Flames, Songcrafter Mage, Underworld Breach, Green Goblin; each with a
+  no-mana-cost card refused and a `{0}` card cast).
+- Runtime-only; no parser or card-data change.

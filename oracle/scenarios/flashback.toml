@@ -266,3 +266,33 @@ all = [
   { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
   { zone = "battlefield", player = "P0", card = "Island", tapped = false, count = 3 },
 ]
+
+# CR 118.6 + ruling: a card with no mana cost that gains flashback has no
+# flashback cost and can't be cast this way (phase-patches 0058).
+[[scenarios]]
+name = "FBP1 a card with no mana cost gains flashback but can't be cast"
+active_player = 0
+script = [
+  { action = "cast", card = "Flashback", targets = ["vision"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "vision", from = "graveyard", targets = ["@P0"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = ["Flashback"]
+graveyard = [{ label = "vision", card = "Ancestral Vision" }]
+library_top = ["Grizzly Bears", "Memnite", "Walking Corpse"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Ancestral Vision", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Flashback", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+]
