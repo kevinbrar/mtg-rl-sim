@@ -1,0 +1,462 @@
+From 71d45906f8742d2f711d3ef59aee67ef32e30f2d Mon Sep 17 00:00:00 2001
+From: kevinbrar2024 <kevinbrar2024@gmail.com>
+Date: Sat, 5 Dec 2026 05:08:09 +0000
+Subject: [PATCH] Refuse a graveyard-cast keyword whose cost is the mana cost
+ of a card with none (CR 118.6, CR 202.1b)
+
+Flashback, Escape, Harmonize, Mayhem and Disturb costs stated as the card's
+mana cost concretized to ManaCost::NoCost on a card with no mana cost, which
+the mana payment path pays as nothing. The effective-cost lookups now return
+None for such a keyword, and the graveyard castability gates read those
+lookups, so the card is neither offered nor castable through the keyword.
+
+Co-Authored-By: Devin AI <158243242+devin-ai-integration[bot]@users.noreply.github.com>
+---
+ crates/engine/src/game/casting.rs             |  20 +-
+ crates/engine/src/game/keywords.rs            |  30 +-
+ ...keyword_cost_equal_to_missing_mana_cost.rs | 294 ++++++++++++++++++
+ crates/engine/tests/integration/main.rs       |   1 +
+ 4 files changed, 333 insertions(+), 12 deletions(-)
+ create mode 100644 crates/engine/tests/integration/keyword_cost_equal_to_missing_mana_cost.rs
+
+diff --git a/crates/engine/src/game/casting.rs b/crates/engine/src/game/casting.rs
+index 638d34bd6..2db026c4e 100644
+--- a/crates/engine/src/game/casting.rs
++++ b/crates/engine/src/game/casting.rs
+@@ -1885,13 +1885,20 @@ fn can_pay_escape_additional_cost(
+ /// CR 702.180: Check if an object has the Harmonize keyword. Off-zone-aware so a
+ /// granted graveyard harmonize (Songcrafter Mage) is recognized, mirroring
+ /// `has_flashback_keyword`.
++///
++/// CR 118.6: a harmonize whose cost is the nonexistent mana cost of its card has
++/// no cost and is not a way to cast the card.
+ fn has_harmonize_keyword(state: &GameState, object_id: ObjectId) -> bool {
+-    super::keywords::object_has_effective_keyword_kind(state, object_id, KeywordKind::Harmonize)
++    super::keywords::effective_harmonize_cost(state, object_id).is_some()
+ }
+ 
+ /// CR 702.34: Check if an object has the Flashback keyword.
++///
++/// CR 118.6: a flashback whose cost is the nonexistent mana cost of its card
++/// ("If a card with no mana cost gains flashback, it has no flashback cost.")
++/// is not a way to cast the card.
+ fn has_flashback_keyword(state: &GameState, object_id: ObjectId) -> bool {
+-    super::keywords::object_has_effective_keyword_kind(state, object_id, KeywordKind::Flashback)
++    super::keywords::effective_flashback_cost(state, object_id).is_some()
+ }
+ 
+ /// CR 702.187b: Mayhem may be used only "as long as you discarded this card
+@@ -2629,7 +2636,9 @@ fn has_effective_graveyard_cast_keyword(
+     // keyword checks below are now off-zone-aware and key on `object_id` only.
+     _obj: &crate::game::game_object::GameObject,
+ ) -> bool {
+-    super::keywords::object_has_effective_keyword_kind(state, object_id, KeywordKind::Escape)
++    // CR 118.6: an escape whose mana cost is the nonexistent mana cost of its
++    // card has no cost and opens no graveyard route.
++    super::keywords::effective_escape_data(state, object_id).is_some()
+         || has_retrace_keyword(state, object_id)
+         || jumpstart_castable_from_graveyard(state, object_id)
+         || has_harmonize_keyword(state, object_id)
+@@ -9209,8 +9218,9 @@ fn casting_candidates(
+     // `has_fuse_candidate` (printed Fuse keyword + Split back face) below.
+ 
+     if graveyard_keyword_routes_open(state, obj, player) {
+-        if super::keywords::object_has_effective_keyword_kind(state, object_id, KeywordKind::Escape)
+-        {
++        // CR 118.6: an escape or harmonize whose cost can't be paid (a granted
++        // cost equal to the mana cost of a card with none) is not a cast method.
++        if super::keywords::effective_escape_data(state, object_id).is_some() {
+             candidates.push(CastingVariant::Escape);
+         }
+         if has_retrace_keyword(state, object_id) {
+diff --git a/crates/engine/src/game/keywords.rs b/crates/engine/src/game/keywords.rs
+index eb2ffdafc..d93b2165c 100644
+--- a/crates/engine/src/game/keywords.rs
++++ b/crates/engine/src/game/keywords.rs
+@@ -146,9 +146,9 @@ pub fn effective_flashback_cost(state: &GameState, object_id: ObjectId) -> Optio
+     let keyword = effective_keyword_for_object(state, object_id, KeywordKind::Flashback)?;
+     match keyword {
+         Keyword::Flashback(cost) => match cost {
+-            FlashbackCost::Mana(mana_cost) => Some(FlashbackCost::Mana(resolve_keyword_mana_cost(
+-                state, object_id, &mana_cost,
+-            ))),
++            FlashbackCost::Mana(mana_cost) => {
++                payable_keyword_mana_cost(state, object_id, &mana_cost).map(FlashbackCost::Mana)
++            }
+             FlashbackCost::NonMana(ability_cost) => Some(FlashbackCost::NonMana(ability_cost)),
+         },
+         _ => None,
+@@ -185,7 +185,7 @@ pub fn effective_disturb_cost(state: &GameState, object_id: ObjectId) -> Option<
+                 .cloned()
+         })?;
+     match keyword {
+-        Keyword::Disturb(cost) => Some(resolve_keyword_mana_cost(state, object_id, &cost)),
++        Keyword::Disturb(cost) => payable_keyword_mana_cost(state, object_id, &cost),
+         _ => None,
+     }
+ }
+@@ -212,7 +212,7 @@ pub fn effective_escape_data(
+             // (the exile sub-cost). No residual ⇒ unparsed placeholder ⇒ refuse.
+             let residual = residual?;
+             let mana =
+-                resolve_keyword_mana_cost(state, object_id, &mana.unwrap_or(ManaCost::NoCost));
++                payable_keyword_mana_cost(state, object_id, &mana.unwrap_or(ManaCost::NoCost))?;
+             Some((mana, residual))
+         }
+         _ => None,
+@@ -255,7 +255,7 @@ pub fn effective_dredge_value(state: &GameState, object_id: ObjectId) -> Option<
+ pub fn effective_mayhem_cost(state: &GameState, object_id: ObjectId) -> Option<ManaCost> {
+     let keyword = effective_keyword_for_object(state, object_id, KeywordKind::Mayhem)?;
+     match keyword {
+-        Keyword::Mayhem(cost) => Some(resolve_keyword_mana_cost(state, object_id, &cost)),
++        Keyword::Mayhem(cost) => payable_keyword_mana_cost(state, object_id, &cost),
+         _ => None,
+     }
+ }
+@@ -290,7 +290,7 @@ pub fn effective_foretell_cost(state: &GameState, object_id: ObjectId) -> Option
+ pub fn effective_harmonize_cost(state: &GameState, object_id: ObjectId) -> Option<ManaCost> {
+     let keyword = effective_keyword_for_object(state, object_id, KeywordKind::Harmonize)?;
+     match keyword {
+-        Keyword::Harmonize(cost) => Some(resolve_keyword_mana_cost(state, object_id, &cost)),
++        Keyword::Harmonize(cost) => payable_keyword_mana_cost(state, object_id, &cost),
+         _ => None,
+     }
+ }
+@@ -437,6 +437,22 @@ pub(crate) fn self_mana_cost_is_unpayable(
+     }
+ }
+ 
++/// CR 118.6 + CR 202.1b: The concrete mana cost of a graveyard-cast keyword
++/// (Flashback, Escape, Harmonize, Mayhem, Disturb), or `None` when the keyword
++/// states its cost as the card's mana cost and the card has none. Such a
++/// keyword has no cost ("If a card with no mana cost gains flashback, it has
++/// no flashback cost. It can't be cast this way."), so the callers offer no
++/// cast through it instead of paying the concretized `ManaCost::NoCost`, which
++/// the mana payment path reads as "pay nothing".
++fn payable_keyword_mana_cost(
++    state: &GameState,
++    object_id: ObjectId,
++    cost: &ManaCost,
++) -> Option<ManaCost> {
++    (!self_mana_cost_is_unpayable(state, object_id, cost))
++        .then(|| resolve_keyword_mana_cost(state, object_id, cost))
++}
++
+ /// CR 601.2f + CR 602.1a: Resolve `SelfManaCost` / `SelfManaValue` placeholders
+ /// anywhere in an `AbilityCost` tree before affordability or payment. The mana
+ /// payment path treats those placeholders as free, so every payable cost must
+diff --git a/crates/engine/tests/integration/keyword_cost_equal_to_missing_mana_cost.rs b/crates/engine/tests/integration/keyword_cost_equal_to_missing_mana_cost.rs
+new file mode 100644
+index 000000000..f85f07118
+--- /dev/null
++++ b/crates/engine/tests/integration/keyword_cost_equal_to_missing_mana_cost.rs
+@@ -0,0 +1,294 @@
++//! A graveyard-cast keyword whose cost is "equal to its mana cost" has no cost
++//! on a card with no mana cost, so the card can't be cast through it.
++//!
++//! CR 118.6: "If a cost includes a mana payment, and the mana cost of the
++//! object being paid for is an unpayable cost (such as the nonexistent mana
++//! cost of a land or of a card like Ancestral Vision), that cost can't be
++//! paid."
++//! CR 202.1b: a card with no mana symbols in its upper right corner has no
++//! mana cost; that is not the same as a mana cost of {0}.
++//! Ruling (Flashback, Snapcaster Mage, Past in Flames): "If a card with no
++//! mana cost gains flashback, it has no flashback cost. It can't be cast this
++//! way."
++//!
++//! The effective-cost lookups concretized the keyword's `SelfManaCost` to the
++//! card's `ManaCost::NoCost`, which the mana payment path reads as "pay
++//! nothing", so the card was cast from the graveyard for free.
++//!
++//! Verbatim Oracle text (Scryfall):
++//! - Flashback {R} Instant: "Target instant or sorcery card in your
++//!   graveyard gains flashback until end of turn. The flashback cost is equal
++//!   to its mana cost."
++//! - Past in Flames {3}{R} Sorcery: "Each instant and sorcery card in your
++//!   graveyard gains flashback until end of turn. The flashback cost is equal
++//!   to its mana cost. / Flashback {4}{R}"
++//! - Songcrafter Mage {G}{U}{R}: "Flash / When this creature enters, target
++//!   instant or sorcery card in your graveyard gains harmonize until end of
++//!   turn. Its harmonize cost is equal to its mana cost."
++//! - Underworld Breach {1}{R}: "Each nonland card in your graveyard has
++//!   escape. The escape cost is equal to the card's mana cost plus exile three
++//!   other cards from your graveyard. / At the beginning of the end step,
++//!   sacrifice this enchantment."
++//! - Green Goblin (back face of Norman Osborn): "Flying, menace / Spells you
++//!   cast from your graveyard cost {2} less to cast. / Goblin Formula — Each
++//!   nonland card in your graveyard has mayhem. The mayhem cost is equal to
++//!   its mana cost."
++//! - Archmage's Newt {1}{U}: "Whenever this creature deals combat damage to a
++//!   player, target instant or sorcery card in your graveyard gains flashback
++//!   until end of turn. The flashback cost is equal to its mana cost. That
++//!   card gains flashback {0} until end of turn instead if this creature is
++//!   saddled."
++//! - Ancestral Vision (no mana cost) Sorcery: "Suspend 4—{U} / Target player
++//!   draws three cards."
++
++use engine::ai_support::legal_actions;
++use engine::game::keywords::object_has_effective_keyword_kind;
++use engine::game::restrictions::{record_card_discarded, record_discard};
++use engine::game::scenario::{GameRunner, GameScenario, P0};
++use engine::types::actions::GameAction;
++use engine::types::game_state::CastingVariant;
++use engine::types::identifiers::ObjectId;
++use engine::types::keywords::{FlashbackCost, Keyword, KeywordKind};
++use engine::types::mana::{ManaCost, ManaType, ManaUnit};
++use engine::types::phase::Phase;
++use engine::types::zones::Zone;
++
++const FLASHBACK: &str = "Target instant or sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost. (You may cast that card from your graveyard for its flashback cost. Then exile it.)";
++const PAST_IN_FLAMES: &str = "Each instant and sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost.";
++const SONGCRAFTER_MAGE: &str = "When this creature enters, target instant or sorcery card in your graveyard gains harmonize until end of turn. Its harmonize cost is equal to its mana cost. (You may cast that card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by {X}, where X is its power. Then exile the spell.)";
++const UNDERWORLD_BREACH: &str = "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your graveyard. (You may cast cards from your graveyard for their escape cost.)\nAt the beginning of the end step, sacrifice this enchantment.";
++const GREEN_GOBLIN: &str = "Each nonland card in your graveyard has mayhem. The mayhem cost is equal to its mana cost. (You may cast a card from your graveyard for its mayhem cost if you discarded it this turn. Timing rules still apply.)";
++const DRAW_THREE: &str = "Target player draws three cards.";
++
++fn scenario() -> GameScenario {
++    let mut scenario = GameScenario::new();
++    scenario.at_phase(Phase::PreCombatMain);
++    scenario.with_library_top(P0, &["One", "Two", "Three", "Four"]);
++    let pool = (0..6)
++        .map(|_| ManaUnit::new(ManaType::Blue, ObjectId(9_999), false, vec![]))
++        .collect();
++    scenario.with_mana_pool(P0, pool);
++    scenario
++}
++
++/// A sorcery with Ancestral Vision's spell text and the given printed cost in
++/// P0's graveyard.
++fn vision(scenario: &mut GameScenario, cost: ManaCost) -> ObjectId {
++    scenario
++        .add_spell_to_graveyard(P0, "Vision", false)
++        .with_mana_cost(cost)
++        .from_oracle_text(DRAW_THREE)
++        .id()
++}
++
++fn filler(scenario: &mut GameScenario, count: usize) -> Vec<ObjectId> {
++    (0..count)
++        .map(|_| scenario.add_spell_to_graveyard(P0, "Filler", true).id())
++        .collect()
++}
++
++fn hand_count(runner: &GameRunner) -> usize {
++    runner.state().players[0].hand.len()
++}
++
++fn offers_cast(runner: &GameRunner, card: ObjectId) -> bool {
++    legal_actions(runner.state()).iter().any(
++        |action| matches!(action, GameAction::CastSpell { object_id, .. } if *object_id == card),
++    )
++}
++
++/// CR 118.6: no cast is offered, an attempted cast is refused, and nothing is
++/// drawn or moved.
++fn assert_cannot_cast(runner: &mut GameRunner, card: ObjectId, kind: KeywordKind) {
++    assert!(
++        object_has_effective_keyword_kind(runner.state(), card, kind),
++        "reach guard: the card has {kind:?}"
++    );
++    assert_eq!(runner.state().objects[&card].mana_cost, ManaCost::NoCost);
++    let hand = hand_count(runner);
++    assert!(!offers_cast(runner, card), "no legal cast is offered");
++    assert!(runner.cast(card).target_player(P0).try_resolve().is_err());
++    assert_eq!(runner.state().objects[&card].zone, Zone::Graveyard);
++    assert_eq!(hand_count(runner), hand, "nothing was drawn");
++}
++
++/// Control: a printed {0} is a mana cost, so the keyword's cost is {0} and the
++/// card is cast and resolves.
++fn assert_casts(runner: &mut GameRunner, card: ObjectId, kind: KeywordKind) {
++    assert_casts_paying(runner, card, kind, &[]);
++}
++
++/// [`assert_casts`], choosing `exiled` for the keyword's exile cost.
++fn assert_casts_paying(
++    runner: &mut GameRunner,
++    card: ObjectId,
++    kind: KeywordKind,
++    exiled: &[ObjectId],
++) {
++    assert!(
++        object_has_effective_keyword_kind(runner.state(), card, kind),
++        "reach guard: the card has {kind:?}"
++    );
++    let hand = hand_count(runner);
++    assert!(offers_cast(runner, card), "the cast is offered");
++    runner
++        .cast(card)
++        .target_player(P0)
++        .pay_cost_with(exiled)
++        .resolve();
++    assert_eq!(hand_count(runner), hand + 3, "three cards were drawn");
++}
++
++fn after_flashback_spell(cost: ManaCost) -> (GameRunner, ObjectId) {
++    let mut scenario = scenario();
++    let card = vision(&mut scenario, cost);
++    let spell = scenario
++        .add_spell_to_hand_from_oracle(P0, "Flashback", true, FLASHBACK)
++        .id();
++    let mut runner = scenario.build();
++    runner.cast(spell).target_object(card).resolve();
++    (runner, card)
++}
++
++#[test]
++fn granted_flashback_cannot_cast_a_card_with_no_mana_cost() {
++    let (mut runner, card) = after_flashback_spell(ManaCost::NoCost);
++    assert_cannot_cast(&mut runner, card, KeywordKind::Flashback);
++}
++
++#[test]
++fn granted_flashback_casts_a_card_costing_zero() {
++    let (mut runner, card) = after_flashback_spell(ManaCost::zero());
++    assert_casts(&mut runner, card, KeywordKind::Flashback);
++    assert_eq!(runner.state().objects[&card].zone, Zone::Exile);
++}
++
++fn after_past_in_flames(cost: ManaCost) -> (GameRunner, ObjectId) {
++    let mut scenario = scenario();
++    let card = vision(&mut scenario, cost);
++    let spell = scenario
++        .add_spell_to_hand_from_oracle(P0, "Past in Flames", false, PAST_IN_FLAMES)
++        .id();
++    let mut runner = scenario.build();
++    runner.cast(spell).resolve();
++    (runner, card)
++}
++
++#[test]
++fn mass_granted_flashback_cannot_cast_a_card_with_no_mana_cost() {
++    let (mut runner, card) = after_past_in_flames(ManaCost::NoCost);
++    assert_cannot_cast(&mut runner, card, KeywordKind::Flashback);
++}
++
++#[test]
++fn mass_granted_flashback_casts_a_card_costing_zero() {
++    let (mut runner, card) = after_past_in_flames(ManaCost::zero());
++    assert_casts(&mut runner, card, KeywordKind::Flashback);
++    assert_eq!(runner.state().objects[&card].zone, Zone::Exile);
++}
++
++fn after_songcrafter(cost: ManaCost) -> (GameRunner, ObjectId) {
++    let mut scenario = scenario();
++    let card = vision(&mut scenario, cost);
++    let mage = scenario
++        .add_creature_to_hand_from_oracle(P0, "Songcrafter Mage", 3, 2, SONGCRAFTER_MAGE)
++        .id();
++    let mut runner = scenario.build();
++    runner.cast(mage).target_object(card).resolve();
++    (runner, card)
++}
++
++#[test]
++fn granted_harmonize_cannot_cast_a_card_with_no_mana_cost() {
++    let (mut runner, card) = after_songcrafter(ManaCost::NoCost);
++    assert_cannot_cast(&mut runner, card, KeywordKind::Harmonize);
++}
++
++#[test]
++fn granted_harmonize_casts_a_card_costing_zero() {
++    let (mut runner, card) = after_songcrafter(ManaCost::zero());
++    assert_casts(&mut runner, card, KeywordKind::Harmonize);
++    assert_eq!(runner.state().objects[&card].zone, Zone::Exile);
++}
++
++fn under_breach(cost: ManaCost) -> (GameRunner, ObjectId, Vec<ObjectId>) {
++    let mut scenario = scenario();
++    let card = vision(&mut scenario, cost);
++    let others = filler(&mut scenario, 3);
++    scenario.add_enchantment_from_oracle(P0, "Underworld Breach", UNDERWORLD_BREACH);
++    (scenario.build(), card, others)
++}
++
++#[test]
++fn granted_escape_cannot_cast_a_card_with_no_mana_cost() {
++    let (mut runner, card, _) = under_breach(ManaCost::NoCost);
++    assert_cannot_cast(&mut runner, card, KeywordKind::Escape);
++    assert_eq!(
++        runner.state().players[0].graveyard.len(),
++        4,
++        "no card was exiled"
++    );
++}
++
++#[test]
++fn granted_escape_casts_a_card_costing_zero() {
++    let (mut runner, card, others) = under_breach(ManaCost::zero());
++    assert_casts_paying(&mut runner, card, KeywordKind::Escape, &others);
++    for other in others {
++        assert_eq!(runner.state().objects[&other].zone, Zone::Exile);
++    }
++}
++
++/// CR 601.2b: naming the flashback as the casting method is refused as well;
++/// the cast must not fall back to paying the printed (nonexistent) cost.
++#[test]
++fn naming_a_costless_flashback_as_the_casting_method_is_refused() {
++    let (mut runner, card) = after_flashback_spell(ManaCost::NoCost);
++    let hand = hand_count(&runner);
++    assert!(runner
++        .cast(card)
++        .casting_variant(CastingVariant::Flashback)
++        .target_player(P0)
++        .try_resolve()
++        .is_err());
++    assert_eq!(runner.state().objects[&card].zone, Zone::Graveyard);
++    assert_eq!(hand_count(&runner), hand, "nothing was drawn");
++}
++
++/// A flashback with a stated cost of {0} (Archmage's Newt while saddled) is a
++/// real cost, so it casts a card with no mana cost.
++#[test]
++fn a_stated_flashback_cost_of_zero_casts_a_card_with_no_mana_cost() {
++    let mut scenario = scenario();
++    let card = scenario
++        .add_spell_to_graveyard(P0, "Vision", false)
++        .with_mana_cost(ManaCost::NoCost)
++        .from_oracle_text(DRAW_THREE)
++        .with_keyword(Keyword::Flashback(FlashbackCost::Mana(ManaCost::zero())))
++        .id();
++    let mut runner = scenario.build();
++    assert_casts(&mut runner, card, KeywordKind::Flashback);
++    assert_eq!(runner.state().objects[&card].zone, Zone::Exile);
++}
++
++fn discarded_under_green_goblin(cost: ManaCost) -> (GameRunner, ObjectId) {
++    let mut scenario = scenario();
++    let card = vision(&mut scenario, cost);
++    scenario.add_creature_from_oracle(P0, "Green Goblin", 3, 3, GREEN_GOBLIN);
++    let mut runner = scenario.build();
++    record_discard(runner.state_mut(), P0);
++    record_card_discarded(runner.state_mut(), card);
++    (runner, card)
++}
++
++#[test]
++fn granted_mayhem_cannot_cast_a_card_with_no_mana_cost() {
++    let (mut runner, card) = discarded_under_green_goblin(ManaCost::NoCost);
++    assert_cannot_cast(&mut runner, card, KeywordKind::Mayhem);
++}
++
++#[test]
++fn granted_mayhem_casts_a_card_costing_zero() {
++    let (mut runner, card) = discarded_under_green_goblin(ManaCost::zero());
++    assert_casts(&mut runner, card, KeywordKind::Mayhem);
++}
+diff --git a/crates/engine/tests/integration/main.rs b/crates/engine/tests/integration/main.rs
+index ab55eb5d3..ed27be4c6 100644
+--- a/crates/engine/tests/integration/main.rs
++++ b/crates/engine/tests/integration/main.rs
+@@ -341,6 +341,7 @@ mod resolution_progress_contract;
+ mod as_enters_life_payment_to_zero;
+ mod combat_damage_trigger_beside_delayed_trigger;
+ mod ignite_memories_random_reveal;
++mod keyword_cost_equal_to_missing_mana_cost;
+ mod niambi_granted_trigger_once_each_turn;
+ mod q_stacking_the_deck;
+ mod risky_move_gain_control_trigger;
+-- 
+2.56.1
+
