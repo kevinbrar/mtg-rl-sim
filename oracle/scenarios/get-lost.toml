@@ -187,9 +187,9 @@ script = [
 [scenarios.setup.P0]
 life = 20
 battlefield = [
-  { label = "land.1", card = "Plains" },
-  { label = "land.2", card = "Plains" },
-  { label = "land.3", card = "Mountain" },
+  { label = "land.1", card = "Plateau" },
+  { label = "land.2", card = "Plateau" },
+  { label = "land.3", card = "Plateau" },
 ]
 hand = ["Get Lost", "Shock"]
 

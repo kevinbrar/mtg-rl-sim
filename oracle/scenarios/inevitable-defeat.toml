@@ -335,11 +335,11 @@ script = [
 [scenarios.setup.P0]
 life = 20
 battlefield = [
-  { label = "land.1", card = "Plains" },
-  { label = "land.2", card = "Swamp" },
-  { label = "land.3", card = "Forest" },
-  { label = "land.4", card = "Mountain" },
-  { label = "land.5", card = "Mountain" },
+  { label = "land.1", card = "Savai Triome" },
+  { label = "land.2", card = "Savai Triome" },
+  { label = "land.3", card = "Savai Triome" },
+  { label = "land.4", card = "Savai Triome" },
+  { label = "land.5", card = "Savai Triome" },
 ]
 hand = ["Inevitable Defeat", "Shock"]
 
