@@ -1,0 +1,378 @@
+# Blood Crypt — Land — Swamp Mountain
+# ({T}: Add {B} or {R}.)
+# As this land enters, you may pay 2 life. If you don't, it enters tapped.
+#
+# Rulings (Scryfall, 2018-10-05 and later): the land has two basic land types and is
+# not basic; if an effect puts it onto the battlefield tapped, you may pay 2 life, but
+# it still enters tapped. CR 614.1c/614.12 (as-enters replacement), CR 119.4 (a player
+# can pay life only if their life total is at least the payment), CR 305.6 (basic land
+# types grant the intrinsic mana ability), CR 106.1/601.2h (coloured costs need mana of
+# that colour).
+
+[[scenarios]]
+name = "BCR1 pay 2 life, enters untapped and taps for {B} the same turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 0 },
+  { player = "P0", life = 18 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "BCR2 pay 2 life, the land is untapped and costs exactly 2 life"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Blood Crypt", count = 0 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "BCR3 decline the payment, enters tapped and no life is lost"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = true, count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "BCR4 declined, the tapped land gives no {B} this turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "BCR5 declined, the tapped land gives no {R} this turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "BCR6 pay 2 life, it also taps for {R}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "BCR7 untapped, it gives no {W}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "BCR8 untapped, it gives no {U}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "BCR9 untapped, it gives no {G}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "BCR10 it taps for one mana, a second spell can't be paid"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, "Typhoid Rats", "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+]
+
+[[scenarios]]
+name = "BCR11 pay 2 life at exactly 2 life goes to 0 and loses"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 2
+hand = [{ card = "Blood Crypt", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 0 },
+  { player = "P0", lost = true },
+  { player = "P1", lost = false },
+]
+
+[[scenarios]]
+name = "BCR12 at 3 life the payment leaves 1 life and the land untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 3
+hand = [{ card = "Blood Crypt", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { player = "P0", life = 1 },
+  { player = "P0", lost = false },
+]
+
+[[scenarios]]
+name = "BCR13 at 1 life the payment is not offered and the land enters tapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock" },
+]
+
+[scenarios.setup.P0]
+life = 1
+hand = [{ card = "Blood Crypt", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = true, count = 1 },
+  { player = "P0", life = 1 },
+  { player = "P0", lost = false },
+]
+
+[[scenarios]]
+name = "BCR14 it has both basic land types and only the Land card type"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", types = ["Land"], subtypes = ["Swamp", "Mountain"], count = 1 },
+]
+
+[[scenarios]]
+name = "BCR15 its Swamp type lets Isolated Chapel enter untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, { card = "Isolated Chapel", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Isolated Chapel", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "BCR16 its Mountain type lets Clifftop Retreat enter untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, { card = "Clifftop Retreat", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Clifftop Retreat", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "BCR17 it has no other land type, Glacial Fortress enters tapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Blood Crypt", label = "shock" }, { card = "Glacial Fortress", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Glacial Fortress", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Blood Crypt", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]
