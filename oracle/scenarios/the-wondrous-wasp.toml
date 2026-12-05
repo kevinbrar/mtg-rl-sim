@@ -1,0 +1,267 @@
+# The Wondrous Wasp {1}{U} Legendary Creature — Human Hero 2/1
+# Flash
+# Flying
+# Wasp's Sting — When The Wondrous Wasp enters, tap up to one target
+# creature. It loses all abilities for as long as The Wondrous Wasp remains
+# on the battlefield.
+# (Scryfall lists no rulings)
+#
+# CR 702.8a: flash lets it be cast any time its controller has priority.
+# CR 613.1f: losing all abilities is a layer 6 effect, so a static ability of
+# the target stops applying (the Archdruid's +1/+1) and its activated
+# abilities can't be activated. CR 611.2b: the duration ends when the Wasp
+# leaves the battlefield, and if it has already left when the ability
+# resolves the effect does nothing; the tap is not part of that duration.
+# CR 115.4 + CR 601.2c: "up to one" allows no target.
+
+[[scenarios]]
+name = "WW1 cast for {1}{U}: the targeted Elvish Archdruid is tapped and stops pumping Llanowar Elves"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["druid"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island", card = "Island" },
+  { label = "forest", card = "Forest" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "druid", card = "Elvish Archdruid" },
+  { label = "elves", card = "Llanowar Elves" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1, tapped = false, power = 2, toughness = 1, types = ["creature"], subtypes = ["hero", "human"], colors = ["U"] },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = true, power = 2, toughness = 2 },
+  { zone = "battlefield", player = "P1", card = "Llanowar Elves", count = 1, tapped = false, power = 1, toughness = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "WW2 up to one: with no target nothing is tapped and the Archdruid keeps pumping"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["@skip"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island", card = "Island" },
+  { label = "forest", card = "Forest" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "druid", card = "Elvish Archdruid" },
+  { label = "elves", card = "Llanowar Elves" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Llanowar Elves", count = 1, tapped = false, power = 2, toughness = 2 },
+]
+
+[[scenarios]]
+name = "WW3 when the Wasp dies the Archdruid has its ability again and stays tapped"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["druid"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "fanatic", ability = "Sacrifice", targets = ["wasp"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "fanatic", card = "Mogg Fanatic" },
+]
+hand = [{ card = "The Wondrous Wasp", label = "wasp" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "druid", card = "Elvish Archdruid" },
+  { label = "elves", card = "Llanowar Elves" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "The Wondrous Wasp", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Mogg Fanatic", count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Llanowar Elves", count = 1, power = 2, toughness = 2 },
+]
+
+[[scenarios]]
+name = "WW5 two Forests can't pay the blue mana"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "druid", card = "Elvish Archdruid" }]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "The Wondrous Wasp", count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 2, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "WW8 the target loses flying: two turns later the untapped Wind Drake is blocked by Grizzly Bears"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["drake"] },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "attack", attackers = ["drake"], through = "damage", blocks = [{ blocker = "bears", attacker = "drake" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "drake", card = "Wind Drake" },
+]
+hand = ["The Wondrous Wasp"]
+library_top = ["Island", "Island"]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+library_top = ["Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Wind Drake", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "WW10 unblocked attack deals 2 combat damage; no trigger without entering"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["wasp"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "wasp", card = "The Wondrous Wasp" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "druid", card = "Elvish Archdruid" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "WW11 it can target itself: the Wasp is tapped"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["wasp"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = [{ card = "The Wondrous Wasp", label = "wasp" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1, tapped = true, power = 2, toughness = 1 },
+]
+
+[[scenarios]]
+name = "WW4 flash: cast with Shock on the stack; the Wasp resolves first"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["druid"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["The Wondrous Wasp", "Shock"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "druid", card = "Elvish Archdruid" },
+  { label = "elves", card = "Llanowar Elves" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Llanowar Elves", count = 1, power = 1, toughness = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "WW9 flying: as a blocker it stops an attacking Wind Drake and both die"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["drake"], through = "damage", blocks = [{ blocker = "wasp", attacker = "drake" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "drake", card = "Wind Drake" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "wasp", card = "The Wondrous Wasp" }]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Wind Drake", count = 1 },
+  { zone = "graveyard", player = "P1", card = "The Wondrous Wasp", count = 1 },
+  { player = "P1", life = 20 },
+]

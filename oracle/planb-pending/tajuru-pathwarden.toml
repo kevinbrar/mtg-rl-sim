@@ -1,0 +1,74 @@
+# Tajuru Pathwarden — scenarios that cannot run yet.
+#
+# TP5, TP7, TP8, kind = harness-gap. A blocked attacker with trample must
+# divide its combat damage between the blocker and the player (CR 702.19b).
+# The scenario language has no damage-assignment action: oracle/README.md
+# says "unscripted combat or damage-assignment prompts fail closed", and the
+# XMage runner fails with "Missing CHOICE def for turn 1, step
+# COMBAT_DAMAGE, PlayerA"; the Phase runner fails with "combat progression
+# encountered an unscripted prompt: AssignCombatDamage { .. }". So the excess-damage half of trample cannot be
+# compared with the oracle; the suite only has TP6 (no excess, no prompt).
+# Missing: a combat-damage assignment action (blocker N, player M).
+
+[[scenarios]]
+name = "TP5 trample: blocked by Grizzly Bears, 2 to the blocker and 3 to the player"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage", blocks = [{ blocker = "bears", attacker = "warden" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 17 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 1, damage = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "TP7 trample: blocked by Hill Giant, lethal is exactly 3 and 2 goes to the player"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage", blocks = [{ blocker = "giant", attacker = "warden" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "giant", card = "Hill Giant" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { zone = "graveyard", player = "P1", card = "Hill Giant", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 1, damage = 3, tapped = false },
+]
+
+[[scenarios]]
+name = "TP8 blocked by Thornweald Archer: 1 lethal to the Archer, 4 tramples over, deathtouch destroys the Pathwarden"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage", blocks = [{ blocker = "archer", attacker = "warden" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "archer", card = "Thornweald Archer" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { zone = "graveyard", player = "P1", card = "Thornweald Archer", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Tajuru Pathwarden", count = 1 },
+]

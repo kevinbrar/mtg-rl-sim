@@ -1,0 +1,135 @@
+# The Wondrous Wasp — scenarios that cannot run yet.
+#
+# WW4b, WW9b, kind = harness-gap. Casting on the opponent's turn needs
+# `pass_priority` + `cast.player`; the XMage runner throws "unsupported
+# action pass_priority" and always acts as the active player. WW9b also needs
+# `label_permanent` (unsupported in the XMage runner) to block with a
+# creature cast during the scenario. The suite checks flash with a spell on
+# the stack (WW4) and flying with a Wasp that starts on the battlefield (WW9).
+#
+# WW6, WW7, kind = harness-gap. "Loses all abilities" removes the target's
+# activated ability. In the XMage runner `activate ... expect = "refused"`
+# first asserts the ability exists (assertUniqueActivatedAbilityIncludingUnplayable)
+# and fails with "Expected exactly one matching non-mana activated ability:
+# @dragon {R} expected:<1> but was:<0>" precisely because the ability is gone.
+# The Phase runner fails WW6 too ("no activated ability matches {R}"), which
+# is consistent with the ability being gone but is not a comparable result.
+# WW7 is its control (Phase: reach = true; XMage: same assertion failure,
+# because the fixture's only red mana is spent on the Wasp). Missing: a refusal that accepts "the ability does not exist".
+
+[[scenarios]]
+name = "WW4b flash: cast in the opponent's main phase"
+active_player = 1
+script = [
+  { action = "pass_priority", player = "P1" },
+  { action = "cast", card = "The Wondrous Wasp", player = "P0" },
+  { action = "trigger_targets", targets = ["druid"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "druid", card = "Elvish Archdruid" },
+  { label = "elves", card = "Llanowar Elves" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Llanowar Elves", count = 1, power = 1, toughness = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "WW6 the target loses its activated ability: Shivan Dragon's firebreathing can't be activated"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["dragon"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "dragon", ability = "{R}", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "mountain", card = "Mountain" },
+  { label = "dragon", card = "Shivan Dragon" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Shivan Dragon", count = 1, tapped = true, power = 5, toughness = 5 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 1, tapped = false },
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1 },
+]
+
+[[scenarios]]
+name = "WW7 control for WW6: with no target chosen the firebreathing is activated"
+active_player = 0
+script = [
+  { action = "cast", card = "The Wondrous Wasp" },
+  { action = "trigger_targets", targets = ["@skip"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "dragon", ability = "{R}" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "mountain", card = "Mountain" },
+  { label = "dragon", card = "Shivan Dragon" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Shivan Dragon", count = 1, tapped = false, power = 6, toughness = 5 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "WW9b flash + flying: cast by the defending player before combat, it blocks an attacking Wind Drake"
+active_player = 0
+script = [
+  { action = "pass_priority", player = "P0" },
+  { action = "cast", card = "The Wondrous Wasp", player = "P1" },
+  { action = "trigger_targets", targets = ["@skip"] },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P1", card = "The Wondrous Wasp", label = "wasp", token = false },
+  { action = "attack", attackers = ["drake"], through = "damage", blocks = [{ blocker = "wasp", attacker = "drake" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "drake", card = "Wind Drake" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Wind Drake", count = 1 },
+  { zone = "graveyard", player = "P1", card = "The Wondrous Wasp", count = 1 },
+  { player = "P1", life = 20 },
+]

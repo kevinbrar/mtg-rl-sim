@@ -1,0 +1,149 @@
+# Gigantosaurus {G}{G}{G}{G}{G} Creature — Dinosaur 10/10
+# (no rules text; Scryfall lists no rulings)
+#
+# CR 202.1a + CR 601.2f-h: the cost is five green mana and nothing else pays
+# it. CR 302.1 + CR 307.1: a creature spell is cast at sorcery timing.
+# CR 302.6: it can't attack the turn it comes under its controller's control.
+# CR 510.1a: it deals combat damage equal to its power, 10. CR 704.5g: it is
+# destroyed by damage only at 10 or more.
+
+[[scenarios]]
+name = "GS1 cast for five green mana, enters as an untapped 10/10 green Dinosaur"
+active_player = 0
+script = [
+  { action = "cast", card = "Gigantosaurus" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+  { label = "forest.5", card = "Forest" },
+]
+hand = ["Gigantosaurus"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Gigantosaurus", count = 1, tapped = false, power = 10, toughness = 10, types = ["creature"], subtypes = ["dinosaur"], colors = ["G"] },
+  { zone = "hand", player = "P0", card = "Gigantosaurus", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 5, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "GS2 four Forests and an Island can't pay five green"
+active_player = 0
+script = [
+  { action = "cast", card = "Gigantosaurus", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+  { label = "island", card = "Island" },
+]
+hand = ["Gigantosaurus"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Gigantosaurus", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Gigantosaurus", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 4, tapped = false },
+]
+
+[[scenarios]]
+name = "GS3 four Forests can't pay a five-mana cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Gigantosaurus", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+]
+hand = ["Gigantosaurus"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Gigantosaurus", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 4, tapped = false },
+]
+
+[[scenarios]]
+name = "GS4 unblocked attack deals 10 combat damage and taps it"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["giga"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "giga", card = "Gigantosaurus" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 10 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Gigantosaurus", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "GS5 blocked by Colossal Dreadmaw: kills it, survives 6 damage, no damage to the player"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["giga"], through = "damage", blocks = [{ blocker = "maw", attacker = "giga" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "giga", card = "Gigantosaurus" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "maw", card = "Colossal Dreadmaw" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Colossal Dreadmaw", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Gigantosaurus", count = 1, damage = 6, tapped = true },
+]
+
+[[scenarios]]
+name = "GS6 blocks Quakestrider Ceratops: 12 damage destroys it and its 10 damage destroys the Ceratops"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["quake"], through = "damage", blocks = [{ blocker = "giga", attacker = "quake" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "quake", card = "Quakestrider Ceratops" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "giga", card = "Gigantosaurus" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Gigantosaurus", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Quakestrider Ceratops", count = 1 },
+]

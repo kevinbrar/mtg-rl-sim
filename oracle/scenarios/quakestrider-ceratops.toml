@@ -1,0 +1,181 @@
+# Quakestrider Ceratops {3}{G}{G}{G} Creature — Dinosaur 12/8
+# (no rules text; Scryfall lists no rulings)
+#
+# CR 202.1a + CR 601.2f-h: three of the six mana must be green; the generic
+# part takes any mana. CR 510.1a: it deals 12 combat damage. CR 704.5g: it
+# is destroyed by 8 or more damage and survives less.
+
+[[scenarios]]
+name = "QC1 cast for six green mana, enters as an untapped 12/8 green Dinosaur"
+active_player = 0
+script = [
+  { action = "cast", card = "Quakestrider Ceratops" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+  { label = "forest.5", card = "Forest" },
+  { label = "forest.6", card = "Forest" },
+]
+hand = ["Quakestrider Ceratops"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Quakestrider Ceratops", count = 1, tapped = false, power = 12, toughness = 8, types = ["creature"], subtypes = ["dinosaur"], colors = ["G"] },
+  { zone = "hand", player = "P0", card = "Quakestrider Ceratops", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 6, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "QC2 three Forests and three Islands pay it: the generic part takes blue mana"
+active_player = 0
+script = [
+  { action = "cast", card = "Quakestrider Ceratops" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = ["Quakestrider Ceratops"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Quakestrider Ceratops", count = 1, power = 12, toughness = 8 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 3, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = true },
+]
+
+[[scenarios]]
+name = "QC3 two Forests and four Islands can't pay three green"
+active_player = 0
+script = [
+  { action = "cast", card = "Quakestrider Ceratops", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = ["Quakestrider Ceratops"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Quakestrider Ceratops", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Quakestrider Ceratops", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 2, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Island", count = 4, tapped = false },
+]
+
+[[scenarios]]
+name = "QC4 five Forests can't pay a six-mana cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Quakestrider Ceratops", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+  { label = "forest.5", card = "Forest" },
+]
+hand = ["Quakestrider Ceratops"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Quakestrider Ceratops", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Quakestrider Ceratops", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 5, tapped = false },
+]
+
+[[scenarios]]
+name = "QC5 unblocked attack deals 12 combat damage and taps it"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["quake"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "quake", card = "Quakestrider Ceratops" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 8 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Quakestrider Ceratops", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "QC6 blocked by Colossal Dreadmaw: kills it and survives 6 damage on 8 toughness"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["quake"], through = "damage", blocks = [{ blocker = "maw", attacker = "quake" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "quake", card = "Quakestrider Ceratops" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "maw", card = "Colossal Dreadmaw" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Colossal Dreadmaw", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Quakestrider Ceratops", count = 1, damage = 6, tapped = true },
+]
+
+[[scenarios]]
+name = "QC7 blocks Gigantosaurus: 10 damage on 8 toughness destroys it"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["giga"], through = "damage", blocks = [{ blocker = "quake", attacker = "giga" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "giga", card = "Gigantosaurus" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "quake", card = "Quakestrider Ceratops" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Quakestrider Ceratops", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Gigantosaurus", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Quakestrider Ceratops", count = 0 },
+]
