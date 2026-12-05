@@ -1,0 +1,348 @@
+# Sear {1}{R} Instant (ECL 154)
+# Sear deals 4 damage to target creature or planeswalker.
+# No rulings on Scryfall (checked 2026-12-04).
+#
+# CR 120.3: damage dealt to a creature is marked on it; to a planeswalker it
+# removes that many loyalty counters. CR 704.5g: lethal damage destroys, so an
+# indestructible creature keeps the damage and stays (CR 702.12b).
+
+[[scenarios]]
+name = "SE1 4 damage destroys a 4/4 creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["baloth"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "baloth", card = "Rumbling Baloth" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Rumbling Baloth", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Rumbling Baloth", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Sear", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "SE2 a 6/6 creature survives with exactly 4 damage marked"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["maw"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "maw", card = "Colossal Dreadmaw" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Colossal Dreadmaw", count = 1, damage = 4 },
+  { zone = "graveyard", player = "P1", card = "Colossal Dreadmaw", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Sear", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "SE3 a planeswalker with 6 loyalty loses 4 loyalty counters"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["jace"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "jace", card = "Jace Beleren", counters = { loyalty = 6 } },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Jace Beleren", count = 1, counters = { loyalty = 2 } },
+  { zone = "graveyard", player = "P0", card = "Sear", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "SE4 a planeswalker with 3 loyalty is put into the graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["jace"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "jace", card = "Jace Beleren" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Jace Beleren", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Jace Beleren", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Sear", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "SE5 an indestructible 0/1 keeps the 4 damage and is not destroyed"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["myr"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "myr", card = "Darksteel Myr" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1, damage = 4 },
+  { zone = "graveyard", player = "P1", card = "Darksteel Myr", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Sear", count = 1 },
+]
+
+[[scenarios]]
+name = "SE6 Sear can target its controller's own creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "own", card = "Rumbling Baloth" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Rumbling Baloth", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, damage = 0 },
+  { zone = "graveyard", player = "P0", card = "Sear", count = 1 },
+]
+
+[[scenarios]]
+name = "SE7 a player is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Sear", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
+  { player = "P1", life = 20 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "SE8 a noncreature artifact is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["vault"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "vault", card = "Darksteel Ingot" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Sear", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
+  { player = "P1", life = 20 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Ingot", count = 1 },
+]
+
+[[scenarios]]
+name = "SE9 a land is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["forest"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "forest", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Sear", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
+  { player = "P1", life = 20 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 1 },
+]
+
+[[scenarios]]
+name = "SE10 with no creature or planeswalker Sear can't be cast"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "glory", card = "Glorious Anthem" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Sear", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
+  { player = "P1", life = 20 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Glorious Anthem", count = 1 },
+]
+
+[[scenarios]]
+name = "SE11 an opposing hexproof creature is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sear", targets = ["bogle"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Sear"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bogle", card = "Slippery Bogle" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Sear", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
+  { player = "P1", life = 20 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Slippery Bogle", count = 1 },
+]

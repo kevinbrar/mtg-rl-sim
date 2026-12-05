@@ -1,0 +1,226 @@
+# Requiting Hex {B} Instant (ECL 116)
+# As an additional cost to cast this spell, you may blight 1. (You may put a
+# -1/-1 counter on a creature you control.)
+# Destroy target creature with mana value 2 or less. If this spell's
+# additional cost was paid, you gain 2 life.
+#
+# Rulings 2025-11-17: you can't choose to blight if you control no creatures;
+# the blighted creature need not survive the counter; if the target is illegal
+# on resolution the spell doesn't resolve and you gain no life even though the
+# additional cost was paid; an {X} in a permanent's mana cost is 0 for its
+# mana value on the battlefield.
+
+[[scenarios]]
+name = "RH4 with no creature to blight the spell is cast without the cost and gains no life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Requiting Hex", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0, counters = { "-1/-1" = 1 } },
+]
+
+[[scenarios]]
+name = "RH5 a mana value 0 target is legal"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Requiting Hex", targets = ["mem"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "mem", card = "Memnite" },
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "RH6 an X-cost creature on the battlefield has mana value 0 and is a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Requiting Hex", targets = ["one"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "one", card = "Jacked Rabbit", counters = { "+1/+1" = 5 } },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Jacked Rabbit", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Jacked Rabbit", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "RH13 the target is gone on resolution: the spell does not resolve"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Requiting Hex", targets = ["bears"] },
+  { action = "cast", card = "Shock", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Mountain" },
+]
+hand = ["Requiting Hex", "Shock"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Requiting Hex", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "RH10 a mana value 3 creature is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Requiting Hex", targets = ["courser"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Requiting Hex", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = false },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "RH11 with only mana value 3+ creatures the spell can't be cast, and nothing is blighted"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Requiting Hex", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "own", card = "Hill Giant" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Requiting Hex", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = false },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Hill Giant", count = 1, counters = {} },
+]
+
+[[scenarios]]
+name = "RH12 a mana value 2 noncreature permanent is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Requiting Hex", targets = ["glory"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+]
+hand = ["Requiting Hex"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "glory", card = "Mind Stone" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Requiting Hex", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = false },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Mind Stone", count = 1 },
+]

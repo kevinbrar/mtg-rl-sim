@@ -1,0 +1,360 @@
+# Inevitable Defeat {1}{R}{W}{B} Instant (TDM 194)
+# This spell can't be countered.
+# Exile target nonland permanent. Its controller loses 3 life and you gain 3
+# life.
+#
+# Ruling 2025-04-04: if the target permanent is an illegal target as
+# Inevitable Defeat tries to resolve, it won't resolve and none of its effects
+# will happen. No player will gain or lose life.
+# CR 101.6 / 701.6a: a spell that can't be countered can still be targeted by
+# a counterspell, which resolves and does nothing to it.
+
+[[scenarios]]
+name = "ID1 exiles an opposing creature, its controller loses 3 and the caster gains 3"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "ID2 exiles an opposing enchantment"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["glory"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "glory", card = "Glorious Anthem" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Glorious Anthem", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Glorious Anthem", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Glorious Anthem", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "ID3 exiles an opposing noncreature artifact"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["ingot"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "ingot", card = "Darksteel Ingot" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Darksteel Ingot", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Ingot", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Darksteel Ingot", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "ID4 exiles an opposing planeswalker"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["jace"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "jace", card = "Jace Beleren" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Jace Beleren", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Jace Beleren", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Jace Beleren", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "ID5 on the caster's own permanent the caster both loses 3 and gains 3"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Hill Giant", count = 1 },
+]
+
+[[scenarios]]
+name = "ID7 a land is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["island"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "ID8 with only lands on the battlefield the spell can't be cast"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "ID9 a player is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+]
+hand = ["Inevitable Defeat"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "ID10 a counterspell aimed at it resolves and does not counter it"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["bears"] },
+  { action = "cast", card = "Cancel", targets = ["defeat"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Swamp" },
+  { label = "land.4", card = "Forest" },
+  { label = "land.5", card = "Island" },
+  { label = "land.6", card = "Island" },
+  { label = "land.7", card = "Island" },
+]
+hand = [{ card = "Inevitable Defeat", label = "defeat" }, "Cancel"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { player = "P0", life = 23 },
+  { player = "P1", life = 17 },
+  { zone = "graveyard", player = "P0", card = "Cancel", count = 1 },
+]
+
+[[scenarios]]
+name = "ID11 the target is destroyed in response: nothing is exiled and no life changes"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Inevitable Defeat", targets = ["bears"] },
+  { action = "cast", card = "Shock", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Swamp" },
+  { label = "land.3", card = "Forest" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+]
+hand = ["Inevitable Defeat", "Shock"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Inevitable Defeat", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
