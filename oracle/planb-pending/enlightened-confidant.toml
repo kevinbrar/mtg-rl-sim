@@ -1,0 +1,228 @@
+oracle = "forge"
+# Enlightened Confidant {1}{W} Creature — Kor Cleric 2/1
+# Lifelink
+# At the beginning of your end step, if you gained life this turn, surveil 1.
+# If you put a card with mana value less than or equal to the amount of life
+# you gained this turn into your graveyard this way, put that card into your hand.
+# Rulings (2026-04-10): the trigger needs life gained before the end step
+# begins; the mana-value comparison uses life gained as of resolution.
+#
+# PENDING (harness-gap): every scenario below needs the turn to advance from
+# precombat main to P0's end step. The Forge scenario runner
+# (oracle/forge-patches) accepts only step = "precombat_main" and has no
+# `end_turn` / `next_turn` action, and Enlightened Confidant is absent from
+# pinned XMage (oracle/xmage-missing.txt), so no oracle can run them.
+# No oracle result exists for any of them; Phase-only results are in the
+# batch report. Second gap, Phase side: `end_turn` does not hand a
+# SurveilChoice raised during the end step to the `choose_surveil` queue
+# ("cannot advance turn while waiting for SurveilChoice").
+
+[[scenarios]]
+name = "EC5 gained 2 life, surveil puts a mana-value-2 card into the graveyard: it goes to hand"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["confidant"], through = "damage" },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = ["top"] },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = [{ label = "top", card = "Grizzly Bears" }, "Island"]
+battlefield = [
+  { label = "confidant", card = "Enlightened Confidant" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 0 },
+]
+
+[[scenarios]]
+name = "EC6 gained 2 life, surveil puts a mana-value-3 card into the graveyard: it stays there"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["confidant"], through = "damage" },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = ["top"] },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = [{ label = "top", card = "Centaur Courser" }, "Island"]
+battlefield = [
+  { label = "confidant", card = "Enlightened Confidant" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "EC7 gained 2 life, surveil keeps the card on top: nothing moves"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["confidant"], through = "damage" },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = [] },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = [{ label = "top", card = "Grizzly Bears" }, "Island"]
+battlefield = [
+  { label = "confidant", card = "Enlightened Confidant" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "EC8 no life gained this turn: the ability does not trigger, no surveil"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = [{ label = "top", card = "Grizzly Bears" }, "Island"]
+battlefield = [
+  { label = "confidant", card = "Enlightened Confidant" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+]
+
+[[scenarios]]
+name = "EC9 a land (mana value 0) put into the graveyard by the surveil goes to hand"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["confidant"], through = "damage" },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = ["top"] },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = [{ label = "top", card = "Island" }, "Grizzly Bears"]
+battlefield = [
+  { label = "confidant", card = "Enlightened Confidant" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Island", count = 0 },
+]
+
+[[scenarios]]
+name = "EC10 life gained from a spell counts: 4 life from Sacred Nectar lets a mana-value-4 card return"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_mana", player = "P0", sources = ["mana.1", "mana.2"] },
+  { action = "cast", player = "P0", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = ["top"] },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = [{ label = "top", card = "Giant Spider" }, "Island"]
+battlefield = [
+  { label = "confidant", card = "Enlightened Confidant" },
+  { label = "mana.1", card = "Plains", tapped = true },
+  { label = "mana.2", card = "Mountain", tapped = true },
+]
+mana_pool = [
+  { color = "W", source = "mana.1" },
+  { color = "R", source = "mana.2" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Giant Spider", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Giant Spider", count = 0 },
+]
+
+[[scenarios]]
+name = "EC11 a card with X in its cost has mana value 2 in the graveyard (X = 0): it returns with 2 life gained"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["confidant"], through = "damage" },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = ["top"] },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = [{ label = "top", card = "Hydroid Krasis" }, "Island"]
+battlefield = [
+  { label = "confidant", card = "Enlightened Confidant" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Hydroid Krasis", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Hydroid Krasis", count = 0 },
+]

@@ -1,0 +1,149 @@
+# Haliya, Guided by Light {2}{W} Legendary Creature — Human Soldier 3/3
+# Whenever Haliya or another creature or artifact you control enters, you gain 1 life.
+# At the beginning of your end step, draw a card if you've gained 3 or more life this turn.
+# Warp {W}
+# Ruling (2025-07-25): the end-step ability counts life gained this turn, not
+# the net change of the life total.
+#
+# PENDING (harness-gap): Phase asks WaitingFor::AlternativeCastChoice (normal
+# cost vs warp) whenever Haliya is cast from hand, and the scenario language
+# has no cast field to answer it (`alternative_cost` is valid on `activate`
+# only), so the Phase runner aborts. Every cast of Haliya from hand is blocked.
+# XMage runs HG1 (normal cast) but its runner has no warp cast either
+# ("Can't find ability to activate command: Cast Haliya" with only {W}).
+
+[[scenarios]]
+name = "HG1 Haliya is cast for {2}{W}, enters and triggers for herself: gain 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Haliya, Guided by Light" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Haliya, Guided by Light"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Haliya, Guided by Light", count = 1, power = 3, toughness = 3, types = ["Creature"], subtypes = ["Human", "Soldier"], colors = ["W"] },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "HG11 warp: cast for {W}, enters, gains 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Haliya, Guided by Light" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Haliya, Guided by Light"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Haliya, Guided by Light", count = 1, power = 3, toughness = 3 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "HG12 warp: exiled at the beginning of the next end step"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Haliya, Guided by Light" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Haliya, Guided by Light"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Haliya, Guided by Light", count = 0 },
+  { zone = "exile", player = "P0", card = "Haliya, Guided by Light", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Haliya, Guided by Light", count = 0 },
+  { zone = "hand", player = "P0", card = "Centaur Courser", count = 0 },
+]
+
+[[scenarios]]
+name = "HG13 warp: the exiled card can be cast from exile on a later turn and then stays"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Haliya, Guided by Light" },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "haliya", from = "exile" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ label = "haliya", card = "Haliya, Guided by Light" }]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+  { zone = "battlefield", player = "P0", card = "Haliya, Guided by Light", count = 1 },
+  { zone = "exile", player = "P0", card = "Haliya, Guided by Light", count = 0 },
+]

@@ -1,0 +1,354 @@
+# Amalia Benavides Aguirre {W}{B} Legendary Creature — Vampire Scout 2/2
+# Ward—Pay 3 life.
+# Whenever you gain life, Amalia Benavides Aguirre explores. Then destroy all
+# other creatures if its power is exactly 20.
+#
+# Rulings (2023-11-10): each lifelink creature's combat damage is a separate
+# life-gain event; the power is checked once, after the explore, and must be
+# exactly 20; a land revealed goes to hand with no counter; a nonland gives a
+# +1/+1 counter and may be put into the graveyard (CR 701.44a).
+
+[[scenarios]]
+name = "AB1 life gained, nonland revealed and put into the graveyard: +1/+1 counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "p1.courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 24 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 3, toughness = 3, counters = { "+1/+1" = 1 }, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "AB2 life gained, nonland revealed and left on top: +1/+1 counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "p1.courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 24 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 3, toughness = 3, counters = { "+1/+1" = 1 }, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "AB3 life gained, land revealed: land to hand and no counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Island", "Grizzly Bears"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "p1.courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 24 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 2, toughness = 2, count = 1 },
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "library", player = "P0", card = "Island", count = 0 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "AB4 the explore counter makes its power exactly 20: all other creatures are destroyed"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre", counters = { "+1/+1" = 17 } },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "p0.courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "p1.courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 24 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 20, toughness = 20, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2 },
+]
+
+[[scenarios]]
+name = "AB5 power 19 after the explore: nothing is destroyed"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre", counters = { "+1/+1" = 16 } },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "p0.courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "p1.courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 19, toughness = 19, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "AB6 power goes from 20 to 21 with the explore: nothing is destroyed"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre", counters = { "+1/+1" = 18 } },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "p0.courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "p1.courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 21, toughness = 21, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "AB7 power already 20 and a land is revealed: no counter, still exactly 20, others destroyed"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Island", "Grizzly Bears"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre", counters = { "+1/+1" = 18 } },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "p0.courser", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "p1.courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 20, toughness = 20, count = 1 },
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+]
+
+[[scenarios]]
+name = "AB8 two lifelink creatures deal combat damage at once: two triggers, two explores"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes", "yes"] },
+  { action = "attack", attackers = ["hawk.1", "hawk.2"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Grizzly Bears", "Memnite", "Island"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "hawk.1", card = "Healer's Hawk" },
+  { label = "hawk.2", card = "Healer's Hawk" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+  { player = "P1", life = 18 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 4, toughness = 4, counters = { "+1/+1" = 2 }, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "AB9 no life gained: an opponent gaining life does not trigger it"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["amalia"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "amalia", card = "Amalia Benavides Aguirre" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 18 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 2, toughness = 2, count = 1 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "AB0 Amalia is cast for {W}{B} and enters as a white-black 2/2 Vampire Scout"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Amalia Benavides Aguirre" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Amalia Benavides Aguirre"]
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "swamp.1", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", power = 2, toughness = 2, types = ["Creature"], subtypes = ["Vampire", "Scout"], colors = ["W", "B"], count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", tapped = true, count = 1 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "AB10 two Plains cannot pay the black mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Amalia Benavides Aguirre", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Amalia Benavides Aguirre"]
+library_top = ["Grizzly Bears", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", count = 0 },
+  { zone = "hand", player = "P0", card = "Amalia Benavides Aguirre", count = 1 },
+]

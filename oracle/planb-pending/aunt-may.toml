@@ -1,0 +1,41 @@
+# Aunt May {W} Legendary Creature — Human Citizen 0/2
+# Whenever another creature you control enters, you gain 1 life. If it's a
+# Spider, put a +1/+1 counter on it.
+# No rulings on Scryfall. Changeling: CR 702.73a (every creature type).
+#
+# PENDING (engine-bug, phase-rs): Three Tree Mascot has changeling, so it is a
+# Spider (CR 702.73a) and Aunt May must put a +1/+1 counter on it. XMage does
+# (Mascot 3/2 with one counter); phase-rs gains the life but puts no counter
+# (Mascot stays 2/1).
+
+[[scenarios]]
+name = "AM4 a changeling is a Spider: gain 1 life and it gets a +1/+1 counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Three Tree Mascot" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Three Tree Mascot"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "may", card = "Aunt May" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Three Tree Mascot", count = 1, power = 3, toughness = 2, counters = { "+1/+1" = 1 } },
+]

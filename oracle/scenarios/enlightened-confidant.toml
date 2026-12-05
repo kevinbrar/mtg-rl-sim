@@ -1,0 +1,123 @@
+oracle = "forge"
+# Enlightened Confidant {1}{W} Creature — Kor Cleric 2/1
+# Lifelink
+# At the beginning of your end step, if you gained life this turn, surveil 1.
+# If you put a card with mana value less than or equal to the amount of life
+# you gained this turn into your graveyard this way, put that card into your hand.
+# Rulings (2026-04-10): the trigger needs life gained before the end step
+# begins; the mana-value comparison uses life gained as of resolution.
+
+[[scenarios]]
+name = "EC1 Enlightened Confidant is cast for {1}{W} and enters as a white 2/1 Kor Cleric"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_mana", player = "P0", sources = ["mana.1", "mana.2"] },
+  { action = "cast", player = "P0", card = "Enlightened Confidant" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Enlightened Confidant"]
+library_top = ["Island", "Island"]
+battlefield = [
+  { label = "mana.1", card = "Plains", tapped = true },
+  { label = "mana.2", card = "Mountain", tapped = true },
+]
+mana_pool = [
+  { color = "W", source = "mana.1" },
+  { color = "R", source = "mana.2" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enlightened Confidant", count = 1, power = 2, toughness = 1, types = ["Creature"], subtypes = ["Kor", "Cleric"], colors = ["W"] },
+  { zone = "hand", player = "P0", card = "Enlightened Confidant", count = 0 },
+]
+
+[[scenarios]]
+name = "EC2 lifelink: 2 unblocked combat damage gains 2 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["confidant"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+library_top = ["Island", "Island"]
+battlefield = [{ label = "confidant", card = "Enlightened Confidant" }]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+player = "P0"
+life = 22
+
+[[scenarios]]
+name = "EC3 {R}{R} cannot pay the white mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", player = "P0", card = "Enlightened Confidant", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Enlightened Confidant"]
+library_top = ["Island", "Island"]
+battlefield = [
+  { label = "mana.1", card = "Mountain", tapped = true },
+  { label = "mana.2", card = "Mountain", tapped = true },
+]
+mana_pool = [
+  { color = "R", source = "mana.1" },
+  { color = "R", source = "mana.2" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enlightened Confidant", count = 0 },
+  { zone = "hand", player = "P0", card = "Enlightened Confidant", count = 1 },
+]
+
+[[scenarios]]
+name = "EC4 one {W} cannot pay {1}{W}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", player = "P0", card = "Enlightened Confidant", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Enlightened Confidant"]
+library_top = ["Island", "Island"]
+battlefield = [
+  { label = "mana.1", card = "Plains", tapped = true },
+]
+mana_pool = [
+  { color = "W", source = "mana.1" },
+]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enlightened Confidant", count = 0 },
+  { zone = "hand", player = "P0", card = "Enlightened Confidant", count = 1 },
+]

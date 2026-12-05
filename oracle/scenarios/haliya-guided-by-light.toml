@@ -1,0 +1,301 @@
+# Haliya, Guided by Light {2}{W} Legendary Creature — Human Soldier 3/3
+# Whenever Haliya or another creature or artifact you control enters, you gain 1 life.
+# At the beginning of your end step, draw a card if you've gained 3 or more life this turn.
+# Warp {W}
+# Ruling (2025-07-25): the end-step ability counts life gained this turn, not
+# the net change of the life total.
+
+[[scenarios]]
+name = "HG2 another creature you control enters: gain 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Memnite"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "HG3 a noncreature artifact you control enters: gain 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Darksteel Relic" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Darksteel Relic"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Darksteel Relic", count = 1 },
+]
+
+[[scenarios]]
+name = "HG4 an artifact creature entering is one event: gain 1 life, not 2"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Ornithopter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Ornithopter"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Ornithopter", count = 1 },
+]
+
+[[scenarios]]
+name = "HG5 a creature entering under an opponent's control does not trigger it"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Memnite"]
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "HG6 exactly 3 life gained this turn: draw a card at the end step"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Ornithopter" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Darksteel Relic" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Memnite", "Ornithopter", "Darksteel Relic"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { zone = "hand", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 0 },
+]
+
+[[scenarios]]
+name = "HG7 only 2 life gained this turn: no card at the end step"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Ornithopter" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Memnite", "Ornithopter"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+  { zone = "hand", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "HG8 3 life gained then 2 lost: gains are counted, not the net change, so a card is drawn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Ornithopter" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Darksteel Relic" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["@P0"] },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Memnite", "Ornithopter", "Darksteel Relic", "Shock"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+  { label = "mountain.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "hand", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 0 },
+]
+
+[[scenarios]]
+name = "HG9 life gained from another source counts: Sacred Nectar's 4 life draws a card"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Sacred Nectar" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Sacred Nectar"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "haliya", card = "Haliya, Guided by Light" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 24 },
+  { zone = "hand", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 0 },
+]
+
+[[scenarios]]
+name = "HG10 two Mountains cannot pay {2}{W} or warp {W}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Haliya, Guided by Light", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Haliya, Guided by Light"]
+library_top = ["Centaur Courser", "Island", "Island"]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Swamp", "Swamp", "Swamp"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Haliya, Guided by Light", count = 0 },
+  { zone = "hand", player = "P0", card = "Haliya, Guided by Light", count = 1 },
+]
