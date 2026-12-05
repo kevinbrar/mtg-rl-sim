@@ -1,3 +1,23 @@
+## Phase patch 0054: outlaw is the five-type batch under non- and affinity, CR 700.12 (Shoot the Sheriff)
+
+**Wrong:** 'non-outlaw' parsed as `Non(Subtype("Outlaw"))` and 'affinity for outlaws' as `Subtype("Outlaw")`. Outlaw is not a creature type (CR 205.3m, CR 700.12), so Shoot the Sheriff could target Assassins, Mercenaries, Pirates, Rogues and Warlocks, Caught in the Crossfire's non-outlaw mode hit outlaws, and Hellspur Brute's affinity reduced nothing.
+
+**Fix:** `classify_negation` (phase-parser `oracle_target.rs`) and `parse_affinity_type` (phase-ast `keywords.rs`) reuse the existing outlaw batch filter, `AnyOf(Assassin, Mercenary, Pirate, Rogue, Warlock)`. Parser-only; card data changes for exactly three records (Shoot the Sheriff, Caught in the Crossfire, Hellspur Brute). Regression: `outlaw_batch_filters.rs` (5 tests).
+
+**Evidence (local, branch devin/planb-fix-non-outlaw-filter @ ad63a76; not CI artifacts):**
+- Shoot the Sheriff suite, patched engine + regenerated records for the three cards: 10 matched, 0 failed, 0 triaged; XMage 10 tests, 0 failures.
+- Without patch 0054 (pinned card-data-1342e81a0): 4 matched, 6 failed (STS4-STS8, STS10).
+- Full engine suite: 29,537 passed, 0 failed (floor 29,400).
+- cargo fmt, cargo clippy (-p phase-engine --all-targets and --workspace, -D warnings), ruff format/check: clean.
+
+**Open:**
+- Card data must be regenerated with patch 0054 and re-pinned in `ci/card-data.txt`; with the current pin the six moved scenarios still fail in phase-rs (4 matched / 6 failed observed with the patched binary).
+- STS9 (changeling is an outlaw, CR 702.73a) stays in `oracle/planb-pending/` as a harness gap: `oracle-scenario` does not seed `GameState::all_creature_types`, so changelings have no types there. Covered only by an engine test.
+- Caught in the Crossfire and Hellspur Brute have no XMage suites.
+- Discreet Retreat's mana restriction still uses `spell_type: "Outlaw"`; untested.
+
+Numbers above are from the fix session's local runs (https://app.devin.ai/sessions/eacc916627254731a84cb26df68730ff); CI numbers are in the PR.
+
 ## Plan B: a scenario suite for every deck card (84 new suites)
 
 - 94 of the 95 distinct non-basic cards in the six decks now have a suite in `oracle/scenarios/`; Cavern of Souls has none (every scenario written for it needs a harness capability that is missing, `oracle/planb-pending/cavern-of-souls.toml`). The RL gate (DECISIONS 2026-12-04 K) is not met yet.
