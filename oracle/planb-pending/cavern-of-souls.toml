@@ -20,9 +20,10 @@
 #    play_land, which no runner reads.
 # 2. Colour of "one mana of any color": XMage asks "Choose color" and no
 #    script action answers it (same gap as Great Hall of the Biblioplex).
-# 3. A response by the non-active player: cast with player = "P1" needs
-#    pass_priority first, which the XMage runner rejects ("unsupported action
-#    pass_priority"), so the "can't be countered" clause cannot be scripted.
+# 3. A response by the non-active player (cast with player = "P1" after
+#    pass_priority) now runs in both runners, but CSP5 and CSP6 still stop at
+#    gap 1 before the response (XMage: "Missing CHOICE def ... PlayerA,
+#    Choose a creature type").
 #
 # Observed in Phase only, with a Cavern placed by setup (no type chosen):
 # {C} pays for Bonesplitter and for the generic part of Grizzly Bears, a

@@ -513,3 +513,34 @@ all = [
   { zone = "exile", player = "P0", card = "Memnite", count = 0 },
   { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = false, count = 1 },
 ]
+
+[[scenarios]]
+name = "CM15b timing rules apply: the exiled creature card cannot be cast on the opponent's turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "pass_priority", player = "P1" },
+  { action = "cast", player = "P0", card = "top", from = "exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, "Island", "Island", "Island", "Island"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 1 },
+]

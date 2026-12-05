@@ -158,6 +158,45 @@ prompts; XMage maps them to `chooseUse`'s literal `Yes`/`No`. Missing,
 wrong-player, wrong-source, and unconsumed answers fail closed. Forge rejects
 this action as unsupported.
 
+Actions and answers by the non-active player (Phase and XMage; Forge rejects
+the new keys). The scenario language names the player with `player = "P0"` or
+`"P1"`:
+
+- `pass_priority` (`player`) passes priority once for the named player, who
+  must hold it. With the active player's pass on an empty stack the opponent
+  receives priority in the same step, so
+  `{ action = "pass_priority", player = "P1" }` followed by
+  `{ action = "cast", card = "...", player = "P0" }` casts in P1's main phase.
+  Both players passing in succession resolves the top of the stack or ends the
+  step as usual, and priority returns to the active player.
+- `cast` (`player`, default the active player) and `activate` (`player`,
+  default the player with priority) act for the named player, including with
+  `expect = "refused"`. The named player must hold priority: both runners fail
+  a `cast`, `activate` or `pass_priority` scripted for a player who does not.
+  Phase checks the engine's priority holder. XMage checks the holder the script
+  implies (the active player after `pass_until_resolved`, `attack`, `end_turn`
+  or `next_turn`; the actor after `cast` or `activate`; the other player after
+  one `pass_priority`) and, in a script that contains `pass_priority`, runs
+  both players' commands strictly in script order; a command that never gets
+  its priority window fails as "scripted action(s) never ran".
+  `trigger_targets` after such a `cast` answers for the caster.
+- `choose_cards` and `choose_optional` take an optional `player` (default the
+  active player) naming who answers a prompt during resolution, such as the
+  opponent's creature choice for "target opponent exiles a creature they
+  control" or their "may search". The answer is consumed only by that player's
+  prompt: in Phase a `choose_cards` group consumed by another player's prompt
+  fails, and XMage keeps one queue per player, so a group or answer for the
+  wrong player is a missing answer for the asked player and an unconsumed one
+  for the scripted player. In XMage a `choose_cards` group with `player` also
+  answers that player's choice among permanents (`TargetPermanent`), not only
+  among cards.
+- `choose_cards` with `player` may add `only = "xmage"` or `only = "phase"`
+  for a prompt only one engine presents, and the other runner skips the entry
+  after validating its labels. The one use is a forced choice among exactly one
+  candidate, which Phase makes without a prompt and XMage asks for. The runner
+  named by `only` still fails when the prompt is not asked, is answered wrongly
+  or is left unanswered, and the other runner still fails if it does ask.
+
 In Phase and XMage, `trigger_targets` queues one labeled target group per
 triggered-target prompt. It may be scripted before `attack` when a delayed or
 beginning-of-combat trigger asks for targets while the runner advances to

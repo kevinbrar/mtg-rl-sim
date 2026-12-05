@@ -96,3 +96,251 @@ all = [
   { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
   { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
 ]
+
+[[scenarios]]
+name = "SB-P2 the opponent exiles their only creature and their whole graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P1", cards = ["opp.courser"], only = "xmage" },
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+  { label = "gy.2", card = "Grizzly Bears" },
+  { label = "gy.3", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+  { label = "opp.forest", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "exile", player = "P1", card = "Shock", count = 1 },
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "exile", player = "P1", card = "Forest", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Forest", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+[[scenarios]]
+name = "SB-P3 an opponent with an empty graveyard still exiles a creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P1", cards = ["opp.bears"], only = "xmage" },
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+[[scenarios]]
+name = "SB-P4 a hexproof creature is exiled because it is chosen, not targeted"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P1", cards = ["opp.scout"], only = "xmage" },
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+]
+battlefield = [
+  { label = "opp.scout", card = "Gladecover Scout" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Gladecover Scout", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Gladecover Scout", count = 0 },
+  { zone = "exile", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+[[scenarios]]
+name = "SB-P5 an indestructible creature is exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P1", cards = ["opp.myr"], only = "xmage" },
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "opp.myr", card = "Darksteel Myr" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+[[scenarios]]
+name = "SB-P6 with two creatures the opponent chooses which one is exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P1", cards = ["opp.bears"] },
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "exile", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]

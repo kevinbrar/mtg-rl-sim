@@ -7,10 +7,9 @@
 # 1. The phase-rs runner cannot pay a discard activation cost: "activation
 #    cannot handle waiting state PayCost { kind: Discard, choices: [...] }".
 #    XMage takes the discard from the choose_cards group.
-# 2. The opponent cannot act on the active player's turn in both runners:
-#    phase-rs needs pass_priority first, the XMage runner rejects it
-#    ("unsupported action pass_priority") and without it reports "Shock is not
-#    in the active player's hand".
+# 2. (closed) The opponent's cast on the active player's turn, written as
+#    pass_priority for P0 and then cast with player = "P1", now runs in both
+#    runners; gap 1 still stops Phase before it.
 # Neither engine produced a result for this scenario.
 [[scenarios]]
 name = "LF7 the ability's costs are paid and the target can't be targeted by an opponent's Shock"
@@ -52,10 +51,9 @@ all = [
 # 1. The phase-rs runner cannot pay a discard activation cost: "activation
 #    cannot handle waiting state PayCost { kind: Discard, choices: [...] }".
 #    XMage takes the discard from the choose_cards group.
-# 2. The opponent cannot act on the active player's turn in both runners:
-#    phase-rs needs pass_priority first, the XMage runner rejects it
-#    ("unsupported action pass_priority") and without it reports "Shock is not
-#    in the active player's hand".
+# 2. (closed) The opponent's cast on the active player's turn, written as
+#    pass_priority for P0 and then cast with player = "P1", now runs in both
+#    runners; gap 1 still stops Phase before it.
 # Neither engine produced a result for this scenario.
 [[scenarios]]
 name = "LF8 Liliana herself does not gain hexproof: the opponent's Shock kills her"
@@ -132,10 +130,9 @@ all = [
 # 1. The phase-rs runner cannot pay a discard activation cost: "activation
 #    cannot handle waiting state PayCost { kind: Discard, choices: [...] }".
 #    XMage takes the discard from the choose_cards group.
-# 2. The opponent cannot act on the active player's turn in both runners:
-#    phase-rs needs pass_priority first, the XMage runner rejects it
-#    ("unsupported action pass_priority") and without it reports "Shock is not
-#    in the active player's hand".
+# 2. (closed) The opponent's cast on the active player's turn, written as
+#    pass_priority for P0 and then cast with player = "P1", now runs in both
+#    runners; gap 1 still stops Phase before it.
 # Neither engine produced a result for this scenario.
 [[scenarios]]
 name = "LF11 a planeswalker you control can gain hexproof"

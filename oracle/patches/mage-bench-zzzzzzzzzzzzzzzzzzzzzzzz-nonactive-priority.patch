@@ -1,0 +1,232 @@
+diff --git a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+index 0ff94dd5..761817fd 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
++++ b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+@@ -210,6 +210,9 @@ public class TestPlayer implements Player {
+         this.activeTriggerPlacement.addAll(testPlayer.activeTriggerPlacement);
+         this.strictTargetQueue = testPlayer.strictTargetQueue;
+         this.strictCardChoiceQueue = testPlayer.strictCardChoiceQueue;
++        this.scenarioGateOpen = testPlayer.scenarioGateOpen;
++        this.scenarioPermanentChoices = testPlayer.scenarioPermanentChoices;
++        this.scenarioStepDone = testPlayer.scenarioStepDone;
+     }
+ 
+     public void addChoice(String choice) {
+@@ -963,6 +966,10 @@ public class TestPlayer implements Player {
+         return new TestPlayer(this);
+     }
+ 
++    public java.util.function.IntPredicate scenarioGateOpen;
++    public boolean scenarioPermanentChoices = false;
++    public java.util.function.IntConsumer scenarioStepDone;
++
+     @Override
+     public boolean priority(Game game) {
+         boolean oldControl = AIRealGameSimulation;
+@@ -1102,6 +1109,24 @@ public class TestPlayer implements Player {
+                             return true;
+                         }
+                     }
++                } else if (action.getAction().startsWith("scenarioGate:")) {
++                    // scripted priority: wait until every earlier script entry has run
++                    if (scenarioGateOpen.test(Integer.parseInt(action.getAction().substring(13)))) {
++                        actions.remove(action);
++                        continue;
++                    }
++                    tryToPlayPriority(game);
++                    return false;
++                } else if (action.getAction().startsWith("scenarioDone:")) {
++                    scenarioStepDone.accept(Integer.parseInt(action.getAction().substring(13)));
++                    actions.remove(action);
++                    continue;
++                } else if (action.getAction().startsWith("scenarioPass:")) {
++                    // scripted pass_priority: this player passes once, whatever the stack holds
++                    scenarioStepDone.accept(Integer.parseInt(action.getAction().substring(13)));
++                    actions.remove(action);
++                    computerPlayer.pass(game);
++                    return false;
+                 } else if (action.getAction().startsWith("waitStackResolved")) {
+                     boolean skipOneStackObjectOnly = action.getAction().equals("waitStackResolved:1");
+                     if (game.getStack().isEmpty()) {
+@@ -4971,6 +4996,12 @@ public class TestPlayer implements Player {
+         boolean rottenmouthUnlessSacrifice = pendingRottenmouthUnlessSacrificeLabel != null
+                 && isRottenmouthViperSource(source, game)
+                 && target instanceof TargetPermanent;
++        // choose_cards with an explicit player also answers that player's permanent choice
++        if (strictCardChoiceQueue && scenarioPermanentChoices && target instanceof TargetPermanent
++                && !scriptedCastSacrifice && !rottenmouthUnlessSacrifice
++                && choices.isEmpty() && !cardChoiceGroups.isEmpty()) {
++            return makeScenarioCardChoice(outcome, target, source, game, fromCards);
++        }
+         assertAliasSupportInChoices(true);
+ 
+         // choose itself for starting player all the time
+diff --git a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+index 37646acf..6ef9306a 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
++++ b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+@@ -177,6 +177,9 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+         boolean attackNeedsResolution = false;
+         boolean attackThroughDamage = false;
+         int scriptIndex = 0;
++        int priorityIndex = initialActive;
++        boolean passedInARow = false;
++        boolean explicitPriority = scenarioScriptsPriority();
+         for (JsonElement item : array(scenario, "script")) {
+             JsonObject action = item.getAsJsonObject();
+             String kind = requiredString(action, "action");
+@@ -210,8 +213,19 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+             if (action.has("choices") && !kind.equals("unless_choices")) {
+                 throw new IllegalArgumentException("script.choices is only valid for unless_choices actions");
+             }
+-            TestPlayer actingPlayer = player(activeIndex);
++            int actorIndex = scenarioActorIndex(action, kind, activeIndex, priorityIndex);
++            int[] actionsBefore = {player(0).getActions().size(), player(1).getActions().size()};
++            if (kind.equals("choose_cards") && scenarioChoiceIsPhaseOnly(action)) {
++                continue;
++            }
++            TestPlayer actingPlayer = player(actorIndex);
+             switch (kind) {
++                case "pass_priority" -> {
++                    rejectUnknownKeys(action, Set.of("action", "player"), "script.pass_priority");
++                    actingPlayer.addAction(new PlayerAction(
++                            "", turn, step, "scenarioPass:" + (actionIndex * 2 + actorIndex)));
++                    lastStep = step;
++                }
+                 case "play_land" -> {
+                     String cardLabel = requiredString(action, "card");
+                     UUID landId = labels.get(cardLabel);
+@@ -740,10 +754,13 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+                             throw new IllegalArgumentException("unknown card label " + label);
+                         }
+                     }
++                    if (action.has("player")) {
++                        actingPlayer.scenarioPermanentChoices = true;
++                    }
+                     actingPlayer.addCardChoiceGroup(cards);
+                 }
+                 case "choose_optional" -> {
+-                    rejectUnknownKeys(action, Set.of("action", "answers", "source"), "script.choose_optional");
++                    rejectUnknownKeys(action, Set.of("action", "answers", "source", "player"), "script.choose_optional");
+                     if (!action.has("answers") || !action.get("answers").isJsonArray()
+                             || action.getAsJsonArray("answers").size() == 0) {
+                         throw new IllegalArgumentException(
+@@ -875,6 +892,21 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+                 }
+                 default -> throw new IllegalArgumentException("unsupported action " + kind);
+             }
++            if (explicitPriority) {
++                sequenceScenarioActions(kind, actionIndex, actionsBefore);
++            }
++            if (kind.equals("pass_priority")) {
++                priorityIndex = passedInARow ? activeIndex : 1 - actorIndex;
++                passedInARow = !passedInARow;
++            } else {
++                passedInARow = false;
++                if (kind.equals("cast") || kind.equals("activate")) {
++                    priorityIndex = actorIndex;
++                } else if (kind.equals("pass_until_resolved") || kind.equals("attack")
++                        || kind.equals("end_turn") || kind.equals("next_turn")) {
++                    priorityIndex = activeIndex;
++                }
++            }
+         }
+         if (attackNeedsResolution) {
+             throw new IllegalArgumentException("attack action was not followed by pass_until_resolved");
+@@ -882,6 +914,96 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+         return turn;
+     }
+ 
++    // Scripted priority (pass_priority): the pending (script index, player) pairs whose scheduled
++    // commands have not run yet. A command runs only after every earlier script entry has run.
++    private final java.util.TreeSet<Integer> scenarioPendingSteps = new java.util.TreeSet<>();
++
++    private boolean scenarioScriptsPriority() {
++        for (JsonElement item : array(scenario, "script")) {
++            if (item.getAsJsonObject().has("action")
++                    && "pass_priority".equals(item.getAsJsonObject().get("action").getAsString())) {
++                for (int index = 0; index < 2; index++) {
++                    player(index).scenarioGateOpen = scriptIndex -> scenarioPendingSteps.isEmpty()
++                            || scenarioPendingSteps.first() >= scriptIndex * 2;
++                    player(index).scenarioStepDone = scenarioPendingSteps::remove;
++                }
++                afterExecute.add(() -> {
++                    if (!scenarioPendingSteps.isEmpty()) {
++                        throw new IllegalStateException(
++                                "scripted action(s) never ran (script index * 2 + player): "
++                                        + scenarioPendingSteps);
++                    }
++                });
++                return true;
++            }
++        }
++        return false;
++    }
++
++    private static int scenarioPlayerIndex(JsonObject action, String context) {
++        String name = requiredString(action, "player");
++        if (!name.equals("P0") && !name.equals("P1")) {
++            throw new IllegalArgumentException(context + ".player must be P0 or P1");
++        }
++        return name.equals("P0") ? 0 : 1;
++    }
++
++    // The player a script entry acts or answers for. cast defaults to the active player and
++    // activate to the player with priority (as in the Phase runner); both, and pass_priority,
++    // fail unless that player holds priority according to the script so far. trigger_targets
++    // answers for the player with priority, who put the triggering spell or ability on the stack.
++    private static int scenarioActorIndex(JsonObject action, String kind, int activeIndex, int priorityIndex) {
++        int actor = switch (kind) {
++            case "pass_priority" -> scenarioPlayerIndex(action, "script.pass_priority");
++            case "cast", "choose_cards", "choose_optional" ->
++                    action.has("player") ? scenarioPlayerIndex(action, "script." + kind) : activeIndex;
++            case "activate" ->
++                    action.has("player") ? scenarioPlayerIndex(action, "script.activate") : priorityIndex;
++            case "trigger_targets" -> priorityIndex;
++            default -> activeIndex;
++        };
++        if (actor != priorityIndex
++                && (kind.equals("pass_priority") || kind.equals("cast") || kind.equals("activate"))) {
++            throw new IllegalArgumentException(
++                    kind + " was scripted for P" + actor + " while P" + priorityIndex + " has priority");
++        }
++        return actor;
++    }
++
++    private static boolean scenarioChoiceIsPhaseOnly(JsonObject action) {
++        if (!action.has("only")) {
++            return false;
++        }
++        String only = requiredString(action, "only");
++        if (!only.equals("phase") && !only.equals("xmage")) {
++            throw new IllegalArgumentException("script.choose_cards.only must be phase or xmage");
++        }
++        return only.equals("phase");
++    }
++
++    // Brackets the commands one script entry scheduled for each player with a gate and a
++    // completion mark, so the two players' command queues run in script order.
++    private void sequenceScenarioActions(String kind, int scriptIndex, int[] actionsBefore) {
++        if (kind.equals("attack")) {
++            return;
++        }
++        for (int index = 0; index < 2; index++) {
++            List<PlayerAction> actions = player(index).getActions();
++            if (actions.size() == actionsBefore[index]) {
++                continue;
++            }
++            PlayerAction first = actions.get(actionsBefore[index]);
++            PlayerAction last = actions.get(actions.size() - 1);
++            int pending = scriptIndex * 2 + index;
++            scenarioPendingSteps.add(pending);
++            if (!kind.equals("pass_priority")) {
++                actions.add(new PlayerAction("", last.getTurnNum(), last.getStep(), "scenarioDone:" + pending));
++            }
++            actions.add(actionsBefore[index],
++                    new PlayerAction("", first.getTurnNum(), first.getStep(), "scenarioGate:" + scriptIndex));
++        }
++    }
++
+     private static boolean hasBeholdAsEntersAbility(Card card, Game game) {
+         for (Ability ability : card.getAbilities(game)) {
+             if (ability instanceof AsEntersBattlefieldAbility

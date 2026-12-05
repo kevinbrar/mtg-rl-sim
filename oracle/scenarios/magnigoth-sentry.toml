@@ -197,3 +197,29 @@ all = [
   { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
   { player = "P1", life = 18 },
 ]
+
+[[scenarios]]
+name = "MS8b no flash: can't be cast in the opponent's main phase"
+active_player = 1
+script = [
+  { action = "pass_priority", player = "P1" },
+  { action = "cast", card = "Magnigoth Sentry", player = "P0", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+]
+hand = ["Magnigoth Sentry"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Magnigoth Sentry", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Magnigoth Sentry", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 4, tapped = false },
+]

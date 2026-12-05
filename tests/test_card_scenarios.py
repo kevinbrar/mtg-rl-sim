@@ -763,6 +763,88 @@ battlefield = [{ label = "key", card = "The Key to the Vault" }]
     }
 
 
+def _player_scoped_spec(tmp_path: Path, script: str, oracle: str = "") -> Path:
+    spec = tmp_path / "player-scoped.toml"
+    spec.write_text(
+        f"""
+{oracle}
+[[scenarios]]
+name = "player-scoped answers"
+script = [{script}]
+
+[scenarios.setup.P0]
+
+[scenarios.setup.P1]
+battlefield = [{{ label = "bears", card = "Grizzly Bears" }}]
+""",
+        encoding="utf-8",
+    )
+    return spec
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        '{ action = "choose_optional", player = "P1", answers = ["no"] }',
+        '{ action = "choose_cards", player = "P1", cards = ["bears"] }',
+        '{ action = "choose_cards", player = "P1", cards = ["bears"], only = "xmage" }',
+        '{ action = "choose_cards", player = "P1", cards = ["bears"], only = "phase" }',
+    ],
+)
+def test_load_specs_accepts_player_scoped_answers(tmp_path: Path, action: str) -> None:
+    loaded = load_specs([_player_scoped_spec(tmp_path, action)])
+
+    assert loaded["scenarios"][0]["script"][0]["player"] == "P1"
+
+
+@pytest.mark.parametrize(
+    ("action", "message"),
+    [
+        (
+            '{ action = "choose_optional", player = "P2", answers = ["no"] }',
+            "choose_optional.player must be P0 or P1",
+        ),
+        (
+            '{ action = "choose_cards", player = "opponent", cards = ["bears"] }',
+            "choose_cards.player must be P0 or P1",
+        ),
+        (
+            '{ action = "activate", source = "bears", ability = "{T}:", player = 1 }',
+            "activate.player must be P0 or P1",
+        ),
+        (
+            '{ action = "choose_cards", player = "P1", cards = ["bears"], only = "forge" }',
+            "choose_cards.only must be phase or xmage",
+        ),
+        (
+            '{ action = "choose_cards", cards = ["bears"], only = "xmage" }',
+            "choose_cards.only needs player",
+        ),
+    ],
+)
+def test_load_specs_rejects_invalid_player_scoped_answers(
+    tmp_path: Path, action: str, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        load_specs([_player_scoped_spec(tmp_path, action)])
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        '{ action = "choose_cards", player = "P1", cards = ["bears"] }',
+        '{ action = "activate", source = "bears", ability = "{T}:", player = "P1" }',
+    ],
+)
+def test_load_specs_rejects_player_scoped_answers_for_forge(
+    tmp_path: Path, action: str
+) -> None:
+    spec = _player_scoped_spec(tmp_path, action, 'oracle = "forge"')
+
+    with pytest.raises(ValueError, match="unsupported by the Forge scenario runner"):
+        load_specs([spec])
+
+
 def test_load_specs_rejects_choose_optional_for_forge(tmp_path: Path) -> None:
     spec = tmp_path / "forge-choose-optional.toml"
     spec.write_text(
@@ -812,7 +894,7 @@ library_top = [{ card = "Grizzly Bears", label = "exiled" }]
         ('answers = ["nope"]', "exactly 'yes' or 'no'"),
         ("answers = []", "non-empty array"),
         ("answers = [1]", "exactly 'yes' or 'no'"),
-        ('answers = ["yes"], player = "P0"', "player is unsupported"),
+        ('answers = ["yes"], player = "P2"', "player must be P0 or P1"),
         ('answers = ["yes"], source = 7', "source must be a non-empty label"),
     ],
 )

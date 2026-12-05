@@ -265,3 +265,34 @@ all = [
   { zone = "graveyard", player = "P1", card = "The Wondrous Wasp", count = 1 },
   { player = "P1", life = 20 },
 ]
+
+[[scenarios]]
+name = "WW4b flash: cast in the opponent's main phase"
+active_player = 1
+script = [
+  { action = "pass_priority", player = "P1" },
+  { action = "cast", card = "The Wondrous Wasp", player = "P0" },
+  { action = "trigger_targets", targets = ["druid"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = ["The Wondrous Wasp"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "druid", card = "Elvish Archdruid" },
+  { label = "elves", card = "Llanowar Elves" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Llanowar Elves", count = 1, power = 1, toughness = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+]

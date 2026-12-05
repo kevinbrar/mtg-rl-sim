@@ -613,6 +613,75 @@ fn resolve_card_choice_labels(
         .collect()
 }
 
+/// The optional `player` of a script entry that defaults to another player when absent.
+fn scripted_choice_player(action: &Value, action_name: &str) -> Result<Option<PlayerId>, String> {
+    match action.get("player") {
+        None => Ok(None),
+        Some(_) => script_player(action, action_name).map(Some),
+    }
+}
+
+/// `choose_cards.only = "xmage"` marks a prompt only XMage asks; Phase skips the entry.
+fn card_choice_is_xmage_only(action: &Value) -> Result<bool, String> {
+    match action.get("only").map(Value::as_str) {
+        None => Ok(false),
+        Some(Some("xmage")) => Ok(true),
+        Some(Some("phase")) => Ok(false),
+        Some(_) => Err("choose_cards.only must be phase or xmage".to_string()),
+    }
+}
+
+/// The scripted `choose_cards.player` of each queued group, and the player the engine was
+/// last waiting on. `choose_cards` groups live in one FIFO; this checks who consumed them.
+#[derive(Default)]
+struct CardChoicePlayers {
+    players: VecDeque<Option<PlayerId>>,
+    asked: Option<PlayerId>,
+}
+
+impl CardChoicePlayers {
+    /// Called before every engine step: the groups consumed since the last call were answered
+    /// by the player the engine was then waiting on, who must be the scripted player.
+    fn track(&mut self, remaining_groups: usize, asked: Option<PlayerId>) -> Result<(), String> {
+        while self.players.len() > remaining_groups {
+            if let Some(Some(scripted)) = self.players.pop_front() {
+                if self.asked != Some(scripted) {
+                    return Err(format!(
+                        "choose_cards was scripted for {scripted:?} but answered a prompt of {:?}",
+                        self.asked
+                    ));
+                }
+            }
+        }
+        self.asked = asked;
+        Ok(())
+    }
+}
+
+thread_local! {
+    static CARD_CHOICE_PLAYERS: std::cell::RefCell<CardChoicePlayers> =
+        std::cell::RefCell::new(CardChoicePlayers::default());
+}
+
+fn reset_card_choice_players() {
+    CARD_CHOICE_PLAYERS.with(|tracker| *tracker.borrow_mut() = CardChoicePlayers::default());
+}
+
+fn queue_card_choice_player(player: Option<PlayerId>) {
+    CARD_CHOICE_PLAYERS.with(|tracker| tracker.borrow_mut().players.push_back(player));
+}
+
+fn track_card_choice_players(
+    remaining_groups: usize,
+    waiting_for: &WaitingFor,
+) -> Result<(), String> {
+    CARD_CHOICE_PLAYERS.with(|tracker| {
+        tracker
+            .borrow_mut()
+            .track(remaining_groups, waiting_for.acting_player())
+    })
+}
+
 fn script_player(action: &Value, action_name: &str) -> Result<PlayerId, String> {
     match action.get("player").and_then(Value::as_str) {
         Some("P0") => Ok(PlayerId(0)),
@@ -2184,9 +2253,9 @@ fn parse_optional_answers(
         .ok_or("choose_optional must be a table")?;
     if fields
         .keys()
-        .any(|key| !["action", "answers", "source"].contains(&key.as_str()))
+        .any(|key| !["action", "answers", "source", "player"].contains(&key.as_str()))
     {
-        return Err("choose_optional supports only answers and source".to_string());
+        return Err("choose_optional supports only answers, source and player".to_string());
     }
     let source = action
         .get("source")
@@ -3328,6 +3397,7 @@ fn pass_until_resolved(
     let mut pending_unless_choice = None;
     let mut pending_copy_target_choice = None;
     for _ in 0..128 {
+        track_card_choice_players(card_choice_groups.len(), &runner.state().waiting_for)?;
         if fail_closed_unscripted_prompts
             && matches!(
                 runner.state().waiting_for,
@@ -3810,6 +3880,11 @@ fn activate(
     if *player != activation_player {
         return Err(format!(
             "activate source label {source_label} is not controlled by the player with priority"
+        ));
+    }
+    if scripted_choice_player(action, "activate")?.is_some_and(|scripted| scripted != *player) {
+        return Err(format!(
+            "activate was scripted for another player while {player:?} has priority"
         ));
     }
     if expect_refused {
@@ -5064,7 +5139,9 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
     let mut combat_script = CombatScript::default();
     let mut refusals = Vec::new();
     let mut refusal_cost_prompts = Vec::new();
+    reset_card_choice_players();
     for (action_index, action) in actions.iter().enumerate() {
+        track_card_choice_players(card_choice_groups.len(), &runner.state().waiting_for)?;
         let expect_refused = script_expected_refusal(action, action_index)?;
         validate_script_cast_from(action)?;
         let sacrifice_objects = cast_sacrifice_labels(action, &labels)?;
@@ -5526,7 +5603,9 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
             }
             "choose_optional" => {
                 let answers = parse_optional_answers(action, &labels)?;
-                optional_choice_groups[runner.state().active_player.0 as usize].extend(answers);
+                let chooser = scripted_choice_player(action, "choose_optional")?
+                    .unwrap_or(runner.state().active_player);
+                optional_choice_groups[chooser.0 as usize].extend(answers);
             }
             "attack" => {
                 if attack_needs_resolution {
@@ -5544,8 +5623,13 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
                 attack_needs_resolution = true;
                 attack_through_damage = action.get("through").is_some();
             }
+            "choose_cards" if card_choice_is_xmage_only(action)? => {
+                resolve_card_choice_labels(action, &labels)?;
+                scripted_choice_player(action, "choose_cards")?;
+            }
             "choose_cards" => {
                 card_choice_groups.push_back(resolve_card_choice_labels(action, &labels)?);
+                queue_card_choice_player(scripted_choice_player(action, "choose_cards")?);
             }
             "choose_copies" => {
                 copy_cast_choices.push_back(parse_copy_cast_choice(
@@ -5649,6 +5733,7 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
     ensure_trigger_target_groups_consumed(&trigger_target_groups)?;
     ensure_combat_script_consumed(&combat_script)?;
     ensure_activation_target_groups_consumed(&activation_target_groups)?;
+    track_card_choice_players(card_choice_groups.len(), &runner.state().waiting_for)?;
     ensure_card_choice_groups_consumed(&card_choice_groups)?;
     ensure_copy_cast_choices_consumed(&copy_cast_choices)?;
     ensure_target_choices_consumed("graveyard_targets", &graveyard_target_choices)?;
@@ -6195,6 +6280,49 @@ mod tests {
     }
 
     #[test]
+    fn choice_player_is_optional_and_must_be_a_seat() {
+        let unscoped = json!({"action": "choose_cards", "cards": []});
+        assert_eq!(scripted_choice_player(&unscoped, "choose_cards"), Ok(None));
+        let scoped = json!({"action": "choose_cards", "player": "P1", "cards": []});
+        assert_eq!(
+            scripted_choice_player(&scoped, "choose_cards"),
+            Ok(Some(PlayerId(1)))
+        );
+        let invalid = json!({"action": "choose_cards", "player": "P2", "cards": []});
+        assert!(scripted_choice_player(&invalid, "choose_cards").is_err());
+        let optional = json!({"action": "choose_optional", "player": "P1", "answers": ["no"]});
+        assert!(parse_optional_answers(&optional, &HashMap::new()).is_ok());
+    }
+
+    #[test]
+    fn choose_cards_only_skips_xmage_prompts_and_rejects_other_values() {
+        let xmage = json!({"action": "choose_cards", "player": "P1", "cards": [], "only": "xmage"});
+        assert_eq!(card_choice_is_xmage_only(&xmage), Ok(true));
+        let phase = json!({"action": "choose_cards", "player": "P1", "cards": [], "only": "phase"});
+        assert_eq!(card_choice_is_xmage_only(&phase), Ok(false));
+        let both = json!({"action": "choose_cards", "player": "P1", "cards": []});
+        assert_eq!(card_choice_is_xmage_only(&both), Ok(false));
+        let invalid =
+            json!({"action": "choose_cards", "player": "P1", "cards": [], "only": "forge"});
+        assert!(card_choice_is_xmage_only(&invalid).is_err());
+    }
+
+    #[test]
+    fn choose_cards_player_must_be_the_player_who_was_asked() {
+        let mut tracker = CardChoicePlayers::default();
+        tracker.players.push_back(Some(PlayerId(1)));
+        tracker.players.push_back(None);
+        tracker.players.push_back(Some(PlayerId(1)));
+        assert_eq!(tracker.track(3, Some(PlayerId(1))), Ok(()));
+        // P1's prompt consumed the first group, P0's prompt the unscoped second one.
+        assert_eq!(tracker.track(2, Some(PlayerId(0))), Ok(()));
+        assert_eq!(tracker.track(1, Some(PlayerId(0))), Ok(()));
+        // The third group is scoped to P1 but P0's prompt consumed it.
+        let error = tracker.track(0, None).unwrap_err();
+        assert!(error.contains("choose_cards was scripted for PlayerId(1)"));
+    }
+
+    #[test]
     fn choose_optional_rejects_noncanonical_answers_and_unconsumed_answers() {
         for answer in ["Yes", "NO", "accept", ""] {
             let action = json!({"action": "choose_optional", "answers": [answer]});
@@ -6212,7 +6340,7 @@ mod tests {
             &json!({
                 "action": "choose_optional",
                 "answers": ["yes"],
-                "player": "P0"
+                "seat": "P0"
             }),
             &HashMap::new()
         )

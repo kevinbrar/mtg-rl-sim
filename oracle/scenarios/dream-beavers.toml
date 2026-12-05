@@ -177,3 +177,27 @@ all = [
   { player = "P0", life = 20 },
   { player = "P1", life = 18 },
 ]
+
+[[scenarios]]
+name = "DB8b no flash: refused in the opponent's main phase"
+active_player = 1
+script = [
+  { action = "pass_priority", player = "P1" },
+  { action = "cast", card = "Dream Beavers", player = "P0", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+]
+hand = ["Dream Beavers"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Dream Beavers", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 0 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]

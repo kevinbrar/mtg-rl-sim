@@ -1015,6 +1015,27 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
                     )
                 if target not in labels:
                     raise ValueError(f"{context} contains unknown setup label {target}")
+        if (
+            action.get("action") in {"activate", "choose_cards", "choose_optional"}
+            and "player" in action
+        ):
+            context = f"{name}: script[{index}].{action['action']}"
+            if action["player"] not in {"P0", "P1"}:
+                raise ValueError(f"{context}.player must be P0 or P1")
+            if oracle == "forge":
+                raise ValueError(
+                    f"{context}.player is unsupported by the Forge scenario runner"
+                )
+        if action.get("action") == "choose_cards" and "only" in action:
+            context = f"{name}: script[{index}].choose_cards"
+            if action["only"] not in {"phase", "xmage"}:
+                raise ValueError(f"{context}.only must be phase or xmage")
+            if "player" not in action:
+                raise ValueError(f"{context}.only needs player")
+            if oracle == "forge":
+                raise ValueError(
+                    f"{context}.only is unsupported by the Forge scenario runner"
+                )
         if action.get("action") == "pass_priority":
             context = f"{name}: script[{index}].pass_priority"
             unknown = action.keys() - {"action", "player"}
@@ -1171,7 +1192,7 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
                 raise ValueError(
                     f"{context} is unsupported by the Forge scenario runner"
                 )
-            unknown = action.keys() - {"action", "answers", "source"}
+            unknown = action.keys() - {"action", "answers", "source", "player"}
             if unknown:
                 raise ValueError(f"{context}.{min(unknown)} is unsupported")
             source = action.get("source")

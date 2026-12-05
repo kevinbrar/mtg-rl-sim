@@ -23,10 +23,10 @@
 #      Phase runner: "refused cast target Some(Object(ObjectId(1))) is not
 #      legal for slot 0" (the engine does not offer Kaito as a target; the
 #      runner only accepts a refusal whose target is legal).
-#      XMage runner: "unsupported action pass_priority", and it cannot cast for
-#      the non-active player.
-#      Missing: a non-active player's cast in the XMage runner, and a refused
-#      cast whose only fault is an illegal target.
+#      XMage runner (which now runs `pass_priority` and the non-active
+#      player's cast): "PlayerB - Targets list was setup by addTarget with
+#      [@kaito], but not used", for the same reason.
+#      Missing: a refused cast whose only fault is an illegal target.
 # K16, K17  harness-gap. Ninjutsu {1}{U}{B} (CR 702.49; rulings 2024-09-20: only
 #      after blockers are declared; enters tapped and attacking the same
 #      player). They are kept as comments below because the loader rejects the

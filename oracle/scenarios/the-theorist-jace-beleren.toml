@@ -282,3 +282,23 @@ all = [
   { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 3 } },
   { zone = "battlefield", player = "P0", card = "Illusion", count = 0 },
 ]
+
+[[scenarios]]
+name = "TJ13 loyalty abilities can't be activated on the opponent's turn"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "pass_priority", player = "P1" },
+  { action = "activate", source = "jace", ability = "+1", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 3 } },
+  { zone = "battlefield", player = "P0", card = "Illusion", count = 0 },
+]

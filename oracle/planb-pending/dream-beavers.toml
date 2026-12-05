@@ -13,11 +13,6 @@
 # the XMage runner fails with "Player PlayerA must have 0 actions but found
 # 1". Observed: Phase reach = true (P1 life 0, lost = true); XMage gave no
 # result. Missing: a game that ends inside pass_until_resolved in the XMage runner.
-#
-# DB8b, kind = harness-gap. A cast by the non-active player needs
-# `pass_priority` + `cast.player`; the XMage runner throws "unsupported
-# action pass_priority". The suite's DB8 checks sorcery timing with a spell
-# on the stack instead.
 
 [[scenarios]]
 name = "DBP1 scry 1 keeps the looked-at card on top: it is the next card drawn"
@@ -102,28 +97,4 @@ life = 1
 all = [
   { player = "P1", lost = true },
   { player = "P1", life = 0 },
-]
-
-[[scenarios]]
-name = "DB8b no flash: refused in the opponent's main phase"
-active_player = 1
-script = [
-  { action = "pass_priority", player = "P1" },
-  { action = "cast", card = "Dream Beavers", player = "P0", expect = "refused" },
-]
-
-[scenarios.setup.P0]
-battlefield = [
-  { label = "swamp.1", card = "Swamp" },
-]
-hand = ["Dream Beavers"]
-
-[scenarios.setup.P1]
-
-[scenarios.reach]
-all = [
-  { zone = "hand", player = "P0", card = "Dream Beavers", count = 1 },
-  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 0 },
-  { player = "P0", life = 20 },
-  { player = "P1", life = 20 },
 ]

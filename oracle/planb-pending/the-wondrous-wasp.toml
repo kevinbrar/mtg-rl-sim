@@ -1,11 +1,11 @@
 # The Wondrous Wasp — scenarios that cannot run yet.
 #
-# WW4b, WW9b, kind = harness-gap. Casting on the opponent's turn needs
-# `pass_priority` + `cast.player`; the XMage runner throws "unsupported
-# action pass_priority" and always acts as the active player. WW9b also needs
-# `label_permanent` (unsupported in the XMage runner) to block with a
-# creature cast during the scenario. The suite checks flash with a spell on
-# the stack (WW4) and flying with a Wasp that starts on the battlefield (WW9).
+# WW9b, kind = harness-gap. The Wasp is cast by the defending player (now
+# expressible: `pass_priority` + `cast.player` run in both runners), but
+# blocking with a creature cast during the scenario needs `label_permanent`,
+# and the XMage runner throws "unsupported action label_permanent". Phase alone:
+# reach = true. The suite checks flying with a Wasp that starts on the
+# battlefield (WW9).
 #
 # WW6, WW7, kind = harness-gap. "Loses all abilities" removes the target's
 # activated ability. In the XMage runner `activate ... expect = "refused"`
@@ -16,37 +16,6 @@
 # is consistent with the ability being gone but is not a comparable result.
 # WW7 is its control (Phase: reach = true; XMage: same assertion failure,
 # because the fixture's only red mana is spent on the Wasp). Missing: a refusal that accepts "the ability does not exist".
-
-[[scenarios]]
-name = "WW4b flash: cast in the opponent's main phase"
-active_player = 1
-script = [
-  { action = "pass_priority", player = "P1" },
-  { action = "cast", card = "The Wondrous Wasp", player = "P0" },
-  { action = "trigger_targets", targets = ["druid"] },
-  { action = "pass_until_resolved" },
-]
-
-[scenarios.setup.P0]
-battlefield = [
-  { label = "island.1", card = "Island" },
-  { label = "island.2", card = "Island" },
-]
-hand = ["The Wondrous Wasp"]
-
-[scenarios.setup.P1]
-battlefield = [
-  { label = "druid", card = "Elvish Archdruid" },
-  { label = "elves", card = "Llanowar Elves" },
-]
-
-[scenarios.reach]
-all = [
-  { zone = "battlefield", player = "P0", card = "The Wondrous Wasp", count = 1, tapped = false },
-  { zone = "battlefield", player = "P1", card = "Elvish Archdruid", count = 1, tapped = true },
-  { zone = "battlefield", player = "P1", card = "Llanowar Elves", count = 1, power = 1, toughness = 1 },
-  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
-]
 
 [[scenarios]]
 name = "WW6 the target loses its activated ability: Shivan Dragon's firebreathing can't be activated"

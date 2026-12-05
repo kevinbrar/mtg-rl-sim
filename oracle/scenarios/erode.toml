@@ -262,3 +262,37 @@ all = [
   { zone = "library", player = "P0", card = "Forest", count = 1 },
   { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
 ]
+
+[[scenarios]]
+name = "ER10 an opposing creature: the opponent, not the caster, gets the search and declines"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", player = "P1", answers = ["no"] },
+  { action = "cast", card = "Erode", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+]
+hand = ["Erode"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+library_top = ["Hill Giant", { card = "Forest", label = "forest.p1" }, "Hill Giant"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+]
