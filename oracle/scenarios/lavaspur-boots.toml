@@ -187,3 +187,124 @@ all = [
   { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 2, tapped = true, count = 1 },
   { player = "P1", life = 17 },
 ]
+
+[[scenarios]]
+name = "LB8 ward {1}: an opponent's spell is countered when they can't pay"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Shock", player = "P1", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "p1.land.1", card = "Mountain" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 2, damage = 0, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Mountain", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "LB9 ward {1}: the opponent pays {1} and the spell resolves"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "Shock", player = "P1", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "p1.land.1", card = "Mountain" },
+  { label = "p1.land.2", card = "Mountain" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Mountain", tapped = true, count = 2 },
+  { zone = "battlefield", player = "P0", card = "Lavaspur Boots", count = 1 },
+]
+
+[[scenarios]]
+name = "LB10 ward {1}: the opponent can pay but declines and the spell is countered"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "boots", ability = "Equip {1}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Shock", player = "P1", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "boots", card = "Lavaspur Boots" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "p1.land.1", card = "Mountain" },
+  { label = "p1.land.2", card = "Mountain" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 2, damage = 0, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Mountain", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P1", card = "Mountain", tapped = false, count = 1 },
+]

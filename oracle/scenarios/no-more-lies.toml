@@ -91,3 +91,196 @@ all = [
   { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
   { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = false },
 ]
+
+[[scenarios]]
+name = "NMLP1 controller has no mana left: the creature spell is countered and exiled"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "No More Lies", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "No More Lies"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "No More Lies", count = 1 },
+]
+
+[[scenarios]]
+name = "NMLP2 controller has only two spare mana: {3} can't be paid, the spell is exiled"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "No More Lies", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "No More Lies"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = false },
+  { zone = "graveyard", player = "P0", card = "No More Lies", count = 1 },
+]
+
+[[scenarios]]
+name = "NMLP3 controller pays {3}: the spell is not countered and resolves"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "No More Lies", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "No More Lies"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "exile", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 5, tapped = true },
+  { zone = "graveyard", player = "P0", card = "No More Lies", count = 1 },
+]
+
+[[scenarios]]
+name = "NMLP4 controller could pay {3} but declines: the spell is exiled"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "No More Lies", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "No More Lies"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = false },
+  { zone = "graveyard", player = "P0", card = "No More Lies", count = 1 },
+]
+
+[[scenarios]]
+# Opt ({U}) leaves exactly a Plains and an Island for No More Lies, whichever
+# Island an engine taps first.
+name = "NMLP5 a countered instant is exiled and does nothing"
+active_player = 0
+script = [
+  { action = "cast", card = "Opt" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "No More Lies", targets = ["opt"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = [{ card = "Opt", label = "opt" }, "No More Lies"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Opt", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Opt", count = 0 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "No More Lies", count = 1 },
+]
+
+[[scenarios]]
+name = "NMLP6 a spell that can't be countered resolves and is not exiled"
+active_player = 0
+script = [
+  { action = "cast", card = "Vexing Shusher" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "No More Lies", targets = ["shusher"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+hand = [{ card = "Vexing Shusher", label = "shusher" }, "No More Lies"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Vexing Shusher", count = 1 },
+  { zone = "exile", player = "P0", card = "Vexing Shusher", count = 0 },
+  { zone = "graveyard", player = "P0", card = "No More Lies", count = 1 },
+]

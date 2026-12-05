@@ -96,3 +96,127 @@ all = [
   { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
   { zone = "battlefield", player = "P0", card = "Mountain", count = 2, tapped = false },
 ]
+
+[[scenarios]]
+name = "WSNP1 no teamwork, controller has no mana left: the creature spell is countered"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "exile", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP2 no teamwork, controller has one spare mana: {2} can't be paid"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP3 no teamwork, controller pays {2}: the spell resolves"
+active_player = 0
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["sprite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+]
+hand = [{ card = "Zephyr Sprite", label = "sprite" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 5, tapped = true },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]
+
+[[scenarios]]
+name = "WSNP4 a spell that can't be countered resolves"
+active_player = 0
+script = [
+  { action = "cast", card = "Vexing Shusher" },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "We Say Thee Nay!", targets = ["shusher"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+hand = [{ card = "Vexing Shusher", label = "shusher" }, "We Say Thee Nay!"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Vexing Shusher", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Vexing Shusher", count = 0 },
+  { zone = "graveyard", player = "P0", card = "We Say Thee Nay!", count = 1 },
+]

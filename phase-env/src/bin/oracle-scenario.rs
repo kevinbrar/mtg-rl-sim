@@ -2249,6 +2249,62 @@ fn take_optional_choice(
     Ok(choice.answer)
 }
 
+/// CR 118.12: an "unless [player] pays" cost with nothing further to choose
+/// (mana, life) is a yes/no decision, which XMage asks as "Pay {N}?".
+fn unless_payment_is_yes_no(cost: &AbilityCost) -> bool {
+    matches!(cost, AbilityCost::Mana { .. } | AbilityCost::PayLife { .. })
+}
+
+/// A "yes" has to pay: the engine turns a payment that cannot be made into a
+/// decline, so a "yes" that leaves the same board as "no" is a wrong answer.
+fn ensure_unless_payment_was_made(paid: &Value, declined: &Value) -> Result<(), String> {
+    if paid == declined {
+        return Err(
+            "choose_optional answered yes to an unless payment that could not be paid".to_string(),
+        );
+    }
+    Ok(())
+}
+
+fn unless_payment_probe(
+    state: &GameState,
+    labels: &HashMap<ObjectId, String>,
+    pay: bool,
+) -> Result<Value, String> {
+    let mut probe = GameRunner::from_state(state.clone());
+    probe
+        .act(GameAction::PayUnlessCost { pay })
+        .map_err(|error| format!("unless payment probe (pay={pay}) was rejected: {error}"))?;
+    Ok(project(probe.state(), labels, None, false))
+}
+
+/// Answers `WaitingFor::UnlessPayment` (counter-unless-pays, ward) from the
+/// payer's `choose_optional` queue: "yes" pays, "no" declines.
+fn apply_unless_payment_answer(
+    runner: &mut GameRunner,
+    labels: &HashMap<ObjectId, String>,
+    optional_choice_groups: &mut [VecDeque<OptionalChoice>; 2],
+    player: PlayerId,
+    source_id: ObjectId,
+    discard_reconciler: &mut DiscardChoiceReconciler,
+    discard_choice_groups: &mut [VecDeque<DiscardScriptChoice>; 2],
+) -> Result<(), String> {
+    let pay = take_optional_choice(optional_choice_groups, player, Some(source_id))
+        .map_err(|error| format!("unless payment prompt for {player:?}: {error}"))?;
+    if pay {
+        ensure_unless_payment_was_made(
+            &unless_payment_probe(runner.state(), labels, true)?,
+            &unless_payment_probe(runner.state(), labels, false)?,
+        )?;
+    }
+    discard_reconciler.act(
+        runner,
+        GameAction::PayUnlessCost { pay },
+        discard_choice_groups,
+        labels,
+    )
+}
+
 fn ensure_optional_choices_consumed(choices: &[VecDeque<OptionalChoice>; 2]) -> Result<(), String> {
     let remaining = choices.iter().map(VecDeque::len).sum::<usize>();
     if remaining == 0 {
@@ -3467,6 +3523,22 @@ fn pass_until_resolved(
                         pending_unless_choice = Some((player, choice));
                     }
                 }
+            }
+            WaitingFor::UnlessPayment {
+                player,
+                cost,
+                pending_effect,
+                ..
+            } if unless_payment_is_yes_no(&cost) => {
+                apply_unless_payment_answer(
+                    runner,
+                    labels,
+                    optional_choice_groups,
+                    player,
+                    pending_effect.source_id,
+                    discard_reconciler,
+                    discard_choice_groups,
+                )?;
             }
             WaitingFor::WardSacrificeChoice {
                 player, permanents, ..
@@ -9348,5 +9420,169 @@ mod trigger_order_tests {
         assert!(ensure_trigger_orders_consumed(&leftover)
             .unwrap_err()
             .contains("1 order_triggers entry(s) were unconsumed"));
+    }
+}
+
+#[cfg(test)]
+mod unless_payment_answer_tests {
+    use super::*;
+    use engine::types::ability::{Effect, QuantityExpr};
+    use engine::types::mana::ManaCost;
+
+    fn pay_life_prompt(life: i32) -> GameRunner {
+        let mut scenario = GameScenario::new();
+        scenario.at_phase(Phase::PreCombatMain);
+        let source = scenario.add_creature(PlayerId(0), "Warded Bear", 2, 2).id();
+        let mut runner = scenario.build();
+        let mut state = runner.state().clone();
+        state.players[1].life = life;
+        state.waiting_for = WaitingFor::UnlessPayment {
+            player: PlayerId(1),
+            cost: AbilityCost::PayLife {
+                amount: QuantityExpr::Fixed { value: 3 },
+            },
+            pending_effect: Box::new(ResolvedAbility::new(
+                Effect::Unimplemented {
+                    name: "test".to_string(),
+                    description: None,
+                },
+                Vec::new(),
+                source,
+                PlayerId(0),
+            )),
+            trigger_event: None,
+            effect_description: None,
+            remaining: vec![],
+        };
+        runner = GameRunner::from_state(state);
+        runner
+    }
+
+    fn resolve(
+        runner: &mut GameRunner,
+        optional_choices: &mut [VecDeque<OptionalChoice>; 2],
+    ) -> Result<(), String> {
+        let labels = HashMap::new();
+        let mut discard_choices = [VecDeque::new(), VecDeque::new()];
+        pass_until_resolved(
+            "unless payment test",
+            runner,
+            &labels,
+            &mut VecDeque::new(),
+            &mut VecDeque::new(),
+            &mut VecDeque::new(),
+            &mut VecDeque::new(),
+            &mut VecDeque::new(),
+            &mut VecDeque::new(),
+            &mut discard_choices,
+            &mut VecDeque::new(),
+            &HashMap::new(),
+            &mut VecDeque::new(),
+            &mut VecDeque::new(),
+            optional_choices,
+            &mut [VecDeque::new(), VecDeque::new()],
+            &mut DiscardChoiceReconciler::default(),
+            &mut CombatScript::default(),
+            false,
+        )
+    }
+
+    fn on_big_stack(test: fn()) {
+        std::thread::Builder::new()
+            .stack_size(16 * 1024 * 1024)
+            .spawn(test)
+            .unwrap()
+            .join()
+            .unwrap();
+    }
+
+    fn answer(answer: bool) -> OptionalChoice {
+        OptionalChoice {
+            answer,
+            source: None,
+        }
+    }
+
+    #[test]
+    fn mana_and_life_unless_costs_are_yes_no_prompts() {
+        assert!(unless_payment_is_yes_no(&AbilityCost::Mana {
+            cost: ManaCost::generic(3),
+        }));
+        assert!(unless_payment_is_yes_no(&AbilityCost::PayLife {
+            amount: QuantityExpr::Fixed { value: 3 },
+        }));
+        assert!(!unless_payment_is_yes_no(&AbilityCost::Tap));
+    }
+
+    #[test]
+    fn yes_pays_and_no_declines_from_the_payers_queue() {
+        on_big_stack(|| {
+            let mut runner = pay_life_prompt(20);
+            let mut choices = [VecDeque::new(), VecDeque::from([answer(true)])];
+            resolve(&mut runner, &mut choices).unwrap();
+            assert_eq!(runner.state().players[1].life, 17);
+            assert!(ensure_optional_choices_consumed(&choices).is_ok());
+
+            let mut runner = pay_life_prompt(20);
+            let mut choices = [VecDeque::new(), VecDeque::from([answer(false)])];
+            resolve(&mut runner, &mut choices).unwrap();
+            assert_eq!(runner.state().players[1].life, 20);
+            assert!(ensure_optional_choices_consumed(&choices).is_ok());
+        });
+    }
+
+    #[test]
+    fn unanswered_and_wrong_player_prompts_fail() {
+        on_big_stack(|| {
+            let mut runner = pay_life_prompt(20);
+            let mut choices = [VecDeque::new(), VecDeque::new()];
+            let error = resolve(&mut runner, &mut choices).unwrap_err();
+            assert!(
+                error.contains("without a choose_optional answer"),
+                "{error}"
+            );
+
+            let mut runner = pay_life_prompt(20);
+            let mut choices = [VecDeque::from([answer(true)]), VecDeque::new()];
+            let error = resolve(&mut runner, &mut choices).unwrap_err();
+            assert!(error.contains("different player"), "{error}");
+            assert_eq!(choices[0].len(), 1);
+            assert_eq!(runner.state().players[1].life, 20);
+        });
+    }
+
+    #[test]
+    fn source_bound_answer_must_match_the_prompt_source() {
+        on_big_stack(|| {
+            let mut runner = pay_life_prompt(20);
+            let mut choices = [
+                VecDeque::new(),
+                VecDeque::from([OptionalChoice {
+                    answer: false,
+                    source: Some(ObjectId(9999)),
+                }]),
+            ];
+            let error = resolve(&mut runner, &mut choices).unwrap_err();
+            assert!(error.contains("source mismatch"), "{error}");
+            assert_eq!(choices[1].len(), 1);
+        });
+    }
+
+    #[test]
+    fn yes_to_a_cost_that_cannot_be_paid_fails() {
+        on_big_stack(|| {
+            let mut runner = pay_life_prompt(2);
+            let mut choices = [VecDeque::new(), VecDeque::from([answer(true)])];
+            let error = resolve(&mut runner, &mut choices).unwrap_err();
+            assert!(error.contains("could not be paid"), "{error}");
+            assert_eq!(runner.state().players[1].life, 2);
+
+            assert!(
+                ensure_unless_payment_was_made(&json!({"life": 17}), &json!({"life": 20})).is_ok()
+            );
+            assert!(
+                ensure_unless_payment_was_made(&json!({"life": 20}), &json!({"life": 20})).is_err()
+            );
+        });
     }
 }

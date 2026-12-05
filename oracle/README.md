@@ -158,6 +158,17 @@ prompts; XMage maps them to `chooseUse`'s literal `Yes`/`No`. Missing,
 wrong-player, wrong-source, and unconsumed answers fail closed. Forge rejects
 this action as unsupported.
 
+`choose_optional` also answers an "unless [player] pays" cost that is a plain
+yes/no (CR 118.12): a mana cost ("counter target spell unless its controller
+pays {3}", ward {1}) or a life cost (ward—pay 3 life). `"yes"` pays and `"no"`
+declines. Phase raises `WaitingFor::UnlessPayment` and XMage asks
+`Pay {N}?`; both ask even when the payer cannot pay, so every such prompt needs
+an answer, queued for the paying player (script it while that player is the
+acting player, before the action that raises the prompt). `source` is the
+spell or permanent whose ability asks. In Phase a `"yes"` that cannot be paid
+fails the scenario instead of falling back to a decline. `unless_choices`
+remains the action for costs with something to choose (sacrifice, discard).
+
 In Phase and XMage, `trigger_targets` queues one labeled target group per
 triggered-target prompt. It may be scripted before `attack` when a delayed or
 beginning-of-combat trigger asks for targets while the runner advances to

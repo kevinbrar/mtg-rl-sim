@@ -352,3 +352,62 @@ all = [
   { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", count = 0 },
   { zone = "hand", player = "P0", card = "Amalia Benavides Aguirre", count = 1 },
 ]
+
+[[scenarios]]
+name = "AB11 ward: the opponent pays 3 life and Shock resolves, destroying Amalia"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", player = "P1", card = "Shock", targets = ["amalia"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+library_top = ["Island", "Island"]
+battlefield = [{ label = "amalia", card = "Amalia Benavides Aguirre" }]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Shock"]
+library_top = ["Island", "Island"]
+battlefield = [{ label = "mountain.1", card = "Mountain" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 17 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Amalia Benavides Aguirre", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+]
+
+[[scenarios]]
+name = "AB12 ward: the opponent does not pay, Shock is countered and Amalia survives"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", player = "P1", card = "Shock", targets = ["amalia"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+library_top = ["Island", "Island"]
+battlefield = [{ label = "amalia", card = "Amalia Benavides Aguirre" }]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Shock"]
+library_top = ["Island", "Island"]
+battlefield = [{ label = "mountain.1", card = "Mountain" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", damage = 0, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Mountain", tapped = true, count = 1 },
+]
