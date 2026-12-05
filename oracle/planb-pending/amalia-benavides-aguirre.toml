@@ -1,0 +1,76 @@
+# Amalia Benavides Aguirre {W}{B} Legendary Creature — Vampire Scout 2/2
+# Ward—Pay 3 life.
+# Whenever you gain life, Amalia Benavides Aguirre explores. Then destroy all
+# other creatures if its power is exactly 20.
+#
+# Rulings (2023-11-10): each lifelink creature's combat damage is a separate
+# life-gain event; the power is checked once, after the explore, and must be
+# exactly 20; a land revealed goes to hand with no counter; a nonland gives a
+# +1/+1 counter and may be put into the graveyard (CR 701.44a).
+
+#
+# PENDING (harness-gap): Ward—Pay 3 life stops Phase at
+# WaitingFor::UnlessPayment { cost: PayLife 3 }. `unless_choices` accepts only
+# "decline", { sacrifice } or { discard }; neither it nor `choose_optional`
+# is consumed for a pay-life ward cost in the Phase runner ("stack did not
+# resolve within 128 actions"), so neither branch of ward can be scripted.
+# The scripts below show the intent; the prompt action is the missing piece.
+
+[[scenarios]]
+name = "AB11 ward: the opponent pays 3 life and Shock resolves, destroying Amalia"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "unless_choices", player = "P1", choices = [{ pay_life = 3 }] },
+  { action = "cast", player = "P1", card = "Shock", targets = ["amalia"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+library_top = ["Island", "Island"]
+battlefield = [{ label = "amalia", card = "Amalia Benavides Aguirre" }]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Shock"]
+library_top = ["Island", "Island"]
+battlefield = [{ label = "mountain.1", card = "Mountain" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 17 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Amalia Benavides Aguirre", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+]
+
+[[scenarios]]
+name = "AB12 ward: the opponent does not pay, Shock is countered and Amalia survives"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "unless_choices", player = "P1", choices = ["decline"] },
+  { action = "cast", player = "P1", card = "Shock", targets = ["amalia"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+library_top = ["Island", "Island"]
+battlefield = [{ label = "amalia", card = "Amalia Benavides Aguirre" }]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Shock"]
+library_top = ["Island", "Island"]
+battlefield = [{ label = "mountain.1", card = "Mountain" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Amalia Benavides Aguirre", damage = 0, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Mountain", tapped = true, count = 1 },
+]

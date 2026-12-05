@@ -1,0 +1,191 @@
+# Bear Cub {1}{G} Creature — Bear 2/2 (no rules text; no rulings on Scryfall)
+
+[[scenarios]]
+name = "BC1 Bear Cub is cast for {1}{G} and enters as a green 2/2 Bear"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Bear Cub" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Bear Cub"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "mountain.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bear Cub", count = 1, power = 2, toughness = 2, types = ["Creature"], subtypes = ["Bear"], colors = ["G"], tapped = false },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 1, tapped = true },
+  { zone = "hand", player = "P0", card = "Bear Cub", count = 0 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "BC2 one Forest cannot pay {1}{G}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Bear Cub", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Bear Cub"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bear Cub", count = 0 },
+  { zone = "hand", player = "P0", card = "Bear Cub", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "BC3 two Mountains cannot pay the green mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Bear Cub", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Bear Cub"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bear Cub", count = 0 },
+  { zone = "hand", player = "P0", card = "Bear Cub", count = 1 },
+]
+
+[[scenarios]]
+name = "BC4 Bear Cub attacks unblocked and deals 2 combat damage"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["cub"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "cub", card = "Bear Cub" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Bear Cub", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "BC5 Bear Cub blocked by a 3/3 deals 2 damage and dies"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["cub"], through = "damage", blocks = [{ blocker = "courser", attacker = "cub" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "cub", card = "Bear Cub" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Bear Cub", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Bear Cub", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, damage = 2 },
+]
+
+[[scenarios]]
+name = "BC6 Shock (2 damage) destroys the 2/2"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["cub"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Shock"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "cub", card = "Bear Cub" },
+  { label = "mountain.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bear Cub", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Bear Cub", count = 1 },
+]

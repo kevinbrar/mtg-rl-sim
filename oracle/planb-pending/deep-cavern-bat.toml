@@ -1,0 +1,159 @@
+# Deep-Cavern Bat {1}{B} Creature — Bat 1/1
+# Flying, lifelink
+# When this creature enters, look at target opponent's hand. You may exile a
+# nonland card from it until this creature leaves the battlefield.
+# Ruling (2023-11-10): if the Bat leaves the battlefield before its ability
+# resolves, its controller still looks at the hand but exiles nothing.
+#
+# PENDING (harness-gap): the enters ability stops Phase at
+# WaitingFor::RevealChoice (optional pick of a nonland card from the looked-at
+# hand, also raised with an empty candidate list). phase-env's oracle-scenario
+# runner has no handler for RevealChoice, so `choose_cards` is never consumed
+# and every cast of the Bat ends in "stack did not resolve within 128 actions".
+# XMage's runner also stops: "target prompt arrived with an empty cast.targets
+# queue" (the trigger's player target; `trigger_targets` takes labels only).
+
+[[scenarios]]
+name = "DB1 Bat enters and exiles a nonland card from the opponent's hand"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P0", cards = ["courser"] },
+  { action = "cast", card = "Deep-Cavern Bat" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Deep-Cavern Bat"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "mountain.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = [{ label = "courser", card = "Centaur Courser" }, "Forest", "Shock"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deep-Cavern Bat", count = 1, power = 1, toughness = 1, subtypes = ["Bat"], colors = ["B"] },
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "hand", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "hand", player = "P1", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Mountain", count = 1, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "DB2 the exile is optional: declining leaves the hand intact"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P0", cards = [] },
+  { action = "cast", card = "Deep-Cavern Bat" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Deep-Cavern Bat"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "mountain.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = [{ label = "courser", card = "Centaur Courser" }, "Forest"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deep-Cavern Bat", count = 1 },
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "hand", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "hand", player = "P1", card = "Forest", count = 1 },
+]
+
+[[scenarios]]
+name = "DB3 a hand of only lands: nothing can be exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Deep-Cavern Bat" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Deep-Cavern Bat"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "mountain.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Forest", "Island"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deep-Cavern Bat", count = 1 },
+  { zone = "hand", player = "P1", card = "Forest", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 1 },
+  { zone = "exile", player = "P1", card = "Forest", count = 0 },
+  { zone = "exile", player = "P1", card = "Island", count = 0 },
+]
+
+[[scenarios]]
+name = "DB4 the exiled card returns to its owner's hand when the Bat leaves the battlefield"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", player = "P0", cards = ["courser"] },
+  { action = "cast", card = "Deep-Cavern Bat" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["bat"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ label = "bat", card = "Deep-Cavern Bat" }, "Shock"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = [{ label = "courser", card = "Centaur Courser" }, "Forest"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deep-Cavern Bat", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Deep-Cavern Bat", count = 1 },
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "hand", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+]
