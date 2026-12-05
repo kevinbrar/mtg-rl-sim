@@ -1,0 +1,191 @@
+# Day of Judgment {2}{W}{W} Sorcery
+# Destroy all creatures.
+# (Scryfall lists no rulings for this card.)
+#
+# CR 701.8a: to destroy a permanent, move it to its owner's graveyard.
+# CR 702.12b: an indestructible permanent can't be destroyed.
+# CR 307.1: a sorcery is cast only in its controller's main phase with the
+# stack empty.
+
+[[scenarios]]
+name = "DJ1 destroys every creature of both players and nothing else"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Day of Judgment" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Day of Judgment"]
+library_top = ["Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+  { label = "plains.4", card = "Plains" },
+  { label = "own.bears", card = "Grizzly Bears" },
+  { label = "own.memnite", card = "Memnite" },
+  { label = "own.splitter", card = "Bonesplitter" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Island"]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.bears", card = "Grizzly Bears" },
+  { label = "opp.splitter", card = "Bonesplitter" },
+  { label = "opp.forest", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Day of Judgment", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 4 },
+  { zone = "battlefield", player = "P1", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "DJ2 an indestructible creature is not destroyed"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Day of Judgment" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Day of Judgment"]
+library_top = ["Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+  { label = "plains.4", card = "Plains" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Island"]
+battlefield = [
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Darksteel Myr", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Day of Judgment", count = 1 },
+]
+
+[[scenarios]]
+name = "DJ3 with no creatures on the battlefield it still resolves and does nothing"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Day of Judgment" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Day of Judgment"]
+library_top = ["Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+  { label = "plains.4", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Island"]
+battlefield = [{ label = "opp.arena", card = "Phyrexian Arena" }]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Day of Judgment", count = 1 },
+  { zone = "hand", player = "P0", card = "Day of Judgment", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 4 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+]
+
+[[scenarios]]
+name = "DJ4 can't be cast with only one white mana available"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Day of Judgment", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Day of Judgment"]
+library_top = ["Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Island"]
+battlefield = [{ label = "opp.bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Day of Judgment", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]
+
+# CR 307.1: a sorcery can be cast only while the stack is empty. Shock is
+# still on the stack when Day of Judgment is tried; it then resolves alone.
+[[scenarios]]
+name = "DJ5 can't be cast while another spell is on the stack"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["opp.bears"] },
+  { action = "cast", card = "Day of Judgment", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Day of Judgment", "Shock"]
+library_top = ["Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+  { label = "plains.4", card = "Plains" },
+  { label = "mountain.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Island"]
+battlefield = [
+  { label = "opp.bears", card = "Grizzly Bears" },
+  { label = "opp.courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Day of Judgment", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]

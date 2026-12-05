@@ -1,0 +1,156 @@
+# Stock Up {2}{U} Sorcery
+# Look at the top five cards of your library. Put two of them into your hand
+# and the rest on the bottom of your library in any order.
+# (Scryfall lists no rulings for this card.)
+#
+# CR 701.20e / 608.2c: with fewer than five cards in the library the player
+# looks at all of them; with fewer than two, as many as possible go to hand.
+# Looking at cards is not drawing, so an empty library is not a loss.
+
+[[scenarios]]
+name = "SU1 with three cards in the library two go to hand and one stays"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["top.1", "top.3"] },
+  { action = "cast", card = "Stock Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Stock Up",
+]
+library_top = [
+  { label = "top.1", card = "Shock" },
+  { label = "top.2", card = "Swamp" },
+  { label = "top.3", card = "Divination" },
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { zone = "hand", player = "P0", card = "Divination", count = 1 },
+  { zone = "hand", player = "P0", card = "Swamp", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Stock Up", count = 1 },
+]
+
+[[scenarios]]
+name = "SU2 with two cards in the library both go to hand"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["top.1", "top.2"] },
+  { action = "cast", card = "Stock Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Stock Up",
+]
+library_top = [
+  { label = "top.1", card = "Shock" },
+  { label = "top.2", card = "Divination" },
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { zone = "hand", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Stock Up", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "SU3 with an empty library it resolves, nothing moves and nobody loses"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Stock Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Stock Up",
+  "Shock",
+]
+library_top = []
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { zone = "hand", player = "P0", card = "Stock Up", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Stock Up", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "SU4 cannot be cast without blue mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Stock Up", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Stock Up",
+]
+library_top = [
+  { label = "top.1", card = "Shock" },
+  { label = "top.2", card = "Swamp" },
+  { label = "top.3", card = "Divination" },
+]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Stock Up", count = 1 },
+  { zone = "hand", player = "P0", card = "Shock", count = 0 },
+]
