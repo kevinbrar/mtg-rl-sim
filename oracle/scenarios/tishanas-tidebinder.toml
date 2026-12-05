@@ -1,0 +1,65 @@
+# Tishana's Tidebinder {2}{U} Creature — Merfolk Wizard 3/2
+# Flash
+# When this creature enters, counter up to one target activated or triggered
+# ability. If an ability of an artifact, creature, or planeswalker is
+# countered this way, that permanent loses all abilities for as long as this
+# creature remains on the battlefield. (Mana abilities can't be targeted.)
+#
+# Only the "up to one" = zero-targets branch can be scripted today: neither
+# runner can name an ability on the stack as a target. The counter scenarios
+# are in oracle/planb-pending/tishanas-tidebinder.toml.
+
+[[scenarios]]
+name = "TT1 flash, up to one: cast in response to an activated ability and choose no target, the ability still resolves"
+active_player = 0
+script = [
+  { action = "activate", source = "pyromancer", ability = "{T}:", targets = ["bears"] },
+  { action = "trigger_targets", targets = ["@skip"] },
+  { action = "cast", card = "Tishana's Tidebinder" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Tishana's Tidebinder"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "pyromancer", card = "Prodigal Pyromancer" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tishana's Tidebinder", count = 1, power = 3, toughness = 2 },
+  { zone = "battlefield", player = "P0", card = "Prodigal Pyromancer", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, damage = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, damage = 0 },
+]
+
+[[scenarios]]
+name = "TT2 the {2}{U} cost: two Islands can't cast it"
+active_player = 0
+script = [
+  { action = "cast", card = "Tishana's Tidebinder", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Tishana's Tidebinder"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Tishana's Tidebinder", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tishana's Tidebinder", count = 0 },
+]

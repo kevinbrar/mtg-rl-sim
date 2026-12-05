@@ -1,0 +1,102 @@
+# Spyglass Siren {U} Creature — Siren Pirate 1/1
+# Flying
+# When this creature enters, create a Map token. (It's an artifact with
+# "{1}, {T}, Sacrifice this token: Target creature you control explores.
+# Activate only as a sorcery.")
+#
+# Ruling (2023-11-10): Map tokens are a predefined token: a colorless artifact
+# with the artifact subtype Map.
+
+[[scenarios]]
+name = "SS1 cast: a 1/1 Siren and one Map artifact token"
+active_player = 0
+script = [
+  { action = "cast", card = "Spyglass Siren" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Spyglass Siren"]
+battlefield = [{ label = "island", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spyglass Siren", count = 1, power = 1, toughness = 1, types = ["Creature"], subtypes = ["Siren", "Pirate"] },
+  { zone = "battlefield", player = "P0", card = "Map", count = 1, types = ["Artifact"], subtypes = ["Map"], colors = [], creature = false, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Map", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Spyglass Siren", count = 0 },
+]
+
+[[scenarios]]
+name = "SS2 two Sirens make two Map tokens"
+active_player = 0
+script = [
+  { action = "cast", card = "Spyglass Siren" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Spyglass Siren" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Spyglass Siren", "Spyglass Siren"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spyglass Siren", count = 2 },
+  { zone = "battlefield", player = "P0", card = "Map", count = 2 },
+]
+
+[[scenarios]]
+name = "SS3 flying: a Siren already in play attacks past a ground blocker's controller for 1"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["siren"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "siren", card = "Spyglass Siren" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 19 },
+  { zone = "battlefield", player = "P0", card = "Spyglass Siren", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+]
+
+[[scenarios]]
+name = "SS4 no flash: it can't be cast with a spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "cast", card = "Spyglass Siren", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Spyglass Siren", "Shock"]
+battlefield = [
+  { label = "island", card = "Island" },
+  { label = "mountain", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Spyglass Siren", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 18 },
+]

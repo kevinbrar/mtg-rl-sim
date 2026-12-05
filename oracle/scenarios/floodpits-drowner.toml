@@ -1,0 +1,256 @@
+# Floodpits Drowner {1}{U} Creature — Merfolk 2/1
+# Flash
+# Vigilance
+# When this creature enters, tap target creature an opponent controls and put
+# a stun counter on it.
+# {1}{U}, {T}: Shuffle this creature and target creature with a stun counter
+# on it into their owners' libraries.
+#
+# Ruling (2024-09-20): if the target creature is an illegal target as the last
+# ability tries to resolve, it won't resolve; Floodpits Drowner won't be
+# shuffled into its owner's library.
+
+[[scenarios]]
+name = "FD1 cast: the targeted opposing creature is tapped and gets a stun counter"
+active_player = 0
+script = [
+  { action = "trigger_targets", targets = ["courser"] },
+  { action = "cast", card = "Floodpits Drowner" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Floodpits Drowner"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "own", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+  { label = "bear.2", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 1, power = 2, toughness = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, tapped = true, counters = { stun = 1 } },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, tapped = false, counters = {} },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1, tapped = false, counters = {} },
+]
+
+[[scenarios]]
+name = "FD2 the stunned creature stays tapped through its controller's untap step and loses the counter"
+active_player = 0
+script = [
+  { action = "trigger_targets", targets = ["courser"] },
+  { action = "cast", card = "Floodpits Drowner" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "cast", card = "Memnite" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Floodpits Drowner"]
+library_top = ["Forest", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+hand = ["Memnite"]
+library_top = ["Swamp", "Swamp"]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+  { label = "bear.2", card = "Grizzly Bears", tapped = true },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, tapped = true, counters = {} },
+  # the other creature, tapped but not stunned, untapped normally
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "FD3 activated ability shuffles the Drowner and the stunned creature into their owners' libraries"
+active_player = 0
+script = [
+  { action = "activate", source = "drowner", ability = "{1}{U}, {T}:", targets = ["courser"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "drowner", card = "Floodpits Drowner" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser", tapped = true, counters = { stun = 1 } },
+  { label = "bear.2", card = "Grizzly Bears", tapped = true, counters = { stun = 1 } },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 0 },
+  { zone = "library", player = "P0", card = "Floodpits Drowner", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Floodpits Drowner", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "library", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, tapped = true, counters = { stun = 1 } },
+]
+
+[[scenarios]]
+name = "FD5 a creature without a stun counter is not a legal target"
+active_player = 0
+script = [
+  { action = "activate", source = "drowner", ability = "{1}{U}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "drowner", card = "Floodpits Drowner" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bear.2", card = "Grizzly Bears", tapped = true },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "FD6 the turn it enters, summoning sickness stops the {T} ability"
+active_player = 0
+script = [
+  { action = "trigger_targets", targets = ["courser"] },
+  { action = "cast", card = "Floodpits Drowner" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "drowner", ability = "{1}{U}, {T}:", expect = "refused" },
+  # {1}{U} was still available: it pays for another spell (and leaves all four
+  # Islands tapped whichever two paid for the Drowner)
+  { action = "cast", card = "Merfolk Looter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Floodpits Drowner", label = "drowner" }, "Merfolk Looter"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+  { label = "bear.2", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Merfolk Looter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 1, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, tapped = true, counters = { stun = 1 } },
+]
+
+[[scenarios]]
+name = "FD7 target gone before resolution: the ability does not resolve and the Drowner stays"
+active_player = 0
+script = [
+  { action = "activate", source = "drowner", ability = "{1}{U}, {T}:", targets = ["courser"] },
+  { action = "cast", card = "Murder", targets = ["courser"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Murder"]
+battlefield = [
+  { label = "drowner", card = "Floodpits Drowner" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser", tapped = true, counters = { stun = 1 } },
+  { label = "bear.2", card = "Grizzly Bears", tapped = true, counters = { stun = 1 } },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 1, tapped = true },
+  { zone = "library", player = "P0", card = "Floodpits Drowner", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "library", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "FD8 vigilance: attacking does not tap it"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["drowner"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "drowner", card = "Floodpits Drowner" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 1, tapped = false },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "FD9 flash: cast with a spell on the stack, with no opposing creature nothing is stunned"
+active_player = 0
+script = [
+  { action = "cast", card = "Divination" },
+  { action = "cast", card = "Floodpits Drowner" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Floodpits Drowner", "Divination"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "own", card = "Centaur Courser" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodpits Drowner", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", tapped = false, counters = {} },
+  { zone = "hand", player = "P0", card = "Forest", count = 2 },
+]
