@@ -3,10 +3,19 @@
 # Spider, put a +1/+1 counter on it.
 # No rulings on Scryfall. Changeling: CR 702.73a (every creature type).
 #
-# PENDING (engine-bug, phase-rs): Three Tree Mascot has changeling, so it is a
-# Spider (CR 702.73a) and Aunt May must put a +1/+1 counter on it. XMage does
-# (Mascot 3/2 with one counter); phase-rs gains the life but puts no counter
-# (Mascot stays 2/1).
+# PENDING (harness-gap; was filed as engine-bug, phase-rs): Three Tree Mascot
+# has changeling, so it is a Spider (CR 702.73a) and Aunt May must put a
+# +1/+1 counter on it. XMage does (Mascot 3/2 with one counter); the Phase
+# scenario runner gains the life but puts no counter (Mascot stays 2/1).
+#
+# Cause: a scenario game has an empty creature-type list
+# (`GameState::all_creature_types`). A game loaded from decks seeds it from
+# the card database (CR 205.3m); `GameScenario::add_real_card` and the runner
+# do not, so "every creature type" is no type at all. With the list seeded
+# Phase puts the counter and matches XMage on everything except `subtypes`:
+# Phase then lists every creature type on the Mascot and XMage lists the
+# printed "Shapeshifter". The scenario moves when the runner seeds the list and
+# the two projections of an every-creature-type object are made comparable.
 
 [[scenarios]]
 name = "AM4 a changeling is a Spider: gain 1 life and it gets a +1/+1 counter"

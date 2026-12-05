@@ -589,3 +589,31 @@ based on `988bc3412f5d4e475c1837fbc88062b14d1f5489`.
 - The kicker is priced against the kicked spell (`kicker_is_payable`), as the
   kicker announcement does, so Vine Gecko's reduction counts.
 - Runtime-only; no parser or card-data change.
+
+## Patch 0055 — a granted "all creature types" changes types in layer 4 (CR 702.73a, 613.1d, 613.6)
+
+- `game_state.rs`: `install_started_transient_continuous_effect` adds
+  `ContinuousModification::AddAllCreatureTypes` (layer 4) to any effect that
+  grants `Keyword::Changeling`. The parser carries "gains all creature types"
+  and "becomes an N/N creature with ... all creature types" as that keyword
+  grant alone, which applies in layer 6; the subtypes were then only filled in
+  by a fixup after all layers. A static with a layer-6 part and an earlier
+  timestamp ("Other Goblins get +1/+1 and have mountainwalk", Goblin King)
+  had by then fixed its affected objects (CR 613.6) and gave the object
+  nothing; a static with only a layer-7c part (Elvish Archdruid) saw it.
+- Regression: `granted_all_creature_types_layer_four.rs` (an animated land, a
+  "gains all creature types until end of turn" grant, a grant with no duration,
+  a grant with base power and toughness, and a negative leg). The four
+  positive legs fail without the patch.
+- Cards whose parsed effect takes this path: Amoeboid Changeling, Blades of
+  Velis Vel, Faceless Haven, Glamer Gifter, Mirror Entity, Mutavault, Oko,
+  Lorwyn Liege, Shields of Velis Vel, Snazzy Aether Homunculus, Soulstone
+  Sanctuary, Velis Vel, Volatile Claws.
+- Not changed: a static grant of Changeling (Everyone's an Impostor) and the
+  copy exceptions of Moritte of the Frost and Omni-Changeling do not go through
+  a transient effect.
+- Not fixed here: a game built by `GameScenario::add_real_card` has an empty
+  `all_creature_types`, so in the scenario runner an every-creature-type object
+  still has no types (Aunt May AM4, Soulstone Sanctuary SS4 stay in
+  `oracle/planb-pending/`). A game loaded from decks seeds the list.
+- Runtime-only; no parser or card-data change.

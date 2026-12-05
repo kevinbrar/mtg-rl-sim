@@ -1,11 +1,25 @@
 # Soulstone Sanctuary - scenarios that do not match between Phase and XMage.
 #
-# engine-bug (phase-rs): after {4} resolves the Sanctuary is a 3/3 creature
-# but effects that look for a creature type do not see it. Phase models "all
-# creature types" as a granted Changeling keyword (AddKeyword Changeling in
-# card-data.json); the type-changing part belongs in layer 4 (CR 613.1d) and
-# CR 205.3m / 702.73a give it every creature type, so "other Elf creatures"
-# and "other Goblins" both apply. Phase: Sanctuary stays 3/3. XMage: 5/5.
+# harness-gap (was filed as engine-bug, phase-rs): after {4} resolves the
+# Sanctuary is a 3/3 creature but effects that look for a creature type do not
+# see it. CR 205.3m / 702.73a give it every creature type, so "other Elf
+# creatures" and "other Goblins" both apply. Phase scenario runner: Sanctuary
+# stays 3/3. XMage: 5/5.
+#
+# Two causes. (1) Engine, fixed by phase-patches/0055: "all creature types" was
+# applied in layer 6 only (a granted Changeling keyword), so Goblin King, whose
+# effect starts in layer 6 with an earlier timestamp, had already fixed its
+# affected objects (CR 613.6) and never pumped the Sanctuary, even in a game
+# with the creature-type list seeded. The effect now also changes types in layer 4
+# (CR 613.1d). (2) Harness, still open: a scenario game has an empty
+# creature-type list (`GameState::all_creature_types`); a game loaded from decks
+# seeds it from the card database, `GameScenario::add_real_card` and the runner
+# do not. With the list seeded and 0055 applied Phase is 5/5 and matches XMage
+# on everything except `subtypes`: Phase lists every creature type on the
+# Sanctuary and XMage lists none. Seeding it also makes SS1, SS2, SS5, SS6 and
+# SS9 differ on that field alone. The scenario moves when the runner seeds the
+# list and the two projections of an every-creature-type object are made
+# comparable.
 
 # CR 205.3m / 702.73a: every creature type, so "other Elf creatures" and "other Goblins" both apply.
 [[scenarios]]
