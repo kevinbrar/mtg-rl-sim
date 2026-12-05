@@ -1,0 +1,261 @@
+# Deserted Beach — Land
+# This land enters tapped unless you control two or more other lands.
+# {T}: Add {W} or {U}.
+#
+# Ruling (Scryfall, 2021-09-24): lands entering at the same time are not
+# counted when determining whether this land enters tapped.
+# CR 614.1d: "enters tapped unless" is a replacement effect; it counts only
+# lands the player already controls. CR 106.1/605: each activation adds one mana
+# of one of the two colours.
+
+[[scenarios]]
+name = "DB1 no other lands enters tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Deserted Beach" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Deserted Beach", count = 0 },
+]
+
+[[scenarios]]
+name = "DB2 one other land enters tapped and gives no mana this turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Deserted Beach" }, "Savannah Lions"]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Deserted Beach", count = 0 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "DB3 two other lands enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Deserted Beach" }]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Deserted Beach", count = 0 },
+]
+
+[[scenarios]]
+name = "DB4 four other lands enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Deserted Beach" }]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+  { label = "other.2", card = "Forest" },
+  { label = "other.3", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Deserted Beach", count = 0 },
+]
+
+[[scenarios]]
+name = "DB5 opponent's lands and your nonland permanents are not other lands you control"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Deserted Beach" }]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "p1.land.0", card = "Forest" },
+  { label = "p1.land.1", card = "Forest" },
+  { label = "p1.land.2", card = "Forest" },
+  { label = "p1.land.3", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Deserted Beach", count = 0 },
+]
+
+[[scenarios]]
+name = "DB6 played untapped as the third land, taps for {W} the same turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Deserted Beach" }, "Savannah Lions"]
+battlefield = [
+  { label = "other.0", card = "Forest" },
+  { label = "other.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "DB7 taps for {W}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Savannah Lions"]
+battlefield = [
+  { label = "land", card = "Deserted Beach" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "DB8 taps for {U}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Zephyr Sprite"]
+battlefield = [
+  { label = "land", card = "Deserted Beach" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "hand", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "DB9 does not tap for {B}, {R} or {G}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Typhoid Rats", "Raging Goblin", "Llanowar Elves"]
+battlefield = [
+  { label = "land", card = "Deserted Beach" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 0 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Llanowar Elves", count = 0 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DB10 taps for one mana only: {W} is spent, a second spell is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Zephyr Sprite", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Savannah Lions", "Zephyr Sprite"]
+battlefield = [
+  { label = "land", card = "Deserted Beach" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 0 },
+  { zone = "hand", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Deserted Beach", tapped = true, count = 1 },
+]
