@@ -1,0 +1,484 @@
+{
+  "caught in the crossfire": {
+    "name": "Caught in the Crossfire",
+    "mana_cost": {
+      "type": "Cost",
+      "shards": [
+        "Red",
+        "Red"
+      ],
+      "generic": 0
+    },
+    "card_type": {
+      "supertypes": [],
+      "core_types": [
+        "Instant"
+      ],
+      "subtypes": []
+    },
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "defense": null,
+    "oracle_text": "Spree (Choose one or more additional costs.)\n+ {1} — Caught in the Crossfire deals 2 damage to each outlaw creature. (Assassins, Mercenaries, Pirates, Rogues, and Warlocks are outlaws.)\n+ {1} — Caught in the Crossfire deals 2 damage to each non-outlaw creature.",
+    "non_ability_text": null,
+    "flavor_name": null,
+    "keywords": [
+      "Spree"
+    ],
+    "abilities": [
+      {
+        "kind": "Spell",
+        "effect": {
+          "type": "DamageAll",
+          "amount": {
+            "type": "Fixed",
+            "value": 2
+          },
+          "target": {
+            "type": "Typed",
+            "type_filters": [
+              {
+                "AnyOf": [
+                  {
+                    "Subtype": "Assassin"
+                  },
+                  {
+                    "Subtype": "Mercenary"
+                  },
+                  {
+                    "Subtype": "Pirate"
+                  },
+                  {
+                    "Subtype": "Rogue"
+                  },
+                  {
+                    "Subtype": "Warlock"
+                  }
+                ]
+              },
+              "Creature"
+            ],
+            "controller": null,
+            "properties": []
+          }
+        },
+        "cost": null,
+        "sub_ability": null,
+        "duration": null,
+        "description": null,
+        "target_prompt": null,
+        "condition": null,
+        "optional_targeting": false,
+        "optional": false,
+        "forward_result": false
+      },
+      {
+        "kind": "Spell",
+        "effect": {
+          "type": "DamageAll",
+          "amount": {
+            "type": "Fixed",
+            "value": 2
+          },
+          "target": {
+            "type": "Typed",
+            "type_filters": [
+              "Creature",
+              {
+                "Non": {
+                  "AnyOf": [
+                    {
+                      "Subtype": "Assassin"
+                    },
+                    {
+                      "Subtype": "Mercenary"
+                    },
+                    {
+                      "Subtype": "Pirate"
+                    },
+                    {
+                      "Subtype": "Rogue"
+                    },
+                    {
+                      "Subtype": "Warlock"
+                    }
+                  ]
+                }
+              }
+            ],
+            "controller": null,
+            "properties": []
+          }
+        },
+        "cost": null,
+        "sub_ability": null,
+        "duration": null,
+        "description": null,
+        "target_prompt": null,
+        "condition": null,
+        "optional_targeting": false,
+        "optional": false,
+        "forward_result": false
+      }
+    ],
+    "triggers": [],
+    "static_abilities": [],
+    "replacements": [],
+    "color_override": null,
+    "color_identity": [
+      "Red"
+    ],
+    "scryfall_oracle_id": "d262f3e1-b5bc-4dab-86c2-cd89c2419e54",
+    "modal": {
+      "min_choices": 1,
+      "max_choices": 2,
+      "mode_count": 2,
+      "mode_descriptions": [
+        "~ deals 2 damage to each outlaw creature.",
+        "~ deals 2 damage to each non-outlaw creature."
+      ],
+      "allow_repeat_modes": false,
+      "mode_costs": [
+        {
+          "type": "Cost",
+          "shards": [],
+          "generic": 1
+        },
+        {
+          "type": "Cost",
+          "shards": [],
+          "generic": 1
+        }
+      ],
+      "chooser": {
+        "type": "Controller"
+      }
+    },
+    "metadata": {
+      "source_printing_ids": [
+        "3a2fd0c4-509e-49c2-ad57-f772efcbc207"
+      ]
+    },
+    "legalities": {
+      "brawl": "legal",
+      "commander": "legal",
+      "duel": "legal",
+      "historic": "legal",
+      "legacy": "legal",
+      "modern": "legal",
+      "oathbreaker": "legal",
+      "pioneer": "legal",
+      "standard": "legal",
+      "standardbrawl": "legal",
+      "timeless": "legal",
+      "vintage": "legal"
+    },
+    "printings": [
+      "OTJ"
+    ],
+    "rulings": [
+      {
+        "date": "2024-04-12",
+        "text": "A card, spell, or permanent is an outlaw if it has the Assassin, Mercenary, Pirate, Rogue, or Warlock creature type. It doesn’t matter if it has more than one of those creature types; as long as it has at least one, it’s an outlaw."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "Each additional cost and associated mode in the text box is also preceded with a + indicator. These symbols also have no rules meaning and serve only to remind players that the listed costs are additional costs."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "If a mode requires a target, you can select that mode only if there’s a legal target available. Ignore the targeting requirements for modes you don’t choose."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "If a spell with spree is copied, the effect that creates the copy may allow you to choose new targets. You cannot choose new modes."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "If all targets for the chosen modes become illegal before a spell with spree resolves, the spell won’t resolve and none of its effects will happen. If at least one target is still legal, the spell will resolve but will have no effect on any illegal targets."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "If an ability refers to an outlaw or whether a player controls an outlaw, it’s referring only to permanents with one or more of the creature types specified above. Notably, it’s not referring to any spell or card not on the battlefield. However, other abilities may refer to an “outlaw spell” or “outlaw card” in a zone other than the battlefield. Those abilities refer to spells and cards with one or more of the specified creature types."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "If an effect allows you to cast a spell with spree “without paying its mana cost,” you must still choose at least one mode and pay the associated additional costs."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "No matter which modes you choose, you always follow the instructions in the order they are written."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "No player can cast spells or activate abilities in between the modes of a resolving spell. Any abilities that trigger won’t be put onto the stack until the spell is done resolving."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "Outlaw is not a creature type. If an effect asks you to choose a creature type, you can’t choose outlaw."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "Spells with spree have a + (plus sign) indicator in the upper right corner of the card frame. This has no rules meaning and serves only to remind players that at least one additional cost is required to cast the spell."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "The mana value of a spell with spree is determined only by its mana cost (in the upper right corner of the card). It doesn’t matter which modes you choose or which additional costs you pay, including any additional costs imposed by other effects."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "You can’t choose the same mode more than once."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "You choose the modes as you cast the spell with spree. Once modes are chosen, they can’t be changed."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "You must choose at least one of the listed modes and pay its associated additional cost in order to cast a spell with spree."
+      }
+    ],
+    "rarities": [
+      "uncommon"
+    ]
+  },
+  "hellspur brute": {
+    "name": "Hellspur Brute",
+    "mana_cost": {
+      "type": "Cost",
+      "shards": [
+        "Red"
+      ],
+      "generic": 4
+    },
+    "card_type": {
+      "supertypes": [],
+      "core_types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Minotaur",
+        "Mercenary"
+      ]
+    },
+    "power": {
+      "type": "Fixed",
+      "value": 5
+    },
+    "toughness": {
+      "type": "Fixed",
+      "value": 4
+    },
+    "loyalty": null,
+    "defense": null,
+    "oracle_text": "Affinity for outlaws (This spell costs {1} less to cast for each Assassin, Mercenary, Pirate, Rogue, and/or Warlock you control.)\nTrample",
+    "non_ability_text": null,
+    "flavor_name": null,
+    "keywords": [
+      "Trample",
+      {
+        "Affinity": {
+          "type_filters": [
+            {
+              "AnyOf": [
+                {
+                  "Subtype": "Assassin"
+                },
+                {
+                  "Subtype": "Mercenary"
+                },
+                {
+                  "Subtype": "Pirate"
+                },
+                {
+                  "Subtype": "Rogue"
+                },
+                {
+                  "Subtype": "Warlock"
+                }
+              ]
+            }
+          ],
+          "controller": null,
+          "properties": []
+        }
+      }
+    ],
+    "abilities": [],
+    "triggers": [],
+    "static_abilities": [],
+    "replacements": [],
+    "color_override": null,
+    "color_identity": [
+      "Red"
+    ],
+    "scryfall_oracle_id": "81e5c62c-5aed-41e2-8bd1-610022e880bd",
+    "metadata": {
+      "source_printing_ids": [
+        "3b99db5b-cd13-4e69-98b7-753e72c781f8"
+      ]
+    },
+    "legalities": {
+      "brawl": "legal",
+      "commander": "legal",
+      "duel": "legal",
+      "historic": "legal",
+      "legacy": "legal",
+      "modern": "legal",
+      "oathbreaker": "legal",
+      "pioneer": "legal",
+      "standard": "legal",
+      "standardbrawl": "legal",
+      "timeless": "legal",
+      "vintage": "legal"
+    },
+    "printings": [
+      "OTJ"
+    ],
+    "rulings": [
+      {
+        "date": "2024-04-12",
+        "text": "A card, spell, or permanent is an outlaw if it has the Assassin, Mercenary, Pirate, Rogue, or Warlock creature type. It doesn’t matter if it has more than one of those creature types; as long as it has at least one, it’s an outlaw."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "If an ability refers to an outlaw or whether a player controls an outlaw, it’s referring only to permanents with one or more of the creature types specified above. Notably, it’s not referring to any spell or card not on the battlefield. However, other abilities may refer to an “outlaw spell” or “outlaw card” in a zone other than the battlefield. Those abilities refer to spells and cards with one or more of the specified creature types."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "Outlaw is not a creature type. If an effect asks you to choose a creature type, you can’t choose outlaw."
+      }
+    ],
+    "rarities": [
+      "uncommon"
+    ]
+  },
+  "shoot the sheriff": {
+    "name": "Shoot the Sheriff",
+    "mana_cost": {
+      "type": "Cost",
+      "shards": [
+        "Black"
+      ],
+      "generic": 1
+    },
+    "card_type": {
+      "supertypes": [],
+      "core_types": [
+        "Instant"
+      ],
+      "subtypes": []
+    },
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "defense": null,
+    "oracle_text": "Destroy target non-outlaw creature. (Assassins, Mercenaries, Pirates, Rogues, and Warlocks are outlaws. Everyone else is fair game.)",
+    "non_ability_text": null,
+    "flavor_name": null,
+    "keywords": [],
+    "abilities": [
+      {
+        "kind": "Spell",
+        "effect": {
+          "type": "Destroy",
+          "target": {
+            "type": "Typed",
+            "type_filters": [
+              "Creature",
+              {
+                "Non": {
+                  "AnyOf": [
+                    {
+                      "Subtype": "Assassin"
+                    },
+                    {
+                      "Subtype": "Mercenary"
+                    },
+                    {
+                      "Subtype": "Pirate"
+                    },
+                    {
+                      "Subtype": "Rogue"
+                    },
+                    {
+                      "Subtype": "Warlock"
+                    }
+                  ]
+                }
+              }
+            ],
+            "controller": null,
+            "properties": []
+          },
+          "cant_regenerate": false
+        },
+        "cost": null,
+        "sub_ability": null,
+        "duration": null,
+        "description": "Destroy target non-outlaw creature.",
+        "target_prompt": null,
+        "condition": null,
+        "optional_targeting": false,
+        "optional": false,
+        "forward_result": false
+      }
+    ],
+    "triggers": [],
+    "static_abilities": [],
+    "replacements": [],
+    "color_override": null,
+    "color_identity": [
+      "Black"
+    ],
+    "scryfall_oracle_id": "2038138e-2e52-41e4-90fc-443fa054c5c0",
+    "metadata": {
+      "source_printing_ids": [
+        "0d4c4b20-8cab-43fe-9f77-dd35eaf56e57",
+        "180d6528-c524-4bb8-8a72-b3775cd2c177"
+      ]
+    },
+    "legalities": {
+      "brawl": "legal",
+      "commander": "legal",
+      "duel": "legal",
+      "historic": "legal",
+      "legacy": "legal",
+      "modern": "legal",
+      "oathbreaker": "legal",
+      "pioneer": "legal",
+      "standard": "legal",
+      "standardbrawl": "legal",
+      "timeless": "legal",
+      "vintage": "legal"
+    },
+    "printings": [
+      "OTJ",
+      "SLD",
+      "SLP"
+    ],
+    "rulings": [
+      {
+        "date": "2024-04-12",
+        "text": "A card, spell, or permanent is an outlaw if it has the Assassin, Mercenary, Pirate, Rogue, or Warlock creature type. It doesn’t matter if it has more than one of those creature types; as long as it has at least one, it’s an outlaw."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "If an ability refers to an outlaw or whether a player controls an outlaw, it’s referring only to permanents with one or more of the creature types specified above. Notably, it’s not referring to any spell or card not on the battlefield. However, other abilities may refer to an “outlaw spell” or “outlaw card” in a zone other than the battlefield. Those abilities refer to spells and cards with one or more of the specified creature types."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "Outlaw is not a creature type. If an effect asks you to choose a creature type, you can’t choose outlaw."
+      },
+      {
+        "date": "2024-04-12",
+        "text": "The only deputy in the Outlaws of Thunder Junction release is a Mercenary, so no, you cannot shoot the deputy."
+      }
+    ],
+    "rarities": [
+      "uncommon",
+      "rare"
+    ]
+  }
+}
