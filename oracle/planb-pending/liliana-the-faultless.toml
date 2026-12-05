@@ -1,0 +1,174 @@
+# Liliana the Faultless: scenarios the scenario language cannot express.
+# The activated ability can't be resolved in the phase-rs runner at all, so
+# its effect (hexproof) is untested in phase-rs.
+# Run 2026-12-05, phase 988bc34 + phase-patches, mage-bench 2e68eef.
+
+# kind: harness-gap. Two things are missing.
+# 1. The phase-rs runner cannot pay a discard activation cost: "activation
+#    cannot handle waiting state PayCost { kind: Discard, choices: [...] }".
+#    XMage takes the discard from the choose_cards group.
+# 2. The opponent cannot act on the active player's turn in both runners:
+#    phase-rs needs pass_priority first, the XMage runner rejects it
+#    ("unsupported action pass_priority") and without it reports "Shock is not
+#    in the active player's hand".
+# Neither engine produced a result for this scenario.
+[[scenarios]]
+name = "LF7 the ability's costs are paid and the target can't be targeted by an opponent's Shock"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["pitch"] },
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "pass_priority", player = "P0" },
+  { action = "cast", card = "Shock", targets = ["bears"], player = "P1", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "plains", card = "Plains" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = true, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = true, count = 1 },
+  { player = "P0", zone = "graveyard", card = "Island", count = 1 },
+  { player = "P0", zone = "hand", card = "Island", count = 0 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", damage = 0, count = 1 },
+  { player = "P1", zone = "hand", card = "Shock", count = 1 },
+]
+
+# kind: harness-gap. Two things are missing.
+# 1. The phase-rs runner cannot pay a discard activation cost: "activation
+#    cannot handle waiting state PayCost { kind: Discard, choices: [...] }".
+#    XMage takes the discard from the choose_cards group.
+# 2. The opponent cannot act on the active player's turn in both runners:
+#    phase-rs needs pass_priority first, the XMage runner rejects it
+#    ("unsupported action pass_priority") and without it reports "Shock is not
+#    in the active player's hand".
+# Neither engine produced a result for this scenario.
+[[scenarios]]
+name = "LF8 Liliana herself does not gain hexproof: the opponent's Shock kills her"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["pitch"] },
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "pass_priority", player = "P0" },
+  { action = "cast", card = "Shock", targets = ["liliana"], player = "P1" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "plains", card = "Plains" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "graveyard", card = "Liliana the Faultless", count = 1 },
+  { player = "P1", zone = "graveyard", card = "Shock", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", damage = 0, count = 1 },
+]
+
+# kind: harness-gap. Two things are missing.
+# 1. The phase-rs runner cannot pay a discard activation cost: "activation
+#    cannot handle waiting state PayCost { kind: Discard, choices: [...] }".
+#    XMage takes the discard from the choose_cards group.
+# XMage satisfies every assertion below (Bears 5/5, Liliana tapped, Island and
+# Giant Growth in the graveyard). phase-rs produced no result.
+[[scenarios]]
+name = "LF10 hexproof does not stop its controller's own spell"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["pitch"] },
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Giant Growth", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "plains", card = "Plains" },
+  { label = "forest", card = "Forest" },
+]
+hand = [{ card = "Island", label = "pitch" }, "Giant Growth"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 5, toughness = 5, count = 1 },
+  { player = "P0", zone = "graveyard", card = "Giant Growth", count = 1 },
+  { player = "P0", zone = "graveyard", card = "Island", count = 1 },
+]
+
+# kind: harness-gap. Two things are missing.
+# 1. The phase-rs runner cannot pay a discard activation cost: "activation
+#    cannot handle waiting state PayCost { kind: Discard, choices: [...] }".
+#    XMage takes the discard from the choose_cards group.
+# 2. The opponent cannot act on the active player's turn in both runners:
+#    phase-rs needs pass_priority first, the XMage runner rejects it
+#    ("unsupported action pass_priority") and without it reports "Shock is not
+#    in the active player's hand".
+# Neither engine produced a result for this scenario.
+[[scenarios]]
+name = "LF11 a planeswalker you control can gain hexproof"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["pitch"] },
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["jace"] },
+  { action = "pass_until_resolved" },
+  { action = "pass_priority", player = "P0" },
+  { action = "cast", card = "Shock", targets = ["jace"], player = "P1", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "jace", card = "Jace Beleren", counters = { loyalty = 3 } },
+  { label = "plains", card = "Plains" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = true, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = true, count = 1 },
+  { player = "P0", zone = "graveyard", card = "Island", count = 1 },
+  { player = "P0", zone = "hand", card = "Island", count = 0 },
+  { player = "P0", zone = "battlefield", card = "Jace Beleren", counters = { loyalty = 3 }, count = 1 },
+  { player = "P1", zone = "hand", card = "Shock", count = 1 },
+]

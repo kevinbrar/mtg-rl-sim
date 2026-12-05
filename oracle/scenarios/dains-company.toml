@@ -1,0 +1,133 @@
+# Dáin's Company {R}{W} Creature — Dwarf Warrior 2/2
+# This creature has lifelink as long as you control another Dwarf.
+# When this creature enters, look at the top four cards of your library. You
+# may reveal a Dwarf or Equipment card from among them and put it into your
+# hand. Put the rest on the bottom of your library in a random order.
+#
+# Scryfall lists no rulings. The bottom order is random, so the scenarios
+# check where the cards went by drawing the fifth card with Revitalize.
+
+[[scenarios]]
+name = "DC6 alone it has no lifelink"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["dain"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dain", card = "Dain's Company" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "DC7 with another Dwarf you control it has lifelink"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["dain"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dain", card = "Dain's Company" },
+  { label = "mauler", card = "Dwarven Mauler" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "DC8 an opponent's Dwarf does not count"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["dain"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dain", card = "Dain's Company" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "mauler", card = "Dwarven Mauler" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "DC9 two Dáin's Companies give each other lifelink"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["dain.a", "dain.b"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dain.a", card = "Dain's Company" },
+  { label = "dain.b", card = "Dain's Company" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 24 },
+  { player = "P1", life = 16 },
+]
+
+[[scenarios]]
+name = "DC10 the other Dwarf does not get lifelink"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["mauler"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "dain", card = "Dain's Company" },
+  { label = "mauler", card = "Dwarven Mauler" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 18 },
+]

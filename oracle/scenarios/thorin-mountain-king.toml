@@ -1,0 +1,108 @@
+# Thorin, Mountain-king {3}{R} Legendary Creature — Dwarf Noble 3/4
+# Trample
+# When Thorin enters, attach any number of target Equipment you control to
+# target creature you control. When one or more Equipment become attached to
+# that creature this way, that creature deals damage equal to its power to up
+# to one target creature.
+#
+# Scryfall lists no rulings. CR 603.12: the second ability is a reflexive
+# trigger, so its target is chosen after the Equipment are attached and the
+# damage uses the creature's power with them on. CR 701.3b: attaching an
+# Equipment to the creature it is already on does nothing.
+
+[[scenarios]]
+name = "TH4 cast for {3}{R} with no Equipment chosen: nothing attaches and nothing is damaged"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["@skip", "thorin"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", power = 3, toughness = 4, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", count = 1 },
+  { player = "P1", zone = "battlefield", card = "Grizzly Bears", damage = 0, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Mountain", tapped = true, count = 4 },
+]
+
+[[scenarios]]
+name = "TH7 an Equipment already on the chosen creature does not become attached, so no damage is dealt"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "trigger_targets", targets = ["axe", "bears"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "mountain.5", card = "Mountain" },
+  { label = "mountain.6", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", attached_to = "bears", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 4, count = 1 },
+  { player = "P1", zone = "battlefield", card = "Centaur Courser", damage = 0, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", count = 1 },
+]
+
+[[scenarios]]
+name = "TH10 cast needs red mana"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Thorin, Mountain-king", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+  { label = "plains.4", card = "Plains" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "hand", card = "Thorin, Mountain-king", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = false, count = 4 },
+]
