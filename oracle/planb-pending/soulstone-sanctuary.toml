@@ -1,0 +1,37 @@
+# Soulstone Sanctuary - scenarios that do not match between Phase and XMage.
+#
+# engine-bug (phase-rs): after {4} resolves the Sanctuary is a 3/3 creature
+# but effects that look for a creature type do not see it. Phase models "all
+# creature types" as a granted Changeling keyword (AddKeyword Changeling in
+# card-data.json); the type-changing part belongs in layer 4 (CR 613.1d) and
+# CR 205.3m / 702.73a give it every creature type, so "other Elf creatures"
+# and "other Goblins" both apply. Phase: Sanctuary stays 3/3. XMage: 5/5.
+
+# CR 205.3m / 702.73a: every creature type, so "other Elf creatures" and "other Goblins" both apply.
+[[scenarios]]
+name = "SS4 all creature types: an Elf lord and a Goblin lord both pump it"
+active_player = 0
+script = [
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "wastes-1", card = "Wastes" },
+  { label = "wastes-2", card = "Wastes" },
+  { label = "wastes-3", card = "Wastes" },
+  { label = "wastes-4", card = "Wastes" },
+  { label = "archdruid", card = "Elvish Archdruid" },
+  { label = "king", card = "Goblin King" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", creature = true, power = 5, toughness = 5, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Elvish Archdruid", power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Goblin King", power = 2, toughness = 2, count = 1 },
+]

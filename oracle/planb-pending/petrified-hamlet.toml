@@ -1,0 +1,169 @@
+# Petrified Hamlet - scenarios the harness cannot run yet.
+# harness-gap: no script action answers "choose a land card name" (Phase
+# raises WaitingFor::NamedChoice with ChoiceType::CardName when the enters
+# trigger resolves; XMage asks ChooseACardNameEffect). The scenarios below
+# write the answer as { action = "choose_name", name = "..." } before the
+# pass_until_resolved that resolves the trigger; no runner reads it.
+
+[[scenarios]]
+name = "PHP1 the named land cannot activate its non-mana ability"
+active_player = 0
+script = [
+  { action = "play_land", card = "hamlet" },
+  { action = "choose_name", player = "P0", name = "Soulstone Sanctuary" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "sanctuary", ability = "{4}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+]
+hand = [{ card = "Petrified Hamlet", label = "hamlet" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", creature = false, power_is_null = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Petrified Hamlet", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "PHP2 a land with another name is not locked"
+active_player = 0
+script = [
+  { action = "play_land", card = "hamlet" },
+  { action = "choose_name", player = "P0", name = "Restless Reef" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+]
+hand = [{ card = "Petrified Hamlet", label = "hamlet" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", creature = true, power = 3, toughness = 3, count = 1 },
+]
+
+[[scenarios]]
+name = "PHP3 the lock applies to the opponent's lands too"
+active_player = 0
+script = [
+  { action = "play_land", card = "hamlet" },
+  { action = "choose_name", player = "P0", name = "Soulstone Sanctuary" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "activate", source = "sanctuary", ability = "{4}:", player = "P1", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Petrified Hamlet", label = "hamlet" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Soulstone Sanctuary", creature = false, count = 1 },
+]
+
+# Ruling 2026-04-10. Also needs choose_mana to name a land as the source (today it names mana_pool units).
+[[scenarios]]
+name = "PHP4 mana abilities of the named land still work"
+active_player = 0
+script = [
+  { action = "play_land", card = "hamlet" },
+  { action = "choose_name", player = "P0", name = "Soulstone Sanctuary" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+]
+hand = [{ card = "Petrified Hamlet", label = "hamlet" }, "Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Petrified Hamlet", tapped = false, count = 1 },
+]
+
+# Evolving Wilds has no mana ability of its own; the new Hamlet must stay untapped, so the Wilds pays. Needs the same source choice as PHP4.
+[[scenarios]]
+name = "PHP5 the named land gains {T}: Add {C}"
+active_player = 0
+script = [
+  { action = "play_land", card = "hamlet" },
+  { action = "choose_name", player = "P0", name = "Evolving Wilds" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "wilds", card = "Evolving Wilds" },
+  { label = "old-hamlet", card = "Petrified Hamlet", tapped = true },
+]
+hand = [{ card = "Petrified Hamlet", label = "hamlet" }, "Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Evolving Wilds", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "PHP6 naming a land with a sacrifice ability stops it"
+active_player = 0
+script = [
+  { action = "play_land", card = "hamlet" },
+  { action = "choose_name", player = "P0", name = "Evolving Wilds" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "wilds", ability = "{T}, Sacrifice", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "wilds", card = "Evolving Wilds" },
+]
+hand = [{ card = "Petrified Hamlet", label = "hamlet" }]
+library_top = ["Forest"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Evolving Wilds", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Evolving Wilds", count = 0 },
+]

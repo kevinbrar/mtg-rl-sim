@@ -1,0 +1,252 @@
+# Great Arashin City (TDM) - Scryfall Oracle text:
+#   This land enters tapped unless you control a Forest or a Plains.
+#   {T}: Add {B}.
+#   {1}{B}, {T}, Exile a creature card from your graveyard: Create a 1/1 white Spirit creature token.
+# Ruling (2025-04-04): you must already control a Forest or a Plains as this
+# land enters; one entering at the same time does not count.
+
+[[scenarios]]
+name = "GA1 enters tapped with no Forest or Plains"
+active_player = 0
+script = [
+  { action = "play_land", card = "city" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Great Arashin City", label = "city" }]
+battlefield = [
+  { label = "swamp", card = "Swamp" },
+  { label = "island", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", types = ["Land"], subtypes = [], tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "GA2 enters untapped with a Forest"
+active_player = 0
+script = [
+  { action = "play_land", card = "city" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Great Arashin City", label = "city" }]
+battlefield = [
+  { label = "forest", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "GA3 enters untapped with a Plains"
+active_player = 0
+script = [
+  { action = "play_land", card = "city" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Great Arashin City", label = "city" }]
+battlefield = [
+  { label = "plains", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+]
+
+# "A Forest" means a land with the subtype Forest (CR 305.6), not a card named Forest.
+[[scenarios]]
+name = "GA4 a nonbasic land with the Forest type counts"
+active_player = 0
+script = [
+  { action = "play_land", card = "city" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Great Arashin City", label = "city" }]
+battlefield = [
+  { label = "savannah", card = "Savannah" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "GA5 an opponent's Forest and Plains do not count"
+active_player = 0
+script = [
+  { action = "play_land", card = "city" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Great Arashin City", label = "city" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "forest", card = "Forest" },
+  { label = "plains", card = "Plains" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "GA8 no creature card in the graveyard: cannot activate"
+active_player = 0
+script = [
+  { action = "activate", source = "city", ability = "{1}{B}, {T}, Exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "swamp-2", card = "Swamp" },
+]
+graveyard = [{ card = "Shock", label = "gy.shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spirit", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+]
+
+[[scenarios]]
+name = "GA9 a creature card in the opponent's graveyard cannot pay the cost"
+active_player = 0
+script = [
+  { action = "activate", source = "city", ability = "{1}{B}, {T}, Exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "swamp-2", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+graveyard = [{ card = "Grizzly Bears", label = "their.bears" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spirit", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "GA10 the {T} in the cost: it cannot also pay for itself"
+active_player = 0
+script = [
+  { action = "activate", source = "city", ability = "{1}{B}, {T}, Exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+  { label = "swamp-1", card = "Swamp" },
+]
+graveyard = [{ card = "Grizzly Bears", label = "gy.grizzly-bears" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spirit", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "GA11 the cost needs black mana"
+active_player = 0
+script = [
+  { action = "activate", source = "city", ability = "{1}{B}, {T}, Exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+  { label = "island-1", card = "Island" },
+  { label = "island-2", card = "Island" },
+]
+graveyard = [{ card = "Grizzly Bears", label = "gy.grizzly-bears" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spirit", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "GA12 it taps for black"
+active_player = 0
+script = [
+  { action = "cast", card = "Disfigure", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+]
+hand = ["Disfigure"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Disfigure", count = 1 },
+]
+
+[[scenarios]]
+name = "GA13 its mana is black only"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 20 },
+]

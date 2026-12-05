@@ -1,0 +1,390 @@
+# Great Hall of the Biblioplex (SOS) - Scryfall Oracle text:
+#   {T}: Add {C}.
+#   {T}, Pay 1 life: Add one mana of any color. Spend this mana only to cast an
+#   instant or sorcery spell.
+#   {5}: If this land isn't a creature, it becomes a 2/4 Wizard creature with
+#   "Whenever you cast an instant or sorcery spell, this creature gets +1/+0
+#   until end of turn." It's still a land.
+# Ruling (2026-04-10): a land that became a creature and was not under your
+# control continuously since your most recent turn began cannot attack or be
+# tapped for mana that turn.
+
+[[scenarios]]
+name = "GH1 colourless mana pays a generic cost without life"
+active_player = 0
+script = [
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+]
+hand = ["Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", tapped = true, creature = false, count = 1 },
+  { player = "P0", life = 20 },
+]
+
+# Control for GH5: same board with an Island in place of a Forest.
+[[scenarios]]
+name = "GH6 its colourless mana does pay for an activated ability"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+  { label = "reef", card = "Restless Reef", tapped = true },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "island-1", card = "Island" },
+  { label = "forest-1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", creature = true, power = 4, toughness = 4, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", tapped = true, count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "GH8 five mana makes it a colourless 2/4 Wizard creature land"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+  { label = "forest-5", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 2, toughness = 4, tapped = false, tapped_labels = ["forest-1", "forest-2", "forest-3", "forest-4", "forest-5"], count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+]
+
+[[scenarios]]
+name = "GH9 four mana is not enough"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", types = ["Land"], creature = false, power_is_null = true, toughness_is_null = true, count = 1 },
+]
+
+[[scenarios]]
+name = "GH10 the effect has no duration"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+  { label = "forest-5", card = "Forest" },
+]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 2, toughness = 4, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+]
+
+[[scenarios]]
+name = "GH11 casting an instant gives +1/+0"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex", tapped = true },
+  { label = "mountain-1", card = "Mountain" },
+  { label = "mountain-2", card = "Mountain" },
+  { label = "mountain-3", card = "Mountain" },
+  { label = "mountain-4", card = "Mountain" },
+  { label = "mountain-5", card = "Mountain" },
+  { label = "mountain-6", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 3, toughness = 4, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "GH12 casting a sorcery gives +1/+0"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Divination" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex", tapped = true },
+  { label = "island-1", card = "Island" },
+  { label = "island-2", card = "Island" },
+  { label = "island-3", card = "Island" },
+  { label = "island-4", card = "Island" },
+  { label = "island-5", card = "Island" },
+  { label = "island-6", card = "Island" },
+  { label = "island-7", card = "Island" },
+  { label = "island-8", card = "Island" },
+]
+hand = ["Divination"]
+library_top = ["Opt", "Opt", "Opt"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 3, toughness = 4, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+]
+
+[[scenarios]]
+name = "GH13 two spells give +2/+0 and it wears off at end of turn"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex", tapped = true },
+  { label = "mountain-1", card = "Mountain" },
+  { label = "mountain-2", card = "Mountain" },
+  { label = "mountain-3", card = "Mountain" },
+  { label = "mountain-4", card = "Mountain" },
+  { label = "mountain-5", card = "Mountain" },
+  { label = "mountain-6", card = "Mountain" },
+  { label = "mountain-7", card = "Mountain" },
+]
+hand = ["Shock", "Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 4, toughness = 4, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { player = "P1", life = 16 },
+]
+
+[[scenarios]]
+name = "GH14 the bonus ends with the turn"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex", tapped = true },
+  { label = "mountain-1", card = "Mountain" },
+  { label = "mountain-2", card = "Mountain" },
+  { label = "mountain-3", card = "Mountain" },
+  { label = "mountain-4", card = "Mountain" },
+  { label = "mountain-5", card = "Mountain" },
+  { label = "mountain-6", card = "Mountain" },
+]
+hand = ["Shock"]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 2, toughness = 4, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "GH15 a creature spell does not trigger it"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Llanowar Elves" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex", tapped = true },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+  { label = "forest-5", card = "Forest" },
+  { label = "forest-6", card = "Forest" },
+]
+hand = ["Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 2, toughness = 4, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { zone = "battlefield", player = "P0", card = "Llanowar Elves", count = 1 },
+]
+
+# "If this land isn't a creature": the second resolution does nothing, so one spell gives +1/+0, not +2/+0.
+[[scenarios]]
+name = "GH16 a second activation does not add a second trigger"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex", tapped = true },
+  { label = "mountain-1", card = "Mountain" },
+  { label = "mountain-2", card = "Mountain" },
+  { label = "mountain-3", card = "Mountain" },
+  { label = "mountain-4", card = "Mountain" },
+  { label = "mountain-5", card = "Mountain" },
+  { label = "mountain-6", card = "Mountain" },
+  { label = "mountain-7", card = "Mountain" },
+  { label = "mountain-8", card = "Mountain" },
+  { label = "mountain-9", card = "Mountain" },
+  { label = "mountain-10", card = "Mountain" },
+  { label = "mountain-11", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 3, toughness = 4, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "GH17 as a creature it attacks for 2 and taps"
+active_player = 0
+script = [
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["hall"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+  { label = "forest-5", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 2, toughness = 4, tapped = true, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { player = "P1", life = 18 },
+]
+
+# Ruling 2026-04-10 / CR 302.6.
+[[scenarios]]
+name = "GH18 animated the turn it was played it cannot be tapped for mana"
+active_player = 0
+script = [
+  { action = "play_land", card = "hall" },
+  { action = "activate", source = "hall", ability = "{5}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Bonesplitter", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+  { label = "forest-5", card = "Forest" },
+]
+hand = [{ card = "Great Hall of the Biblioplex", label = "hall" }, "Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", power = 2, toughness = 4, tapped = false, count = 1, types = ["Creature", "Land"], subtypes = ["Wizard"], colors = [], creature = true },
+  { zone = "hand", player = "P0", card = "Bonesplitter", count = 1 },
+]

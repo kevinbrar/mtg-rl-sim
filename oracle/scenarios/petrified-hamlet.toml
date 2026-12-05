@@ -1,0 +1,82 @@
+# Petrified Hamlet (SOS) - Scryfall Oracle text:
+#   When this land enters, choose a land card name.
+#   Activated abilities of sources with the chosen name can't be activated
+#   unless they're mana abilities.
+#   Lands with the chosen name have "{T}: Add {C}."
+#   {T}: Add {C}.
+# Rulings (2026-04-10): any land card name may be chosen; mana abilities of a
+# source with the chosen name can still be activated.
+#
+# The card-name choice is not scriptable (see oracle/planb-pending/
+# petrified-hamlet.toml), so these scenarios start with a Hamlet already on
+# the battlefield, for which no name was chosen.
+
+[[scenarios]]
+name = "PH1 colourless mana pays a generic cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hamlet", card = "Petrified Hamlet" },
+]
+hand = ["Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Petrified Hamlet", tapped = true, types = ["Land"], subtypes = [], count = 1 },
+]
+
+[[scenarios]]
+name = "PH2 colourless mana cannot pay a coloured cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hamlet", card = "Petrified Hamlet" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Petrified Hamlet", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+# The Hamlet pays one of the four mana for another land's non-mana ability.
+[[scenarios]]
+name = "PH3 with no name chosen nothing is locked"
+active_player = 0
+script = [
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hamlet", card = "Petrified Hamlet" },
+  { label = "sanctuary", card = "Soulstone Sanctuary", tapped = true },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", creature = true, power = 3, toughness = 3, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Petrified Hamlet", tapped = true, count = 1 },
+]

@@ -1,0 +1,131 @@
+# Great Hall of the Biblioplex - scenarios the harness cannot run yet.
+#
+# harness-gap (XMage runner): "{T}, Pay 1 life: Add one mana of any color"
+# makes XMage ask "Choose color" whenever the Hall's second ability is tried
+# for a coloured cost, and no script action answers it ("Missing CHOICE def
+# ... Message: Choose color"). That happens on refused casts too. Phase runs
+# all five scenarios and meets every assertion below.
+
+[[scenarios]]
+name = "GH2 one life buys red mana for an instant"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", tapped = true, count = 1 },
+  { player = "P0", life = 19 },
+  { player = "P1", life = 18 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+]
+
+[[scenarios]]
+name = "GH3 one life buys blue mana for a sorcery"
+active_player = 0
+script = [
+  { action = "cast", card = "Divination" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+hand = ["Divination"]
+library_top = ["Grizzly Bears", "Centaur Courser", "Opt"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", tapped = true, count = 1 },
+  { player = "P0", life = 19 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "GH4 the coloured mana cannot cast a creature spell"
+active_player = 0
+script = [
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+]
+hand = ["Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+# Four untapped lands, but the only possible blue mana is the Hall's spell-only mana.
+[[scenarios]]
+name = "GH5 the coloured mana cannot pay for an activated ability"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+  { label = "reef", card = "Restless Reef", tapped = true },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", creature = false, tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Great Hall of the Biblioplex", tapped = false, count = 1 },
+  { player = "P0", life = 20 },
+]
+
+# CR 119.4: a player may pay life equal to their life total; CR 704.5a then ends the game before Shock resolves.
+[[scenarios]]
+name = "GH7 the life payment is a cost: at 1 life the spell is cast and its caster loses"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+]
+
+[scenarios.setup.P0]
+life = 1
+battlefield = [
+  { label = "hall", card = "Great Hall of the Biblioplex" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 0 },
+  { player = "P0", lost = true },
+  { player = "P1", lost = false },
+]

@@ -1,0 +1,297 @@
+# The Lonely Mountain (HOB) - Scryfall Oracle text:
+#   Land - Mountain
+#   ({T}: Add {R}.)
+#   This land enters tapped unless you control an Equipment.
+#   {4}{R}, {T}: Create a 2/2 red Dwarf creature token. This ability costs {1}
+#   less to activate for each Equipment you control. Activate only as a sorcery.
+# Scryfall lists no rulings for this card (checked 2026-12-04).
+
+[[scenarios]]
+name = "LM1 enters tapped with no Equipment"
+active_player = 0
+script = [
+  { action = "play_land", card = "lonely" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "The Lonely Mountain", label = "lonely" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", types = ["Land"], subtypes = ["Mountain"], tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "LM2 enters untapped when you control an Equipment"
+active_player = 0
+script = [
+  { action = "play_land", card = "lonely" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "The Lonely Mountain", label = "lonely" }]
+battlefield = [
+  { label = "equipment-1", card = "Bonesplitter" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", types = ["Land"], subtypes = ["Mountain"], tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LM3 an opponent's Equipment does not count"
+active_player = 0
+script = [
+  { action = "play_land", card = "lonely" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "The Lonely Mountain", label = "lonely" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "their-equipment", card = "Bonesplitter" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "LM4 full cost creates a 2/2 red Dwarf token"
+active_player = 0
+script = [
+  { action = "activate", source = "lonely", ability = "{4}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+  { label = "mountain-1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dwarf", types = ["Creature"], subtypes = ["Dwarf"], colors = ["R"], power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = true, tapped_labels = ["forest-1", "forest-2", "forest-3", "forest-4", "mountain-1"], count = 1 },
+]
+
+# The {T} in the cost means the Mountain itself cannot supply one of the five mana.
+[[scenarios]]
+name = "LM5 full cost cannot be paid with four other lands"
+active_player = 0
+script = [
+  { action = "activate", source = "lonely", ability = "{4}{R}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "mountain-1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dwarf", count = 0 },
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LM6 one Equipment makes it cost {3}{R}"
+active_player = 0
+script = [
+  { action = "activate", source = "lonely", ability = "{4}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "mountain-1", card = "Mountain" },
+  { label = "equipment-1", card = "Bonesplitter" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dwarf", types = ["Creature"], subtypes = ["Dwarf"], colors = ["R"], power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = true, tapped_labels = ["forest-1", "forest-2", "forest-3", "mountain-1"], count = 1 },
+]
+
+[[scenarios]]
+name = "LM7 one Equipment does not make it cost {2}{R}"
+active_player = 0
+script = [
+  { action = "activate", source = "lonely", ability = "{4}{R}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "mountain-1", card = "Mountain" },
+  { label = "equipment-1", card = "Bonesplitter" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dwarf", count = 0 },
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LM8 four Equipment make it cost {R}"
+active_player = 0
+script = [
+  { action = "activate", source = "lonely", ability = "{4}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+  { label = "mountain-1", card = "Mountain" },
+  { label = "equipment-1", card = "Bonesplitter" },
+  { label = "equipment-2", card = "Bonesplitter" },
+  { label = "equipment-3", card = "Bonesplitter" },
+  { label = "equipment-4", card = "Bonesplitter" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dwarf", types = ["Creature"], subtypes = ["Dwarf"], colors = ["R"], power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = true, tapped_labels = ["mountain-1"], count = 1 },
+]
+
+# CR 118.7c: a generic reduction only reduces the generic component; {R} is still owed and a Forest cannot pay it.
+[[scenarios]]
+name = "LM9 the reduction never removes the red mana"
+active_player = 0
+script = [
+  { action = "activate", source = "lonely", ability = "{4}{R}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+  { label = "forest-1", card = "Forest" },
+  { label = "equipment-1", card = "Bonesplitter" },
+  { label = "equipment-2", card = "Bonesplitter" },
+  { label = "equipment-3", card = "Bonesplitter" },
+  { label = "equipment-4", card = "Bonesplitter" },
+  { label = "equipment-5", card = "Bonesplitter" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dwarf", count = 0 },
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = false, count = 1 },
+]
+
+# Same board as LM4; Memnite costs {0}, so all five other lands are still untapped while it is on the stack.
+[[scenarios]]
+name = "LM10 sorcery speed: not while a spell is on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "activate", source = "lonely", ability = "{4}{R}, {T}:", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+  { label = "forest-3", card = "Forest" },
+  { label = "forest-4", card = "Forest" },
+  { label = "mountain-1", card = "Mountain" },
+]
+hand = ["Memnite"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dwarf", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LM11 it is a Mountain and taps for red"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = true, subtypes = ["Mountain"], count = 1 },
+  { player = "P1", life = 18 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+]
+
+[[scenarios]]
+name = "LM12 its mana is red only"
+active_player = 0
+script = [
+  { action = "cast", card = "Disfigure", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "lonely", card = "The Lonely Mountain" },
+]
+hand = ["Disfigure"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Lonely Mountain", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Disfigure", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]
