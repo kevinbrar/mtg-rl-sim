@@ -1,0 +1,199 @@
+# Cavern of Souls (LCI) - Scryfall Oracle text:
+#   As this land enters, choose a creature type.
+#   {T}: Add {C}.
+#   {T}: Add one mana of any color. Spend this mana only to cast a creature
+#   spell of the chosen type, and that spell can't be countered.
+# Rulings (2023-11-10): you must choose an existing creature type (not a card
+# type such as artifact); the spell can't be countered if the Cavern's mana
+# paid any part of its cost.
+#
+# There is no oracle/scenarios/cavern-of-souls.toml: no Cavern scenario can
+# run in both engines today. All of these are harness gaps.
+#
+# 1. Creature-type choice. play_land answers only land_type (the loader
+#    limits it to the five basic land types), pay_life and behold. Unanswered,
+#    Phase stops in WaitingFor::NamedChoice with the Cavern still in hand and
+#    the runner reports no error; XMage fails with "Missing CHOICE def ...
+#    Choose a creature type". XMage asks the same question for a Cavern put on
+#    the battlefield by setup, so even a pre-placed Cavern cannot be used.
+#    The scenarios below write the answer as creature_type = "..." on
+#    play_land, which no runner reads.
+# 2. Colour of "one mana of any color": XMage asks "Choose color" and no
+#    script action answers it (same gap as Great Hall of the Biblioplex).
+# 3. A response by the non-active player: cast with player = "P1" needs
+#    pass_priority first, which the XMage runner rejects ("unsupported action
+#    pass_priority"), so the "can't be countered" clause cannot be scripted.
+#
+# Observed in Phase only, with a Cavern placed by setup (no type chosen):
+# {C} pays for Bonesplitter and for the generic part of Grizzly Bears, a
+# Grizzly Bears cast that way is countered by Essence Scatter, and the
+# any-colour ability pays for Shock (an instant). The last one is a state a
+# real game cannot reach (a Cavern always has a chosen type), so it is not
+# reported as an engine bug, but it means the "creature spell of the chosen
+# type" restriction is still unverified in Phase.
+
+# The Cavern enters untapped, makes {G} for the Bear and the Island pays {1}.
+[[scenarios]]
+name = "CSP1 chosen type Bear: green mana for a Bear"
+active_player = 0
+script = [
+  { action = "play_land", card = "cavern", creature_type = "Bear" },
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island-1", card = "Island" },
+]
+hand = [{ card = "Cavern of Souls", label = "cavern" }, "Grizzly Bears"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Cavern of Souls", tapped = true, tapped_labels = ["island-1"], count = 1 },
+]
+
+[[scenarios]]
+name = "CSP2 chosen type Bear: no coloured mana for an Elf"
+active_player = 0
+script = [
+  { action = "play_land", card = "cavern", creature_type = "Bear" },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Cavern of Souls", label = "cavern" }, "Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cavern of Souls", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+]
+
+[[scenarios]]
+name = "CSP3 chosen type Elf: green mana for an Elf"
+active_player = 0
+script = [
+  { action = "play_land", card = "cavern", creature_type = "Elf" },
+  { action = "cast", card = "Llanowar Elves" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Cavern of Souls", label = "cavern" }, "Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Llanowar Elves", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Cavern of Souls", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "CSP4 chosen type Bear: no coloured mana for a noncreature spell"
+active_player = 0
+script = [
+  { action = "play_land", card = "cavern", creature_type = "Bear" },
+  { action = "cast", card = "Shock", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Cavern of Souls", label = "cavern" }, "Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cavern of Souls", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+# CR 101.2 / ruling 2023-11-10: Essence Scatter can be cast targeting the spell, but it does not counter it.
+[[scenarios]]
+name = "CSP5 a Bear cast with its coloured mana cannot be countered"
+active_player = 0
+script = [
+  { action = "play_land", card = "cavern", creature_type = "Bear" },
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_priority", player = "P0" },
+  { action = "cast", card = "Essence Scatter", player = "P1", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island-1", card = "Island" },
+]
+hand = [{ card = "Cavern of Souls", label = "cavern" }, { card = "Grizzly Bears", label = "bears" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "their-island-1", card = "Island" },
+  { label = "their-island-2", card = "Island" },
+]
+hand = ["Essence Scatter"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Essence Scatter", count = 1 },
+]
+
+# Forest pays {G} and the Cavern pays {1}; this also needs a way to pick the {C} ability (the runners pay mana automatically), a second gap.
+[[scenarios]]
+name = "CSP6 a Bear cast with the colourless ability can be countered"
+active_player = 0
+script = [
+  { action = "play_land", card = "cavern", creature_type = "Bear" },
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_priority", player = "P0" },
+  { action = "cast", card = "Essence Scatter", player = "P1", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest-1", card = "Forest" },
+]
+hand = [{ card = "Cavern of Souls", label = "cavern" }, { card = "Grizzly Bears", label = "bears" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "their-island-1", card = "Island" },
+  { label = "their-island-2", card = "Island" },
+]
+hand = ["Essence Scatter"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Essence Scatter", count = 1 },
+]
+
+# Ruling 2023-11-10: the choice must be an existing creature type; the runner should reject an answer that is not offered (needs expect = "refused" on play_land).
+[[scenarios]]
+name = "CSP7 a card type is not a creature type"
+active_player = 0
+script = [
+  { action = "play_land", card = "cavern", creature_type = "Artifact" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Cavern of Souls", label = "cavern" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cavern of Souls", count = 0 },
+  { zone = "hand", player = "P0", card = "Cavern of Souls", count = 1 },
+]

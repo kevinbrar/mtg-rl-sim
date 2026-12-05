@@ -1,0 +1,62 @@
+# Great Arashin City - scenarios the harness cannot run yet.
+#
+# harness-gap (Phase runner): the "Exile a creature card from your graveyard"
+# cost opens WaitingFor::PayCost { kind: ExileFromZone { zone: Graveyard } }
+# and `activate` fails with "activation cannot handle waiting state PayCost".
+# choose_cards is not consumed for it. XMage runs both scenarios as written
+# (it needs the choose_cards group even when only one card can be exiled).
+
+[[scenarios]]
+name = "GA6 exiling a creature card creates a 1/1 white Spirit"
+active_player = 0
+script = [
+  { action = "choose_cards", player = "P0", cards = ["gy.grizzly-bears"] },
+  { action = "activate", source = "city", ability = "{1}{B}, {T}, Exile" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "swamp-2", card = "Swamp" },
+]
+graveyard = [{ card = "Grizzly Bears", label = "gy.grizzly-bears" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spirit", types = ["Creature"], subtypes = ["Spirit"], colors = ["W"], power = 1, toughness = 1, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Great Arashin City", tapped = true, tapped_labels = ["swamp-1", "swamp-2"], count = 1 },
+  { zone = "exile", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 0 },
+]
+
+[[scenarios]]
+name = "GA7 the exiled card is the one chosen"
+active_player = 0
+script = [
+  { action = "choose_cards", player = "P0", cards = ["gy.centaur-courser"] },
+  { action = "activate", source = "city", ability = "{1}{B}, {T}, Exile" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "city", card = "Great Arashin City" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "swamp-2", card = "Swamp" },
+]
+graveyard = [{ card = "Grizzly Bears", label = "gy.grizzly-bears" }, { card = "Centaur Courser", label = "gy.centaur-courser" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Spirit", types = ["Creature"], subtypes = ["Spirit"], colors = ["W"], power = 1, toughness = 1, count = 1 },
+  { zone = "exile", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "exile", player = "P0", card = "Grizzly Bears", count = 0 },
+]
