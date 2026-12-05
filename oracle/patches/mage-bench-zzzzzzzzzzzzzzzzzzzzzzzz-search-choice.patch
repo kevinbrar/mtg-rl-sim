@@ -1,0 +1,93 @@
+diff --git a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+index 0ff94dd5ca..dbf7578108 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
++++ b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+@@ -3160,6 +3160,10 @@ public class TestPlayer implements Player {
+             return true;
+         }
+         List<String> scriptedTargets = currentTargetQueue();
++        if (strictCardChoiceQueue && target instanceof TargetCardInLibrary
++                && scriptedTargets.isEmpty() && !isLookLibraryAndPickPrompt(source)) {
++            return chooseScenarioLibrarySearch(cards, target, abilityControllerId, source, game);
++        }
+         if (isLookLibraryAndPickPrompt(source)
+                 || scriptedTargets.isEmpty() && !cardChoiceGroups.isEmpty()) {
+             List<String> group = takeNextCardChoiceGroup();
+@@ -5169,6 +5173,56 @@ public class TestPlayer implements Player {
+         return target.isChosen(game);
+     }
+ 
++    // CR 701.23: a library search is answered by the next choose_cards group.
++    // A search with no card to find asks nothing and takes no group.
++    private boolean chooseScenarioLibrarySearch(
++            Cards cards, TargetCard target, UUID abilityControllerId, Ability source, Game game) {
++        Set<UUID> possibleTargets = target.possibleTargets(abilityControllerId, source, game, cards);
++        if (possibleTargets.isEmpty()) {
++            target.setSkipChoice(true);
++            return false;
++        }
++        if (expectedRefusalScriptIndex >= 0) {
++            throw new IllegalStateException("unscripted library search during expected refusal");
++        }
++        List<String> group = takeNextCardChoiceGroup();
++        validateLibrarySearchGroupSize(
++                group.size(),
++                target.getMinNumberOfTargets() - target.getSize(),
++                target.getMaxNumberOfTargets() - target.getSize(),
++                target.isRequired());
++        Set<UUID> selected = new HashSet<>();
++        for (String label : group) {
++            List<Card> matches = cards.getCards(game).stream()
++                    .filter(card -> possibleTargets.contains(card.getId()))
++                    .filter(card -> hasObjectTargetNameOrAlias(card, ALIAS_PREFIX + label))
++                    .toList();
++            if (matches.isEmpty()) {
++                throw new IllegalStateException("card choice label " + label + " is not offered");
++            }
++            if (matches.size() != 1 || !selected.add(matches.get(0).getId())) {
++                throw new IllegalStateException("card choice label " + label
++                        + " matched " + matches.size() + " cards or is repeated in the library search");
++            }
++            target.addTarget(matches.get(0).getId(), source, game);
++        }
++        target.setSkipChoice(true);
++        return !group.isEmpty() && target.isChosen(game);
++    }
++
++    // CR 701.23b: only a search for cards with a stated quality may find fewer
++    // cards than asked for (XMage: a target that is not required).
++    static void validateLibrarySearchGroupSize(int size, int min, int max, boolean required) {
++        if (size > max) {
++            throw new IllegalStateException("card choice group has " + size
++                    + " cards but the prompt allows at most " + max);
++        }
++        if (required && size < min) {
++            throw new IllegalStateException("card choice group has " + size
++                    + " cards but the prompt requires at least " + min);
++        }
++    }
++
+     private static String refusalCostPaymentName() {
+         Set<String> monotoneCosts = Set.of(
+                 "mage.abilities.costs.common.CollectEvidenceCost",
+diff --git a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayerCardChoiceQueueTest.java b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayerCardChoiceQueueTest.java
+index 9f12f2d444..2688b179e9 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayerCardChoiceQueueTest.java
++++ b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayerCardChoiceQueueTest.java
+@@ -28,4 +28,16 @@ public final class TestPlayerCardChoiceQueueTest {
+         org.junit.Assert.assertFalse(TestPlayer.matchesExpectedBeholdPrompt(land, other, "Behold a Jace?"));
+         org.junit.Assert.assertFalse(TestPlayer.matchesExpectedBeholdPrompt(land, land, "Pay 2 life?"));
+     }
++
++    @Test
++    public void librarySearchGroupSizeFollowsTheSearchPrompt() {
++        TestPlayer.validateLibrarySearchGroupSize(1, 1, 1, false);
++        // CR 701.23b: a stated-quality search may find nothing.
++        TestPlayer.validateLibrarySearchGroupSize(0, 1, 1, false);
++        TestPlayer.validateLibrarySearchGroupSize(0, 0, 1, true);
++        org.junit.Assert.assertThrows(IllegalStateException.class,
++                () -> TestPlayer.validateLibrarySearchGroupSize(0, 1, 1, true));
++        org.junit.Assert.assertThrows(IllegalStateException.class,
++                () -> TestPlayer.validateLibrarySearchGroupSize(2, 1, 1, false));
++    }
+ }

@@ -1776,10 +1776,65 @@ fn apply_card_choice_group(
                 labels,
             )
         }
+        // CR 701.23: a library search is answered by the next choose_cards
+        // group; an empty group finds nothing where the search allows it.
+        WaitingFor::SearchChoice {
+            player,
+            cards,
+            count,
+            up_to,
+            allows_partial_find,
+            constraint,
+            ..
+        } => {
+            let group = take_card_choice_group(
+                groups,
+                &format!(
+                    "SearchChoice player={player:?} candidates={:?} count={count} up_to={up_to} allows_partial_find={allows_partial_find}",
+                    cards
+                        .iter()
+                        .map(|id| labels.get(id).cloned().unwrap_or_else(|| format!("{id:?}")))
+                        .collect::<Vec<_>>()
+                ),
+            )?;
+            validate_search_choice_group(
+                &group,
+                &cards,
+                count,
+                up_to || allows_partial_find || constraint.permits_partial_find(),
+                labels,
+            )?;
+            discard_reconciler.act(
+                runner,
+                GameAction::SelectCards { cards: group },
+                discard_choice_groups,
+                labels,
+            )
+        }
         other => Err(format!(
             "cannot apply card choice while waiting for {other:?}"
         )),
     }
+}
+
+/// CR 701.23b/d: a search for cards with a stated quality, or for "up to" N
+/// cards, may find fewer than `count`; any other search finds exactly `count`.
+fn validate_search_choice_group(
+    group: &[ObjectId],
+    offered: &[ObjectId],
+    count: usize,
+    may_find_fewer: bool,
+    labels: &HashMap<ObjectId, String>,
+) -> Result<(), String> {
+    let min_count = if may_find_fewer { 0 } else { count };
+    validate_card_choice_group(group, offered, min_count, count, labels)?;
+    for (index, id) in group.iter().enumerate() {
+        if group[..index].contains(id) {
+            let label = labels.get(id).map(String::as_str).unwrap_or("<unknown>");
+            return Err(format!("card choice label {label} is repeated"));
+        }
+    }
+    Ok(())
 }
 
 fn apply_graveyard_target_choice(
@@ -3567,7 +3622,8 @@ fn pass_until_resolved(
             }
             WaitingFor::EffectZoneChoice { .. }
             | WaitingFor::ChooseFromZoneChoice { .. }
-            | WaitingFor::DigChoice { .. } => {
+            | WaitingFor::DigChoice { .. }
+            | WaitingFor::SearchChoice { .. } => {
                 apply_card_choice_group(
                     runner,
                     labels,
@@ -7624,6 +7680,36 @@ mod tests {
         assert!(take_card_choice_group(&mut VecDeque::new(), "test prompt")
             .unwrap_err()
             .contains("empty choose_cards queue"));
+    }
+
+    #[test]
+    fn search_choice_group_is_validated_against_the_search_prompt() {
+        let labels = HashMap::from([
+            (ObjectId(1), "forest".to_string()),
+            (ObjectId(2), "swamp".to_string()),
+            (ObjectId(3), "giant".to_string()),
+        ]);
+        let offered = [ObjectId(1), ObjectId(2)];
+
+        assert!(validate_search_choice_group(&[ObjectId(1)], &offered, 1, true, &labels).is_ok());
+        // CR 701.23b: a stated-quality search may find nothing.
+        assert!(validate_search_choice_group(&[], &offered, 1, true, &labels).is_ok());
+        assert_eq!(
+            validate_search_choice_group(&[], &offered, 1, false, &labels),
+            Err("card choice group has 0 cards but the prompt requires at least 1".to_string())
+        );
+        assert_eq!(
+            validate_search_choice_group(&[ObjectId(3)], &offered, 1, true, &labels),
+            Err("card choice label giant is not offered".to_string())
+        );
+        assert_eq!(
+            validate_search_choice_group(&[ObjectId(1), ObjectId(2)], &offered, 1, true, &labels),
+            Err("card choice group has 2 cards but the prompt allows at most 1".to_string())
+        );
+        assert_eq!(
+            validate_search_choice_group(&[ObjectId(1), ObjectId(1)], &offered, 2, true, &labels),
+            Err("card choice label forest is repeated".to_string())
+        );
     }
 
     #[test]

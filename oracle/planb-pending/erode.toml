@@ -3,123 +3,10 @@
 # their library for a basic land card, put it onto the battlefield tapped,
 # then shuffle.
 #
-# Missing, Phase runner: no handler for WaitingFor::SearchChoice, so an
-# accepted search stops with "stack did not resolve within 128 actions;
-# waiting_for=SearchChoice". XMage runs ER1, ER3, ER4 and ER11 as written
-# (choose_optional "yes", then a choose_cards group) and reaches their
-# assertions.
 # Missing, both runners: a choice made by the non-active player. ER10 needs
 # the opponent to answer the "may search"; choose_optional has no player key
 # (Phase: "choose_optional answer was queued for a different player"; XMage:
 # "Missing CHOICE def ... PlayerB").
-
-[[scenarios]]
-name = "ER1 destroys the creature; its controller searches and puts a basic land onto the battlefield tapped"
-active_player = 0
-step = "precombat_main"
-script = [
-  { action = "choose_optional", answers = ["yes"] },
-  { action = "choose_cards", cards = ["forest"] },
-  { action = "cast", card = "Erode", targets = ["own"] },
-  { action = "pass_until_resolved" },
-]
-
-[scenarios.setup.P0]
-life = 20
-battlefield = [
-  { label = "land.1", card = "Plains" },
-  { label = "own", card = "Grizzly Bears" },
-]
-hand = ["Erode"]
-library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
-
-[scenarios.setup.P1]
-life = 20
-battlefield = [
-  { label = "giant", card = "Centaur Courser" },
-]
-
-[scenarios.reach]
-all = [
-  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
-  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
-  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
-  { zone = "library", player = "P0", card = "Forest", count = 0 },
-  { zone = "library", player = "P0", card = "Hill Giant", count = 2 },
-  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
-  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = true },
-  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
-]
-
-[[scenarios]]
-name = "ER3 destroys a planeswalker and its controller searches"
-active_player = 0
-step = "precombat_main"
-script = [
-  { action = "choose_optional", answers = ["yes"] },
-  { action = "choose_cards", cards = ["forest"] },
-  { action = "cast", card = "Erode", targets = ["jace"] },
-  { action = "pass_until_resolved" },
-]
-
-[scenarios.setup.P0]
-life = 20
-battlefield = [
-  { label = "land.1", card = "Plains" },
-  { label = "jace", card = "Jace Beleren" },
-]
-hand = ["Erode"]
-library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
-
-[scenarios.setup.P1]
-life = 20
-battlefield = [
-  { label = "giant", card = "Centaur Courser" },
-]
-
-[scenarios.reach]
-all = [
-  { zone = "graveyard", player = "P0", card = "Jace Beleren", count = 1 },
-  { zone = "battlefield", player = "P0", card = "Jace Beleren", count = 0 },
-  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
-  { zone = "library", player = "P0", card = "Forest", count = 0 },
-  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
-]
-
-[[scenarios]]
-name = "ER4 an indestructible target is not destroyed but its controller still searches"
-active_player = 0
-step = "precombat_main"
-script = [
-  { action = "choose_optional", answers = ["yes"] },
-  { action = "choose_cards", cards = ["forest"] },
-  { action = "cast", card = "Erode", targets = ["myr"] },
-  { action = "pass_until_resolved" },
-]
-
-[scenarios.setup.P0]
-life = 20
-battlefield = [
-  { label = "land.1", card = "Plains" },
-  { label = "myr", card = "Darksteel Myr" },
-]
-hand = ["Erode"]
-library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
-
-[scenarios.setup.P1]
-life = 20
-battlefield = [
-  { label = "giant", card = "Centaur Courser" },
-]
-
-[scenarios.reach]
-all = [
-  { zone = "battlefield", player = "P0", card = "Darksteel Myr", count = 1 },
-  { zone = "graveyard", player = "P0", card = "Darksteel Myr", count = 0 },
-  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
-  { zone = "library", player = "P0", card = "Forest", count = 0 },
-  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
-]
 
 [[scenarios]]
 name = "ER10 an opposing creature: the opponent, not the caster, gets the search and declines"
@@ -152,39 +39,5 @@ all = [
   { zone = "battlefield", player = "P1", card = "Forest", count = 0 },
   { zone = "battlefield", player = "P0", card = "Forest", count = 0 },
   { zone = "library", player = "P0", card = "Forest", count = 1 },
-  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
-]
-
-[[scenarios]]
-name = "ER11 a search that finds only a nonbasic land puts nothing onto the battlefield"
-active_player = 0
-step = "precombat_main"
-script = [
-  { action = "choose_optional", answers = ["yes"] },
-  { action = "choose_cards", cards = [] },
-  { action = "cast", card = "Erode", targets = ["own"] },
-  { action = "pass_until_resolved" },
-]
-
-[scenarios.setup.P0]
-life = 20
-battlefield = [
-  { label = "land.1", card = "Plains" },
-  { label = "own", card = "Grizzly Bears" },
-]
-hand = ["Erode"]
-library_top = ["Evolving Wilds", "Evolving Wilds"]
-
-[scenarios.setup.P1]
-life = 20
-battlefield = [
-  { label = "giant", card = "Centaur Courser" },
-]
-
-[scenarios.reach]
-all = [
-  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
-  { zone = "battlefield", player = "P0", card = "Evolving Wilds", count = 0 },
-  { zone = "library", player = "P0", card = "Evolving Wilds", count = 2 },
   { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
 ]

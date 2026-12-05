@@ -146,3 +146,59 @@ all = [
   { zone = "hand", player = "P0", card = "Forest", count = 2 },
   { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
 ]
+
+[[scenarios]]
+name = "WST5 an opponent searching their own library gives a counter and a card"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "choose_cards", cards = ["p1.swamp"] },
+  { action = "activate", source = "wilds", ability = "{T}, Sacrifice" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "wst", card = "Wan Shi Tong, Librarian" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", { card = "Swamp", label = "p1.swamp" }, "Swamp"]
+battlefield = [
+  { label = "wilds", card = "Evolving Wilds" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Wan Shi Tong, Librarian", count = 1, power = 2, toughness = 2, counters = { "+1/+1" = 1 } },
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Swamp", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Evolving Wilds", count = 1 },
+]
+
+[[scenarios]]
+name = "WST6 its controller searching their own library does not trigger it"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["p0.swamp"] },
+  { action = "activate", source = "wilds", ability = "{T}, Sacrifice" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+library_top = [{ card = "Swamp", label = "p0.swamp" }, "Swamp", "Swamp"]
+battlefield = [
+  { label = "wst", card = "Wan Shi Tong, Librarian" },
+  { label = "wilds", card = "Evolving Wilds" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Wan Shi Tong, Librarian", count = 1, power = 1, toughness = 1, counters = {} },
+  { zone = "hand", player = "P0", card = "Swamp", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1 },
+  { zone = "library", player = "P0", card = "Swamp", count = 2 },
+]

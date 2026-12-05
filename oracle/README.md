@@ -149,6 +149,20 @@ ability containing `LookLibraryAndPickControllerEffect` as this pick; an
 ability with a second independent "you may" decision needs a narrower match.
 When no looked-at card matches, script no `choose_cards` group because no choice exists (CR 701.20e, 608.2c); XMage skips its prompt, and Phase auto-answers a `DigChoice` only when its selectable set is empty.
 
+`choose_cards` also answers a library search (CR 701.23; Phase
+`SearchChoice`, XMage `TargetCardInLibrary`; Phase and XMage only): the
+searching player's next group names the cards found, by setup label. An empty
+group finds nothing, which is legal only where the search may find fewer cards
+than asked for: a search for cards with a stated quality or for "up to" N
+cards (CR 701.23b, 701.23d). A search with no card to find asks nothing in
+either engine and takes no group. A search prompt with no group, a label that
+is not among the cards the search can find, a repeated label, too many cards,
+too few for a search that must find them, and a group left unconsumed all
+fail. The group is queued for the acting player, so a search made by the
+other player cannot be scripted yet. Library order after the shuffle is not
+scripted: keep one card name in the rest of the library. A split-destination
+search (Phase `SearchPartitionChoice`) is not scripted and fails.
+
 `choose_optional` queues non-empty FIFO answers of exact `"yes"` or `"no"` for
 the acting player when a decision has no associated card-choice group, such as
 whether to cast an exiled card. An optional `source` label binds the answers to

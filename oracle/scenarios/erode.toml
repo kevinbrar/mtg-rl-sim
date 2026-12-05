@@ -12,6 +12,8 @@
 # The runners script choices for the active player only, so the searching
 # player is the caster wherever the search is answered; the libraries hold one
 # name besides the land so the shuffle cannot change the projection.
+# The search is answered by a choose_cards group (an empty group finds nothing,
+# CR 701.23b); a search with no basic land to find asks nothing (ER11).
 
 [[scenarios]]
 name = "ER2 the controller may decline the search"
@@ -260,5 +262,180 @@ all = [
   { zone = "battlefield", player = "P0", card = "Darksteel Myr", count = 1 },
   { zone = "graveyard", player = "P0", card = "Darksteel Myr", count = 0 },
   { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+]
+
+[[scenarios]]
+name = "ER1 destroys the creature; its controller searches and puts a basic land onto the battlefield tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["forest"] },
+  { action = "cast", card = "Erode", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Erode"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+  { zone = "library", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 2 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "ER3 destroys a planeswalker and its controller searches"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["forest"] },
+  { action = "cast", card = "Erode", targets = ["jace"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "jace", card = "Jace Beleren" },
+]
+hand = ["Erode"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Jace Beleren", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Jace Beleren", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+  { zone = "library", player = "P0", card = "Forest", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+]
+
+[[scenarios]]
+name = "ER4 an indestructible target is not destroyed but its controller still searches"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["forest"] },
+  { action = "cast", card = "Erode", targets = ["myr"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "myr", card = "Darksteel Myr" },
+]
+hand = ["Erode"]
+library_top = ["Hill Giant", { card = "Forest", label = "forest" }, "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Darksteel Myr", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Darksteel Myr", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+  { zone = "library", player = "P0", card = "Forest", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+]
+
+[[scenarios]]
+name = "ER11 a search that finds only a nonbasic land puts nothing onto the battlefield"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "cast", card = "Erode", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Erode"]
+library_top = ["Evolving Wilds", "Evolving Wilds"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Evolving Wilds", count = 0 },
+  { zone = "library", player = "P0", card = "Evolving Wilds", count = 2 },
+  { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
+]
+
+[[scenarios]]
+name = "ER14 the controller searches and finds nothing although a basic land is there (CR 701.23b)"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = [] },
+  { action = "cast", card = "Erode", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Erode"]
+library_top = ["Forest", { card = "Forest", label = "forest" }]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 2 },
   { zone = "graveyard", player = "P0", card = "Erode", count = 1 },
 ]
