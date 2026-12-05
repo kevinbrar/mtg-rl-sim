@@ -2966,3 +2966,46 @@ def test_every_repository_suite_loads() -> None:
     paths = sorted((Path(__file__).parents[1] / "oracle/scenarios").glob("*.toml"))
 
     assert set(load_specs(paths)["suite_oracles"].values()) == {"xmage", "forge"}
+
+
+def _label_permanent_any_spec(tmp_path: Path, oracle: str, any_value: str) -> Path:
+    spec = tmp_path / f"label-any-{oracle}.toml"
+    spec.write_text(
+        f"""
+oracle = "{oracle}"
+[[scenarios]]
+name = "label one of two Maps"
+active_player = 0
+script = [
+  {{ action = "cast", card = "Get Lost", targets = ["doomed"] }},
+  {{ action = "pass_until_resolved" }},
+  {{ action = "label_permanent", player = "P0", card = "Map", label = "map", token = true, any = {any_value} }},
+  {{ action = "activate", source = "map", ability = "{{1}}, {{T}}, Sacrifice", targets = ["doomed"] }},
+  {{ action = "pass_until_resolved" }},
+]
+
+[scenarios.setup.P0]
+hand = ["Get Lost"]
+battlefield = [{{ label = "doomed", card = "Memnite" }}]
+
+[scenarios.setup.P1]
+""",
+        encoding="utf-8",
+    )
+    return spec
+
+
+def test_load_specs_accepts_label_permanent_any(tmp_path: Path) -> None:
+    loaded = load_specs([_label_permanent_any_spec(tmp_path, "xmage", "true")])
+
+    assert loaded["scenarios"][0]["script"][2]["any"] is True
+
+
+def test_load_specs_rejects_label_permanent_any_false(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="label_permanent.any must be true"):
+        load_specs([_label_permanent_any_spec(tmp_path, "xmage", "false")])
+
+
+def test_load_specs_rejects_label_permanent_any_for_forge(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="any is not supported by Forge"):
+        load_specs([_label_permanent_any_spec(tmp_path, "forge", "true")])

@@ -9,9 +9,19 @@
 # Centaur Courser left in the graveyard). Missing: `end_turn` / `next_turn`
 # consuming `trigger_targets` in the Phase runner.
 #
-# MV9 harness-gap (commented out below): the Pest token cannot attack: the loader
-# requires attackers to be setup-battlefield labels, and tokens cannot be
-# labelled in the XMage runner ("unsupported action label_permanent").
+# MV9 harness-gap (commented out below). `label_permanent` now labels the Pest
+# token in both runners and the loader accepts it, but the scenario still
+# cannot match:
+#   Phase runner: "cannot advance turn while waiting for
+#     TriggerTargetSelection" (the same `end_turn` / `trigger_targets` gap as
+#     MV2/MV4/MV6).
+#   XMage runner: the game plays as expected (Pest attacks, P0 gains 1, P1
+#     takes 1, the end-step trigger returns Memnite), then the runner fails
+#     with "attack label pest was not declared": its end-of-script check looks
+#     for the attacker in combat, and after `end_turn` combat is over while the
+#     attacker is still on the battlefield.
+# Missing: `end_turn` consuming `trigger_targets` in the Phase runner, and an
+# attack-was-declared check in the XMage runner that survives `end_turn`.
 
 [[scenarios]]
 name = "MV2 gained 3 life: a mana value 3 creature card returns at the end step"
@@ -116,11 +126,8 @@ all = [
   { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 0 },
 ]
 
-# MV9 is commented out because the loader rejects it and would stop the other
-# scenarios in this file from running: "script[5].attack.attackers label pest
-# must be on P0's battlefield" (attackers must be setup labels; a token made
-# during the script cannot attack, and setup cannot create a token:
-# "P0.battlefield[1].token is unsupported").
+# MV9 is commented out because it fails in both runners for the reasons above
+# and would be reported with the other scenarios in this file.
 # [[scenarios]]
 # name = "MV9 the Pest token attacks: its controller gains 1 life, which turns on the end-step ability"
 # active_player = 0

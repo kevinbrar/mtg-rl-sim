@@ -147,3 +147,39 @@ all = [
   { zone = "graveyard", player = "P1", card = "Gigantosaurus", count = 1 },
   { zone = "graveyard", player = "P0", card = "Quakestrider Ceratops", count = 1 },
 ]
+
+# GS7: Gigantosaurus is cast during the script and labelled with
+# `label_permanent` so it can be declared as an attacker two turns later
+# (CR 302.6: it cannot attack the turn it came under its controller's control).
+[[scenarios]]
+name = "GS7 cast this turn, it can't attack; the turn after next it can"
+active_player = 0
+script = [
+  { action = "cast", card = "Gigantosaurus" },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P0", card = "Gigantosaurus", label = "giga", token = false },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "attack", attackers = ["giga"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+  { label = "forest.5", card = "Forest" },
+]
+hand = ["Gigantosaurus"]
+library_top = ["Forest", "Forest"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 10 },
+  { zone = "battlefield", player = "P0", card = "Gigantosaurus", count = 1, tapped = true },
+]

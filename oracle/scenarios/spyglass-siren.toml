@@ -100,3 +100,133 @@ all = [
   { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
   { player = "P1", life = 18 },
 ]
+
+# SS5-SS8: the Map token is labelled with `label_permanent` once it exists and
+# activated through that label. Rulings (2023-11-10): a land goes to hand with
+# no counter; a nonland gives a +1/+1 counter and may be put into the
+# graveyard or left on top.
+[[scenarios]]
+name = "SS5 Map: exploring into a land puts it into hand and gives no counter"
+active_player = 0
+script = [
+  { action = "cast", card = "Spyglass Siren" },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P0", card = "Map", label = "map", token = true },
+  { action = "activate", source = "map", ability = "{1}, {T}, Sacrifice", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Spyglass Siren"]
+library_top = ["Forest", "Centaur Courser"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, power = 2, toughness = 2, counters = {} },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "SS6 Map: exploring into a nonland gives a +1/+1 counter, the card may go to the graveyard"
+active_player = 0
+script = [
+  { action = "cast", card = "Spyglass Siren" },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P0", card = "Map", label = "map", token = true },
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "activate", source = "map", ability = "{1}, {T}, Sacrifice", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Spyglass Siren"]
+library_top = ["Centaur Courser", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, power = 3, toughness = 3, counters = { "+1/+1" = 1 } },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+]
+
+[[scenarios]]
+name = "SS7 Map: exploring into a nonland, the card may stay on top"
+active_player = 0
+script = [
+  { action = "cast", card = "Spyglass Siren" },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P0", card = "Map", label = "map", token = true },
+  { action = "choose_optional", answers = ["no"] },
+  { action = "activate", source = "map", ability = "{1}, {T}, Sacrifice", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Spyglass Siren"]
+library_top = ["Centaur Courser", "Forest"]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, power = 3, toughness = 3, counters = { "+1/+1" = 1 } },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 0 },
+  { zone = "library", player = "P0", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "SS8 Map: activate only as a sorcery, not with a spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Spyglass Siren" },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P0", card = "Map", label = "map", token = true },
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "activate", source = "map", ability = "{1}, {T}, Sacrifice", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Spyglass Siren", "Shock"]
+library_top = ["Forest", "Forest"]
+battlefield = [
+  { label = "island", card = "Island" },
+  { label = "mountain", card = "Mountain" },
+  # pays for nothing above, so {1} for the Map is available when it is refused;
+  # a second Island would leave the engines free to tap different ones
+  { label = "swamp", card = "Swamp" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Map", count = 1, tapped = false },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = false },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { player = "P1", life = 18 },
+]

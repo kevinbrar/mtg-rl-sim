@@ -1,0 +1,156 @@
+diff --git a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+--- a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
++++ b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+@@ -836,8 +836,11 @@
+                             activateAbility(turn, step, actingPlayer, command, targets.toArray(String[]::new));
+                         }
+                         runCode("assert activation committed", turn, step, actingPlayer, (info, player, game) -> {
++                            // a label_permanent source gets its id while the script runs
++                            UUID committedSourceId = scriptLabelPlaceholders.containsKey(source)
++                                    ? labels.get(source) : sourceId;
+                             boolean committed = game.getStack().stream()
+-                                    .anyMatch(stackObject -> sourceId.equals(stackObject.getSourceId()));
++                                    .anyMatch(stackObject -> committedSourceId.equals(stackObject.getSourceId()));
+                             if (!committed) {
+                                 throw new IllegalStateException("activated ability did not commit to the stack");
+                             }
+@@ -855,6 +858,7 @@
+                     }
+                     lastStep = step;
+                 }
++                case "label_permanent" -> scheduleLabelPermanent(action, turn, step, actingPlayer);
+                 case "pass_until_resolved" -> {
+                     if (attackNeedsResolution) {
+                         if (attackThroughDamage) {
+@@ -882,6 +886,131 @@
+         return turn;
+     }
+ 
++    // label_permanent: label -> the placeholder id that stands for the permanent
++    // in commands queued before the script runs
++    private final Map<String, UUID> scriptLabelPlaceholders = new LinkedHashMap<>();
++
++    /**
++     * label_permanent names a permanent that exists only once the script runs
++     * (a token, or a card that was cast). The label is reserved now so later
++     * actions can refer to it; the permanent is found when the action is reached.
++     */
++    private void scheduleLabelPermanent(JsonObject action, int turn, PhaseStep step, TestPlayer actingPlayer) {
++        rejectUnknownKeys(action, Set.of("action", "player", "card", "label", "token", "any"),
++                "script.label_permanent");
++        String playerName = requiredString(action, "player");
++        if (!playerName.equals("P0") && !playerName.equals("P1")) {
++            throw new IllegalArgumentException("label_permanent.player must be P0 or P1");
++        }
++        int playerIndex = playerName.equals("P0") ? 0 : 1;
++        String card = requiredString(action, "card");
++        String label = requiredString(action, "label");
++        if (card.isEmpty() || label.isEmpty() || label.startsWith("@")) {
++            throw new IllegalArgumentException("label_permanent needs card and a non-empty, non-reserved label");
++        }
++        if (labels.containsKey(label)) {
++            throw new IllegalArgumentException("duplicate script label " + label);
++        }
++        if (!action.has("token") || !action.get("token").isJsonPrimitive()
++                || !action.getAsJsonPrimitive("token").isBoolean()) {
++            throw new IllegalArgumentException("label_permanent.token must be a boolean");
++        }
++        boolean token = action.get("token").getAsBoolean();
++        boolean any = false;
++        if (action.has("any")) {
++            if (!action.get("any").isJsonPrimitive() || !action.getAsJsonPrimitive("any").isBoolean()
++                    || !action.get("any").getAsBoolean()) {
++                throw new IllegalArgumentException("label_permanent.any must be true when present");
++            }
++            any = true;
++        }
++        boolean pickAny = any;
++        UUID placeholder = UUID.randomUUID();
++        scriptLabelPlaceholders.put(label, placeholder);
++        labels.put(label, placeholder);
++        labelCards.put(label, card);
++        labelZones.put(label, Zone.BATTLEFIELD);
++        labelPlayers.put(label, playerIndex);
++        UUID controllerId = player(playerIndex).getId();
++        runCode("label_permanent " + label, turn, step, actingPlayer, (info, player, game) -> {
++            List<Permanent> matches = game.getBattlefield().getAllActivePermanents().stream()
++                    .filter(permanent -> permanent.getControllerId().equals(controllerId))
++                    .filter(permanent -> (permanent instanceof PermanentToken) == token)
++                    .filter(permanent -> projectedName(permanent).equals(card))
++                    .toList();
++            Permanent permanent;
++            if (pickAny) {
++                List<Permanent> unlabeled = matches.stream()
++                        .filter(candidate -> labelOf(candidate) == null)
++                        .toList();
++                if (unlabeled.isEmpty()) {
++                    throw new IllegalStateException("no matching unlabeled " + card + " permanent");
++                }
++                if (unlabeled.size() == 1) {
++                    throw new IllegalStateException(
++                            "label_permanent.any was scripted but only one unlabeled " + card
++                                    + " permanent matches");
++                }
++                String first = interchangeableState(unlabeled.get(0), game);
++                for (Permanent candidate : unlabeled) {
++                    if (!interchangeableState(candidate, game).equals(first)) {
++                        throw new IllegalStateException(
++                                "label_permanent.any needs interchangeable " + card
++                                        + " permanents, but they differ in tapped state, damage, counters,"
++                                        + " power, toughness or attachment");
++                    }
++                }
++                permanent = unlabeled.get(0);
++            } else {
++                if (matches.isEmpty()) {
++                    throw new IllegalStateException(
++                            "no matching " + card + " permanent for " + playerName);
++                }
++                if (matches.size() > 1) {
++                    throw new IllegalStateException(
++                            "multiple matching " + card + " permanents for " + playerName
++                                    + "; cannot assign " + label);
++                }
++                permanent = matches.get(0);
++                String oldLabel = labelOf(permanent);
++                if (oldLabel != null) {
++                    throw new IllegalStateException(
++                            "permanent already labeled " + oldLabel + "; cannot assign " + label);
++                }
++            }
++            UUID permanentId = permanent.getId();
++            labels.put(label, permanentId);
++            for (int index = 0; index < 2; index++) {
++                TestPlayer testPlayer = player(index);
++                testPlayer.addAlias(label, permanentId);
++                // attack and block commands were queued with the placeholder id
++                java.util.ListIterator<PlayerAction> queued = testPlayer.getActions().listIterator();
++                while (queued.hasNext()) {
++                    PlayerAction queuedAction = queued.next();
++                    if (queuedAction.getCodePayload() == null
++                            && queuedAction.getAction().contains(placeholder.toString())) {
++                        queued.set(new PlayerAction(
++                                queuedAction.getActionName(), queuedAction.getTurnNum(), queuedAction.getStep(),
++                                queuedAction.getAction().replace(placeholder.toString(), permanentId.toString())));
++                    }
++                }
++            }
++        });
++    }
++
++    private static String interchangeableState(Permanent permanent, Game game) {
++        List<String> counters = permanent.getCounters(game).entrySet().stream()
++                .filter(counter -> counter.getValue().getCount() > 0)
++                .map(counter -> counter.getKey() + "=" + counter.getValue().getCount())
++                .sorted()
++                .toList();
++        boolean creature = permanent.isCreature(game);
++        return permanent.isTapped() + "|" + permanent.getDamage() + "|" + counters
++                + "|" + (creature ? permanent.getPower().getValue() : null)
++                + "|" + (creature ? permanent.getToughness().getValue() : null)
++                + "|" + (permanent.getAttachedTo() != null);
++    }
++
+     private static boolean hasBeholdAsEntersAbility(Card card, Game game) {
+         for (Ability ability : card.getAbilities(game)) {
+             if (ability instanceof AsEntersBattlefieldAbility

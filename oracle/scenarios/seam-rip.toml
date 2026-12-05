@@ -171,3 +171,52 @@ all = [
   { zone = "battlefield", player = "P1", card = "Savannah Lions", count = 1 },
   { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
 ]
+
+# SR6: the Elephant token is labelled with `label_permanent` so the trigger's
+# target can be scripted; Memnite is a second legal target, so both engines
+# ask. Ruling 2025-07-25: a token exiled this way ceases to exist and does not
+# return (CR 111.7).
+[[scenarios]]
+name = "SR6 an exiled token ceases to exist and does not return"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", player = "P1", card = "Call of the Herd" },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P1", card = "Elephant", label = "elephant", token = true },
+  { action = "end_turn" },
+  { action = "cast", card = "Seam Rip" },
+  { action = "trigger_targets", targets = ["elephant"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Disenchant", targets = ["seam.rip"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = [{ card = "Seam Rip", label = "seam.rip" }, "Disenchant"]
+library_top = ["Island", "Island"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "memnite", card = "Memnite" },
+]
+hand = ["Call of the Herd"]
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Seam Rip", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Elephant", count = 0 },
+  { zone = "exile", player = "P1", card = "Elephant", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Elephant", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Call of the Herd", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Memnite", count = 1 },
+]

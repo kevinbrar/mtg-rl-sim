@@ -298,3 +298,48 @@ all = [
   { zone = "battlefield", player = "P1", card = "Map", count = 0 },
   { zone = "battlefield", player = "P1", card = "Island", count = 1 },
 ]
+
+# GL10: Get Lost always creates two Map tokens that cannot be told apart, so
+# the label is assigned with `any = true`. Ruling 2023-11-10: Map tokens are
+# predefined tokens with "{1}, {T}, Sacrifice this artifact: Target creature
+# you control explores. Activate only as a sorcery."
+[[scenarios]]
+name = "GL10 a Map created by Get Lost can be sacrificed to make a creature explore"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["doomed"] },
+  { action = "pass_until_resolved" },
+  { action = "label_permanent", player = "P0", card = "Map", label = "map", token = true, any = true },
+  { action = "activate", source = "map", ability = "{1}, {T}, Sacrifice", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+  { label = "land.3", card = "Plains" },
+  { label = "doomed", card = "Memnite" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = ["Get Lost"]
+library_top = ["Island", "Hill Giant"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Map", count = 1, types = ["Artifact"], subtypes = ["Map"], colors = [] },
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "library", player = "P0", card = "Island", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, counters = {} },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 3, tapped = true },
+  { zone = "graveyard", player = "P0", card = "Get Lost", count = 1 },
+]

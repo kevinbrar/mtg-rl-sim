@@ -2,9 +2,9 @@
 #
 # WW4b, WW9b, kind = harness-gap. Casting on the opponent's turn needs
 # `pass_priority` + `cast.player`; the XMage runner throws "unsupported
-# action pass_priority" and always acts as the active player. WW9b also needs
-# `label_permanent` (unsupported in the XMage runner) to block with a
-# creature cast during the scenario. The suite checks flash with a spell on
+# action pass_priority" and always acts as the active player. WW9b also uses
+# `label_permanent` (now supported in the XMage runner) to block with a
+# creature cast during the scenario; it still stops at `pass_priority`. The suite checks flash with a spell on
 # the stack (WW4) and flying with a Wasp that starts on the battlefield (WW9).
 #
 # WW6, WW7, kind = harness-gap. "Loses all abilities" removes the target's

@@ -1024,9 +1024,21 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
                 raise ValueError(f"{context}.player must be P0 or P1")
         if action.get("action") == "label_permanent":
             context = f"{name}: script[{index}].label_permanent"
-            unknown = action.keys() - {"action", "player", "card", "label", "token"}
+            unknown = action.keys() - {
+                "action",
+                "player",
+                "card",
+                "label",
+                "token",
+                "any",
+            }
             if unknown:
                 raise ValueError(f"{context}.{min(unknown)} is unsupported")
+            if "any" in action:
+                if action["any"] is not True:
+                    raise ValueError(f"{context}.any must be true when present")
+                if oracle == "forge":
+                    raise ValueError(f"{context}.any is not supported by Forge")
             player = action.get("player")
             if player not in {"P0", "P1"}:
                 raise ValueError(f"{context}.player must be P0 or P1")

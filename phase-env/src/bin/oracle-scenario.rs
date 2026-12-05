@@ -3832,7 +3832,13 @@ fn activate(
                 ability.kind,
                 is_mana_ability(ability),
                 ability.cost.as_ref().and_then(loyalty_ability_label),
-                ability.description.clone(),
+                ability.description.clone().or_else(|| {
+                    ability
+                        .cost
+                        .as_ref()
+                        .filter(|_| object.is_token)
+                        .and_then(token_ability_cost_text)
+                }),
             )
         }),
         prefix,
@@ -4251,6 +4257,14 @@ fn label_permanent(
             object.controller == player && object.name == card && object.is_token == token
         })
     });
+    if let Some(any) = action.get("any") {
+        if any.as_bool() != Some(true) {
+            return Err("label_permanent.any must be true when present".to_string());
+        }
+        let object = pick_interchangeable_permanent(runner, labels, matches.collect(), card)?;
+        labels.insert(object, label.to_string());
+        return Ok(());
+    }
     let object = matches
         .next()
         .ok_or_else(|| format!("no matching {card} permanent for {player:?}"))?;
@@ -4262,6 +4276,94 @@ fn label_permanent(
     ensure_permanent_unlabeled(labels, object, label)?;
     labels.insert(object, label.to_string());
     Ok(())
+}
+
+/// `label_permanent` with `any = true`: several unlabeled permanents match and
+/// none can be told from another, so the first one is taken.
+fn pick_interchangeable_permanent(
+    runner: &GameRunner,
+    labels: &HashMap<ObjectId, String>,
+    matches: Vec<ObjectId>,
+    card: &str,
+) -> Result<ObjectId, String> {
+    let state = |id: &ObjectId| {
+        let object = &runner.state().objects[id];
+        let mut counters = object
+            .counters
+            .iter()
+            .map(|(kind, count)| (kind.as_str().to_string(), *count))
+            .collect::<Vec<_>>();
+        counters.sort();
+        (
+            object.tapped,
+            object.damage_marked,
+            object.power,
+            object.toughness,
+            object.attached_to.is_some(),
+            counters,
+        )
+    };
+    let matches = matches
+        .into_iter()
+        .filter(|id| !labels.contains_key(id))
+        .collect::<Vec<_>>();
+    interchangeable_pick(matches.iter().map(state).collect::<Vec<_>>(), card)
+        .map(|index| matches[index])
+}
+
+fn interchangeable_pick<T: PartialEq>(states: Vec<T>, card: &str) -> Result<usize, String> {
+    match states.as_slice() {
+        [] => Err(format!("no matching unlabeled {card} permanent")),
+        [_] => Err(format!(
+            "label_permanent.any was scripted but only one unlabeled {card} permanent matches"
+        )),
+        [first, rest @ ..] if rest.iter().all(|state| state == first) => Ok(0),
+        _ => Err(format!(
+            "label_permanent.any needs interchangeable {card} permanents, but they differ in tapped state, damage, counters, power, toughness or attachment"
+        )),
+    }
+}
+
+/// A predefined token's ability carries no description (CR 111.10); its cost
+/// is rendered as the token's Oracle text writes it so `activate.ability` can
+/// match it. Costs outside this small set stay undescribed.
+fn token_ability_cost_text(cost: &AbilityCost) -> Option<String> {
+    use engine::types::mana::{ManaCost, ManaCostShard};
+    match cost {
+        AbilityCost::Composite { costs } => Some(
+            costs
+                .iter()
+                .map(token_ability_cost_text)
+                .collect::<Option<Vec<_>>>()?
+                .join(", "),
+        ),
+        AbilityCost::Mana {
+            cost: ManaCost::Cost { shards, generic },
+        } => {
+            let mut text = if *generic > 0 || shards.is_empty() {
+                format!("{{{generic}}}")
+            } else {
+                String::new()
+            };
+            for shard in shards {
+                text.push_str(match shard {
+                    ManaCostShard::White => "{W}",
+                    ManaCostShard::Blue => "{U}",
+                    ManaCostShard::Black => "{B}",
+                    ManaCostShard::Red => "{R}",
+                    ManaCostShard::Green => "{G}",
+                    ManaCostShard::Colorless => "{C}",
+                    _ => return None,
+                });
+            }
+            Some(text)
+        }
+        AbilityCost::Tap => Some("{T}".to_string()),
+        AbilityCost::Sacrifice(sacrifice) if sacrifice.target == TargetFilter::SelfRef => {
+            Some("Sacrifice this token".to_string())
+        }
+        _ => None,
+    }
 }
 
 fn ensure_permanent_unlabeled(
@@ -6737,6 +6839,73 @@ mod tests {
             loyalty_ability_label(&AbilityCost::Loyalty { amount: 2 }).as_deref(),
             Some("+2")
         );
+    }
+
+    #[test]
+    fn token_ability_cost_text_renders_predefined_token_costs() {
+        use engine::types::ability::SacrificeCost;
+        use engine::types::mana::{ManaCost, ManaCostShard};
+        let map = AbilityCost::Composite {
+            costs: vec![
+                AbilityCost::Mana {
+                    cost: ManaCost::Cost {
+                        shards: vec![],
+                        generic: 1,
+                    },
+                },
+                AbilityCost::Tap,
+                AbilityCost::Sacrifice(SacrificeCost::count(TargetFilter::SelfRef, 1)),
+            ],
+        };
+        let text = token_ability_cost_text(&map);
+        assert_eq!(text.as_deref(), Some("{1}, {T}, Sacrifice this token"));
+        let candidates = vec![(0, AbilityKind::Activated, false, None, text)];
+        assert_eq!(
+            select_activation_ability(candidates.clone(), "{1}, {T}, Sacrifice"),
+            Ok(0)
+        );
+        assert!(select_activation_ability(candidates, "{2}, {T}, Sacrifice").is_err());
+        assert_eq!(
+            token_ability_cost_text(&AbilityCost::Mana {
+                cost: ManaCost::Cost {
+                    shards: vec![ManaCostShard::Green, ManaCostShard::White],
+                    generic: 2,
+                },
+            })
+            .as_deref(),
+            Some("{2}{G}{W}")
+        );
+        // a cost the renderer does not know leaves the ability undescribed
+        assert_eq!(
+            token_ability_cost_text(&AbilityCost::Composite {
+                costs: vec![AbilityCost::Tap, AbilityCost::Untap],
+            }),
+            None
+        );
+        assert_eq!(
+            token_ability_cost_text(&AbilityCost::Sacrifice(SacrificeCost::count(
+                TargetFilter::Any,
+                1
+            ))),
+            None
+        );
+    }
+
+    #[test]
+    fn label_permanent_any_needs_several_interchangeable_permanents() {
+        assert_eq!(
+            interchangeable_pick(vec![(false, 0), (false, 0)], "Map"),
+            Ok(0)
+        );
+        assert!(interchangeable_pick(Vec::<(bool, u32)>::new(), "Map")
+            .unwrap_err()
+            .contains("no matching unlabeled Map"));
+        assert!(interchangeable_pick(vec![(false, 0)], "Map")
+            .unwrap_err()
+            .contains("only one unlabeled Map"));
+        assert!(interchangeable_pick(vec![(false, 0), (true, 0)], "Map")
+            .unwrap_err()
+            .contains("needs interchangeable Map"));
     }
 
     #[test]

@@ -44,6 +44,25 @@ Forge projects ordered libraries, exile contents, and each permanent's
 characteristics and counters. Both runners support `pass_priority`,
 `label_permanent`, `activate`, `choose_surveil`, `choose_scry`,
 `choose_discard`, and `trigger_targets`.
+`label_permanent` (`player`, `card`, `label`, `token`) gives a label to a
+permanent that exists only once the script runs: a token, or a card that was
+cast. It runs in Phase, XMage and Forge. `card` is the permanent's name (a
+token's name without XMage's " Token" suffix) and `token` says whether it is a
+token; exactly one permanent that `player` controls must match when the action
+is reached, and it must not already have a label, or the scenario fails. The
+label can then be used like a setup battlefield label; the suites use it as
+an `activate` `source` (Spyglass Siren, Get Lost), a `trigger_targets` target
+(Seam Rip) and an `attack` attacker (Gigantosaurus). In XMage the label is reserved when the script is scheduled and
+bound when the action is reached, so an action that uses it before the
+permanent exists fails. When several permanents match and cannot be told
+apart (two Map tokens from one Get Lost), add `any = true`: Phase and XMage
+then take one of the unlabeled matches, and fail if fewer than two match or
+if the matches differ in tapped state, damage, counters, power, toughness or
+attachment. The loader rejects `any` in Forge-oracle suites.
+`activate.ability` on a token whose ability has no stored text in Phase (a
+predefined token such as Map, CR 111.10) is matched against its cost written
+as on the token: mana, `{T}`, `Sacrifice this token`, joined by `, `. A token
+ability with any other cost component has no text to match and fails.
 `choose_scry` answers one scry: `cards` lists the labels put on the bottom of
 the library, and the other looked-at cards stay on top in their current order
 (`cards = []` keeps everything). Neither order is scriptable: kept cards and
