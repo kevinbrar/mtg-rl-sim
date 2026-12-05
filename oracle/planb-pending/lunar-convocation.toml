@@ -1,0 +1,34 @@
+# Pending scenarios for Lunar Convocation (oracle: XMage). Not part of the
+# passing suite in oracle/scenarios/lunar-convocation.toml.
+#
+# LC7  harness-gap. CR 119.4: a player may pay life equal to their life total;
+#      CR 704.5a: a player at 0 life loses. Paying the 2 life at exactly 2 life
+#      ends the game while the activation is being paid.
+#      Phase runner: "activation cannot handle waiting state GameOver { winner:
+#      Some(PlayerId(1)) }" (the engine accepted the payment and P0 lost; the
+#      runner can't finish an activate step that ends the game).
+#      XMage runner: "Player PlayerA must have 0 actions but found 1".
+#      Missing: an `activate` step whose cost payment ends the game.
+
+[[scenarios]]
+name = "LC7 at exactly 2 life the cost is payable and its controller loses"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "convocation", ability = "{1}{B}, Pay 2 life" },
+]
+
+[scenarios.setup.P0]
+life = 2
+battlefield = [
+  { label = "convocation", card = "Lunar Convocation" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+library_top = ["Island", "Forest"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 0 },
+  { player = "P0", lost = true },
+]
