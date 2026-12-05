@@ -1,0 +1,156 @@
+# Tajuru Pathwarden {4}{G} Creature — Elf Warrior Ally 5/4
+# Vigilance (Attacking doesn't cause this creature to tap.)
+# Trample (This creature can deal excess combat damage to the player or
+# planeswalker it's attacking.)
+# (Scryfall lists no rulings)
+#
+# CR 702.20b: attacking doesn't tap it. CR 702.19b: it must assign lethal
+# damage to its blocker and may assign the rest to the player. CR 702.19b +
+# CR 702.2c: one damage is lethal to nothing but a blocker facing deathtouch;
+# against a deathtouch *blocker* lethal is still the blocker's toughness.
+#
+# Excess trample damage needs a damage-assignment prompt neither runner can
+# answer: see oracle/planb-pending/tajuru-pathwarden.toml.
+
+[[scenarios]]
+name = "TP1 cast for {4}{G}, enters as an untapped 5/4 green Elf Warrior Ally"
+active_player = 0
+script = [
+  { action = "cast", card = "Tajuru Pathwarden" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = ["Tajuru Pathwarden"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 1, tapped = false, power = 5, toughness = 4, types = ["creature"], subtypes = ["ally", "elf", "warrior"], colors = ["G"] },
+  { zone = "hand", player = "P0", card = "Tajuru Pathwarden", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 4, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "TP2 five Islands can't pay the green mana"
+active_player = 0
+script = [
+  { action = "cast", card = "Tajuru Pathwarden", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+]
+hand = ["Tajuru Pathwarden"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Tajuru Pathwarden", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 5, tapped = false },
+]
+
+[[scenarios]]
+name = "TP3 four Forests can't pay a five-mana cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Tajuru Pathwarden", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+]
+hand = ["Tajuru Pathwarden"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Tajuru Pathwarden", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 4, tapped = false },
+]
+
+[[scenarios]]
+name = "TP4 vigilance: an unblocked attack deals 5 and leaves it untapped"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 15 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "TP6 trample: blocked by Colossal Dreadmaw there is no excess, and 6 damage destroys it"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage", blocks = [{ blocker = "maw", attacker = "warden" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "maw", card = "Colossal Dreadmaw" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Tajuru Pathwarden", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Colossal Dreadmaw", count = 1, damage = 5 },
+]
+
+[[scenarios]]
+name = "TP9 as a blocker it kills Hill Giant and survives 3 damage"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["giant"], through = "damage", blocks = [{ blocker = "warden", attacker = "giant" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "giant", card = "Hill Giant" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Tajuru Pathwarden", count = 1, damage = 3, tapped = false },
+]
