@@ -1,3 +1,12 @@
+## Phase patch 0058: a keyword cost equal to a missing mana cost can't be paid, CR 118.6 (Flashback)
+
+- Wrong: a card with no mana cost (Ancestral Vision) that gained flashback from Flashback was offered and cast from the graveyard for free. The granted cost `SelfManaCost` concretized to `ManaCost::NoCost`, which the payment path pays as nothing. Ruling: "If a card with no mana cost gains flashback, it has no flashback cost. It can't be cast this way." (CR 118.6, CR 202.1b). XMage refuses.
+- Fix: `effective_flashback_cost`, `effective_escape_data`, `effective_harmonize_cost`, `effective_mayhem_cost`, `effective_disturb_cost` return `None` for a mana-cost-derived keyword cost on a card with no mana cost; the graveyard castability gates read those lookups. Printed `{0}` and a stated keyword cost of `{0}` stay payable. Runtime-only, no card-data change.
+- Evidence: Flashback suite phase-rs vs XMage 10 matched, 0 triaged, 0 failed (FBP1 promoted from planb-pending); without the patch 9 matched, 1 failed (FBP1). Regression `keyword_cost_equal_to_missing_mana_cost.rs`: 12 passed with the patch, 6 failed without. Full `cargo test -p phase-engine`: 29,544 passed, 0 failed (floor 29,400). `cargo fmt`, `cargo clippy -p phase-engine --all-targets -D warnings`, `cargo clippy --workspace -D warnings`, ruff: clean.
+- Open: no XMage suites for the other Standard-legal granters (Archmage's Newt, Iroh, Grand Lotus, Slickshot Lockpicker, Sphinx of Forgotten Lore, Stingcaster Mage, Songcrafter Mage, Green Goblin); Disturb has no dedicated test; Forge and mutants not run.
+
+Numbers above are from the fix session's local runs (https://app.devin.ai/sessions/78e9da6e5fcc446480f3c0b5f407c77c); CI numbers are in the PR.
+
 ## Plan B: a scenario suite for every deck card (84 new suites)
 
 - 94 of the 95 distinct non-basic cards in the six decks now have a suite in `oracle/scenarios/`; Cavern of Souls has none (every scenario written for it needs a harness capability that is missing, `oracle/planb-pending/cavern-of-souls.toml`). The RL gate (DECISIONS 2026-12-04 K) is not met yet.
