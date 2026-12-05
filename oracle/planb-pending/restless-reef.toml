@@ -1,0 +1,115 @@
+# Restless Reef - scenarios the harness cannot run yet.
+#
+# harness-gap (both runners): "Whenever this land attacks, target player mills
+# four cards" needs a player as a triggered-ability target. trigger_targets
+# accepts only setup labels and @skip: Phase fails with "trigger_targets does
+# not support reserved target @P1", XMage with "trigger_targets supports only
+# @skip as a reserved target". With no trigger_targets entry both fail closed
+# on the target prompt, so no attack with the Reef can be scripted at all,
+# which also blocks the deathtouch scenario.
+
+[[scenarios]]
+name = "RF6 attacking: the opponent mills four and takes 4"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:" },
+  { action = "pass_until_resolved" },
+  { action = "trigger_targets", targets = ["@P1"] },
+  { action = "attack", attackers = ["reef"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+  { label = "island-1", card = "Island" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+library_top = [{ card = "Grizzly Bears", label = "lib.grizzly-bears" }, { card = "Centaur Courser", label = "lib.centaur-courser" }, { card = "Shock", label = "lib.shock" }, { card = "Opt", label = "lib.opt" }, { card = "Divination", label = "lib.divination" }, { card = "Unsummon", label = "lib.unsummon" }]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Opt", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Divination", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Unsummon", count = 0 },
+  { player = "P1", life = 16 },
+  { zone = "battlefield", player = "P0", card = "Restless Reef", tapped = true, creature = true, count = 1 },
+]
+
+[[scenarios]]
+name = "RF7 the trigger can target its controller"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:" },
+  { action = "pass_until_resolved" },
+  { action = "trigger_targets", targets = ["@P0"] },
+  { action = "attack", attackers = ["reef"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+  { label = "island-1", card = "Island" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+library_top = [{ card = "Grizzly Bears", label = "lib.grizzly-bears" }, { card = "Centaur Courser", label = "lib.centaur-courser" }, { card = "Shock", label = "lib.shock" }, { card = "Opt", label = "lib.opt" }, { card = "Divination", label = "lib.divination" }, { card = "Unsummon", label = "lib.unsummon" }]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Opt", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Unsummon", count = 0 },
+  { player = "P1", life = 16 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+]
+
+# CR 702.2b: 4 damage from a deathtouch source destroys the 0/8 Wall of Stone.
+[[scenarios]]
+name = "RF8 deathtouch kills a blocker with more toughness than its power"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:" },
+  { action = "pass_until_resolved" },
+  { action = "trigger_targets", targets = ["@P1"] },
+  { action = "attack", attackers = ["reef"], through = "damage", blocks = [{ blocker = "wall", attacker = "reef" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+  { label = "island-1", card = "Island" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "wall", card = "Wall of Stone" },
+]
+library_top = [{ card = "Grizzly Bears", label = "lib.grizzly-bears" }, { card = "Centaur Courser", label = "lib.centaur-courser" }, { card = "Shock", label = "lib.shock" }, { card = "Opt", label = "lib.opt" }, { card = "Divination", label = "lib.divination" }, { card = "Unsummon", label = "lib.unsummon" }]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Wall of Stone", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Wall of Stone", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Restless Reef", creature = true, count = 1 },
+  { player = "P1", life = 20 },
+]

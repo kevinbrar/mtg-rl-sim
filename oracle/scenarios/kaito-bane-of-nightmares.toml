@@ -1,0 +1,173 @@
+# Kaito, Bane of Nightmares {2}{U}{B} Legendary Planeswalker — Kaito, loyalty 4
+# Ninjutsu {1}{U}{B}
+# During your turn, as long as Kaito has one or more loyalty counters on him,
+# he's a 3/4 Ninja creature and has hexproof.
+# +1: You get an emblem with "Ninjas you control get +1/+1."
+# 0: Surveil 2. Then draw a card for each opponent who lost life this turn.
+# −2: Tap target creature. Put two stun counters on it.
+#
+# Rulings (2024-09-20): during his controller's turn Kaito stops being a
+# planeswalker; damage dealt to him while he's a creature removes no loyalty;
+# his loyalty abilities can still be activated. The 0 ability counts opponents
+# who lost life, whatever their totals did. A stun counter is removed instead
+# of the permanent untapping.
+# CR 205.1a: an effect that sets a card type replaces the previous card types
+# and the subtypes that belonged to them.
+# Ninjutsu is in oracle/planb-pending/kaito-bane-of-nightmares.toml.
+
+[[scenarios]]
+name = "K1 cast normally on your turn: 4 loyalty and a 3/4 Ninja creature, not a planeswalker"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Kaito, Bane of Nightmares" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+hand = ["Kaito, Bane of Nightmares"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Creature"], subtypes = ["Ninja"], colors = ["B", "U"], power = 3, toughness = 4, counters = { loyalty = 4 } },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "K2 on the opponent's turn Kaito is a planeswalker with no power or toughness"
+active_player = 1
+step = "precombat_main"
+script = []
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Planeswalker"], subtypes = ["Kaito"], power_is_null = true, toughness_is_null = true, counters = { loyalty = 4 } },
+]
+
+[[scenarios]]
+name = "K4 without the emblem Kaito attacks for 3"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["kaito"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } },
+  { label = "own.ninja", card = "Ninja of the Deep Hours" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, power = 3, toughness = 4, tapped = true, counters = { loyalty = 4 } },
+  { zone = "battlefield", player = "P0", card = "Ninja of the Deep Hours", count = 1, power = 2, toughness = 2 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "K11 on the opponent's turn Kaito can be targeted and damage removes loyalty"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", player = "P1", card = "Shock", targets = ["kaito"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "mountain", card = "Mountain" }]
+hand = ["Shock"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Planeswalker"], counters = { loyalty = 2 } },
+]
+
+[[scenarios]]
+name = "K12 damage dealt to Kaito while he's a creature is marked and removes no loyalty"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["kaito"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } },
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Creature"], damage = 2, counters = { loyalty = 4 } },
+]
+
+[[scenarios]]
+name = "K14 blocked: combat damage to creature Kaito removes no loyalty and he kills the 3/3 blocker"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["kaito"], blocks = [{ blocker = "courser", attacker = "kaito" }], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [{ label = "courser", card = "Centaur Courser" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Creature"], damage = 3, tapped = true, counters = { loyalty = 4 } },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+]
+
+[[scenarios]]
+name = "K15 4 damage on his own turn destroys Kaito as a 3/4 creature with all his loyalty left"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["kaito"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["kaito"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } },
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+]
+hand = ["Shock", "Shock"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Kaito, Bane of Nightmares", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 2 },
+]

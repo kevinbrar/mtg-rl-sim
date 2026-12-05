@@ -1,0 +1,179 @@
+# Dream Beavers {B} Creature — Beaver Nightmare 1/1
+# Flying
+# When this creature enters, each opponent loses 1 life and you gain 1 life.
+# Scry 1. (Look at the top card of your library. You may put that card on
+# the bottom.)
+# (Scryfall lists no rulings)
+#
+# CR 603.6a: the enters ability triggers however the creature enters.
+# CR 701.22a/b: scry 1 with an empty library looks at nothing. CR 702.9b:
+# flying lets it block a creature with flying. CR 104.3b + CR 704.5a: an
+# opponent at 1 life loses when the trigger resolves.
+#
+# The scry is answered only with an empty library here: the XMage runner has
+# no choose_scry (see oracle/planb-pending/dream-beavers.toml).
+
+[[scenarios]]
+name = "DB1 cast for {B}: opponent loses 1, you gain 1, the scry sees an empty library"
+active_player = 0
+script = [
+  { action = "cast", card = "Dream Beavers" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+]
+hand = ["Dream Beavers"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 1, tapped = false, power = 1, toughness = 1, types = ["creature"], subtypes = ["beaver", "nightmare"], colors = ["B"] },
+  { zone = "hand", player = "P0", card = "Dream Beavers", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = true },
+  { player = "P0", life = 21 },
+  { player = "P1", life = 19 },
+]
+
+[[scenarios]]
+name = "DB2 a Forest can't pay the black mana"
+active_player = 0
+script = [
+  { action = "cast", card = "Dream Beavers", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+]
+hand = ["Dream Beavers"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Dream Beavers", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = false },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "DB3 two copies cast in one turn each trigger"
+active_player = 0
+script = [
+  { action = "cast", card = "Dream Beavers" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Dream Beavers" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+hand = ["Dream Beavers", "Dream Beavers"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 2 },
+  { player = "P0", life = 22 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "DB5 flying: it blocks an attacking Wind Drake and dies to 2 damage"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["drake"], through = "damage", blocks = [{ blocker = "beavers", attacker = "drake" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "drake", card = "Wind Drake" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "beavers", card = "Dream Beavers" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Dream Beavers", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Wind Drake", count = 1, damage = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "DB6 unblocked attack deals 1 combat damage; no trigger without entering"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["beavers"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "beavers", card = "Dream Beavers" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 19 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "DB7 a creature with reach blocks it: Giant Spider kills it"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["beavers"], through = "damage", blocks = [{ blocker = "spider", attacker = "beavers" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "beavers", card = "Dream Beavers" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "spider", card = "Giant Spider" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Dream Beavers", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Giant Spider", count = 1, damage = 1 },
+]
+
+[[scenarios]]
+name = "DB8 no flash: refused while Shock is on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "cast", card = "Dream Beavers", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "mountain.1", card = "Mountain" },
+]
+hand = ["Dream Beavers", "Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Dream Beavers", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Dream Beavers", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 1, tapped = false },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 18 },
+]

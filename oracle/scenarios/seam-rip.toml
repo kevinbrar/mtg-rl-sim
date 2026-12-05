@@ -1,0 +1,173 @@
+# Seam Rip {W} Enchantment
+# When this enchantment enters, exile target nonland permanent an opponent
+# controls with mana value 2 or less until this enchantment leaves the
+# battlefield.
+#
+# Rulings (2025-07-25): counters on the exiled permanent cease to exist and it
+# returns as a new object; X in a mana cost is 0 on the battlefield; an exiled
+# token ceases to exist and does not return; if Seam Rip leaves the battlefield
+# before its trigger resolves, the target is not exiled.
+# CR 603.3d: a triggered ability with no legal target is removed from the stack.
+
+[[scenarios]]
+name = "SR1 cast normally; the mana value 2 creature is exiled, not the mana value 3 one"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["bears"] },
+  { action = "cast", card = "Seam Rip" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains", card = "Plains" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+hand = ["Seam Rip"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "lions", card = "Savannah Lions" },
+  { label = "courser", card = "Centaur Courser" },
+  { label = "forest", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Seam Rip", count = 1 },
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Savannah Lions", count = 1 },
+  { zone = "exile", player = "P1", card = "Savannah Lions", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+]
+
+[[scenarios]]
+name = "SR2 with two legal targets the chosen artifact is exiled, not the creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["supplies"] },
+  { action = "cast", card = "Seam Rip" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "plains", card = "Plains" }]
+hand = ["Seam Rip"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "supplies", card = "Spare Supplies" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Spare Supplies", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Spare Supplies", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 0 },
+]
+
+[[scenarios]]
+name = "SR3 only a land, a mana value 3 creature and the caster's own creature: nothing is exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Seam Rip" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains", card = "Plains" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+hand = ["Seam Rip"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+  { label = "forest", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Seam Rip", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "exile", player = "P1", card = "Forest", count = 0 },
+  { zone = "exile", player = "P0", card = "Grizzly Bears", count = 0 },
+]
+
+[[scenarios]]
+name = "SR4 when Seam Rip leaves the battlefield the card returns without its counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Seam Rip" },
+  { action = "trigger_targets", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Disenchant", targets = ["seam.rip"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = [{ card = "Seam Rip", label = "seam.rip" }, "Disenchant"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears", counters = { "+1/+1" = 1 } },
+  { label = "lions", card = "Savannah Lions" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Seam Rip", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Disenchant", count = 1 },
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, counters = {}, power = 2, toughness = 2, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Savannah Lions", count = 1 },
+]
+
+[[scenarios]]
+name = "SR5 X in a mana cost is 0 on the battlefield: an {X}{X} artifact is a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["chalice"] },
+  { action = "cast", card = "Seam Rip" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "plains", card = "Plains" }]
+hand = ["Seam Rip"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "chalice", card = "Chalice of the Void" },
+  { label = "lions", card = "Savannah Lions" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Chalice of the Void", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Chalice of the Void", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+]

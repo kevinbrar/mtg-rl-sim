@@ -1,0 +1,284 @@
+# The Theorist, Jace Beleren {2}{U}{U} Legendary Planeswalker — Jace, loyalty 3
+# At the beginning of each opponent's draw step, you draw a card.
+# +1: Create a 1/1 blue Illusion creature token.
+# −2: For each opponent, return up to one target artifact or creature that
+# player controls to its owner's hand.
+# −6: Draw three cards. Then put X +1/+1 counters on each creature you control,
+# where X is the number of cards in your hand.
+#
+# Ruling (2026-08-21): the opponent draws their draw-step card before Jace's
+# controller draws.
+# CR 606.3: one loyalty ability per planeswalker per turn. CR 606.6: a loyalty
+# cost that removes more counters than the planeswalker has can't be paid.
+# CR 704.5i: a planeswalker with loyalty 0 is put into its owner's graveyard.
+
+[[scenarios]]
+name = "TJ1 cast normally; enters with 3 loyalty; +1 creates a 1/1 blue Illusion"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "The Theorist, Jace Beleren" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "jace", ability = "+1" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = [{ card = "The Theorist, Jace Beleren", label = "jace" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, types = ["Planeswalker"], subtypes = ["Jace"], colors = ["U"], counters = { loyalty = 4 } },
+  { zone = "battlefield", player = "P0", card = "Illusion", count = 1, types = ["Creature"], subtypes = ["Illusion"], colors = ["U"], power = 1, toughness = 1 },
+]
+
+[[scenarios]]
+name = "TJ2 cast only: 3 loyalty, no token"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "The Theorist, Jace Beleren" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = ["The Theorist, Jace Beleren"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 3 } },
+  { zone = "battlefield", player = "P0", card = "Illusion", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 4, tapped = true },
+]
+
+[[scenarios]]
+name = "TJ3 the opponent's draw step: both players draw one card"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "end_turn" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } }]
+library_top = ["Forest", "Mountain", "Plains"]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Island", "Plains"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 0 },
+  { zone = "library", player = "P0", card = "Mountain", count = 1 },
+  { zone = "hand", player = "P1", card = "Swamp", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 0 },
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 3 } },
+]
+
+[[scenarios]]
+name = "TJ4 Jace's controller's own draw step gives no extra card"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "end_turn" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } }]
+library_top = ["Forest", "Mountain", "Plains"]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Island", "Plains"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 0 },
+  { zone = "library", player = "P0", card = "Mountain", count = 1 },
+  { zone = "hand", player = "P1", card = "Swamp", count = 0 },
+  { zone = "library", player = "P1", card = "Swamp", count = 1 },
+]
+
+[[scenarios]]
+name = "TJ5 -2 when the opponent controls no artifact or creature: 2 loyalty paid, own creature and artifact stay"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "-2" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+  { label = "own.bears", card = "Grizzly Bears" },
+  { label = "own.supplies", card = "Spare Supplies" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "forest", card = "Forest" },
+  { label = "seam", card = "Seam Rip" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 1 } },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Spare Supplies", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Seam Rip", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "hand", player = "P1", card = "Seam Rip", count = 0 },
+]
+
+[[scenarios]]
+name = "TJ8 -6 draws three, then X counters on each creature you control, X = cards in hand"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "-6" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 6 } },
+  { label = "own.bears", card = "Grizzly Bears" },
+  { label = "own.courser", card = "Centaur Courser" },
+]
+hand = ["Swamp"]
+library_top = ["Forest", "Mountain", "Plains", "Island"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "The Theorist, Jace Beleren", count = 1 },
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 0 },
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 1 },
+  { zone = "hand", player = "P0", card = "Plains", count = 1 },
+  { zone = "hand", player = "P0", card = "Swamp", count = 1 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, counters = { "+1/+1" = 4 }, power = 6, toughness = 6 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", count = 1, counters = { "+1/+1" = 4 }, power = 7, toughness = 7 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, counters = {}, power = 2, toughness = 2 },
+]
+
+[[scenarios]]
+name = "TJ9 -6 with a 7 loyalty Jace leaves 1 loyalty; empty hand gives X = 3"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "-6" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 7 } },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+library_top = ["Forest", "Mountain", "Plains", "Island"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 1 } },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, counters = { "+1/+1" = 3 }, power = 5, toughness = 5 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "TJ10 -6 can't be activated with 3 loyalty"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "-6", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+library_top = ["Forest", "Mountain", "Plains", "Island"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 3 } },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, counters = {} },
+]
+
+[[scenarios]]
+name = "TJ11 a second loyalty ability in the same turn is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "+1" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "jace", ability = "-2", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 4 } },
+  { zone = "battlefield", player = "P0", card = "Illusion", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "TJ12 a loyalty ability can't be activated while a spell is on the stack"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "activate", source = "jace", ability = "+1", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 3 } },
+  { zone = "battlefield", player = "P0", card = "Illusion", count = 0 },
+]

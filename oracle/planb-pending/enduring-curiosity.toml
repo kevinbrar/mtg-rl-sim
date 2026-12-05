@@ -1,0 +1,127 @@
+# Pending scenarios for Enduring Curiosity (see oracle/scenarios/enduring-curiosity.toml).
+#
+# EC3 harness-gap: the loader rejects an `attack` whose attackers are not on
+# P0's battlefield ("script[1].attack.attackers label p1.bear must be on P0's
+# battlefield"), so an opponent's creature cannot be made to attack. Missing:
+# an attack declared by P1 after `next_turn`.
+#
+# EC4, EC5, EC8 engine-bug (phase-rs wrong): after Enduring Curiosity dies as
+# a creature and returns as a noncreature enchantment, phase-rs still reports
+# power 4 / toughness 3 on it; XMage reports no power or toughness. Everything
+# else is identical in both engines (types [Enchantment], no subtypes, EC5's
+# draw, EC8's refusal). CR 208.3: a noncreature permanent has no power or
+# toughness. phase-rs: reach = false; XMage: reach = true.
+
+# EC3 is commented out because the loader rejects it and would stop the other
+# scenarios in this file from running.
+# [[scenarios]]
+# name = "EC3 an opponent's creature dealing combat damage to its controller draws nothing"
+# active_player = 0
+# script = [
+#   { action = "next_turn" },
+#   { action = "attack", attackers = ["p1.bear"], through = "damage" },
+#   { action = "pass_until_resolved" },
+# ]
+#
+# [scenarios.setup.P0]
+# library_top = ["Forest", "Forest", "Forest"]
+# battlefield = [{ label = "curiosity", card = "Enduring Curiosity" }]
+#
+# [scenarios.setup.P1]
+# library_top = ["Swamp", "Swamp", "Swamp"]
+# battlefield = [{ label = "p1.bear", card = "Grizzly Bears" }]
+#
+# [scenarios.reach]
+# all = [
+#   { player = "P0", life = 18 },
+#   { zone = "hand", player = "P0", card = "Forest", count = 0 },
+#   { zone = "hand", player = "P1", card = "Swamp", count = 1 },
+#   { zone = "library", player = "P0", card = "Forest", count = 3 },
+# ]
+
+[[scenarios]]
+name = "EC4 it dies as a creature and returns as a noncreature enchantment with no creature types"
+active_player = 0
+script = [
+  { action = "cast", card = "Murder", targets = ["curiosity"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Murder"]
+battlefield = [
+  { label = "curiosity", card = "Enduring Curiosity" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enduring Curiosity", count = 1, creature = false, types = ["Enchantment"], subtypes = [], power_is_null = true, toughness_is_null = true },
+  { zone = "graveyard", player = "P0", card = "Enduring Curiosity", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Murder", count = 1 },
+]
+
+[[scenarios]]
+name = "EC5 the returned enchantment still draws for other creatures' combat damage"
+active_player = 0
+script = [
+  { action = "cast", card = "Murder", targets = ["curiosity"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bear"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = ["Murder"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "curiosity", card = "Enduring Curiosity" },
+  { label = "bear", card = "Grizzly Bears" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enduring Curiosity", count = 1, creature = false, types = ["Enchantment"] },
+  { player = "P1", life = 18 },
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "library", player = "P0", card = "Forest", count = 2 },
+]
+
+[[scenarios]]
+name = "EC8 the returned enchantment is not a legal target for a creature-only spell"
+active_player = 0
+script = [
+  { action = "cast", card = "Murder", targets = ["curiosity"] },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "cast", card = "Murder", targets = ["curiosity"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = ["Murder", "Murder"]
+library_top = ["Forest", "Forest", "Forest"]
+battlefield = [
+  { label = "curiosity", card = "Enduring Curiosity" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+library_top = ["Swamp", "Swamp", "Swamp"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Enduring Curiosity", count = 1, creature = false },
+  { zone = "hand", player = "P0", card = "Murder", count = 1 },
+]

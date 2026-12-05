@@ -1,0 +1,232 @@
+# Floodfarm Verge — Land
+# {T}: Add {W}.
+# {T}: Add {U}. Activate only if you control a Plains or an Island.
+#
+# Scryfall lists no rulings. Mana abilities cannot be scripted directly, so
+# each scenario makes the Verge the only untapped mana source and casts a
+# one-mana spell of the colour under test: Savannah Lions ({W}) or
+# Merfolk of the Pearl Trident ({U}). The other lands start tapped, so they count for the
+# "you control" condition but cannot pay.
+#
+# CR 602.5b: an "Activate only if" restriction is checked when the ability is
+# activated. CR 605.1a: both abilities are mana abilities. CR 205.3i: the
+# condition looks at the land types Plains and Island, not at the basic supertype,
+# so a nonbasic land with one of those types satisfies it.
+
+[[scenarios]]
+name = "FV1 played from hand it enters untapped and taps for {W}"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Floodfarm Verge", label = "verge" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+]
+
+[[scenarios]]
+name = "FV2 with no Plains or Island the {U} ability cannot be activated"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Floodfarm Verge" },
+]
+hand = ["Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "FV3 controlling a Plains the Verge taps for {U}"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Floodfarm Verge" },
+  { label = "basic", card = "Plains", tapped = true },
+]
+hand = ["Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "FV4 controlling an Island the Verge taps for {U}"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Floodfarm Verge" },
+  { label = "basic", card = "Island", tapped = true },
+]
+hand = ["Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "FV5 with the condition met it still taps for {W}, and only once"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Floodfarm Verge" },
+  { label = "basic", card = "Plains", tapped = true },
+]
+hand = ["Savannah Lions", "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "FV6 another basic land and the opponent's Plains and Island do not meet the condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Floodfarm Verge" },
+  { label = "other", card = "Forest", tapped = true },
+]
+hand = ["Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "opp.1", card = "Plains" },
+  { label = "opp.2", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "FV7 a nonbasic land with the land type meets the condition (Tundra)"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge", card = "Floodfarm Verge" },
+  { label = "dual", card = "Tundra", tapped = true },
+]
+hand = ["Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "FV8 played beside an Island it taps for {U} the turn it enters"
+active_player = 0
+script = [
+  { action = "play_land", card = "verge" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "basic", card = "Island", tapped = true },
+]
+hand = [{ card = "Floodfarm Verge", label = "verge" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+]
+
+[[scenarios]]
+name = "FV9 two Verges do not meet each other's condition"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "verge.1", card = "Floodfarm Verge" },
+  { label = "verge.2", card = "Floodfarm Verge" },
+]
+hand = ["Merfolk of the Pearl Trident", "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Floodfarm Verge", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+]

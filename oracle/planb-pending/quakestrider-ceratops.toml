@@ -1,0 +1,29 @@
+# Quakestrider Ceratops — scenarios that cannot run yet.
+#
+# QC8, kind = harness-gap. When the game ends during `pass_until_resolved`
+# the XMage runner fails with "Player PlayerA must have 0 actions but found
+# 1" (the scheduled wait is never consumed), and an `attack` must be followed
+# by `pass_until_resolved`. The Phase runner fails as well: "combat
+# progression encountered an unscripted prompt: GameOver { winner:
+# Some(PlayerId(0)) }". Neither engine produced a result.
+# Missing: a game that ends inside combat / pass_until_resolved in either runner.
+
+[[scenarios]]
+name = "QC8 at 12 life the defending player loses to one unblocked attack"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["quake"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "quake", card = "Quakestrider Ceratops" }]
+
+[scenarios.setup.P1]
+life = 12
+
+[scenarios.reach]
+all = [
+  { player = "P1", lost = true },
+  { player = "P1", life = 0 },
+]

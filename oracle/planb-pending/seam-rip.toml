@@ -1,0 +1,53 @@
+# Pending scenarios for Seam Rip (oracle: XMage). Not part of the passing
+# suite in oracle/scenarios/seam-rip.toml.
+#
+# SR6  harness-gap. Ruling 2025-07-25: a token exiled this way ceases to exist
+#      and does not return (CR 111.7).
+#      Phase: reach = true (the Elephant token is the only legal target, Phase
+#      auto-targets it, and it does not return after Disenchant).
+#      XMage runner: fails with "Targets list was setup by addTarget with
+#      [@seam.rip], but not used": XMage asks for the trigger's target, and the
+#      token has no label to script it with.
+#      Missing: `label_permanent` (or any way to name a token created during the
+#      script) in the XMage runner, so `trigger_targets` can name the token.
+
+[[scenarios]]
+name = "SR6 an exiled token ceases to exist and does not return"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", player = "P1", card = "Call of the Herd" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "cast", card = "Seam Rip" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Disenchant", targets = ["seam.rip"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = [{ card = "Seam Rip", label = "seam.rip" }, "Disenchant"]
+library_top = ["Island", "Island"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+]
+hand = ["Call of the Herd"]
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Seam Rip", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Elephant", count = 0 },
+  { zone = "exile", player = "P1", card = "Elephant", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Elephant", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Call of the Herd", count = 1 },
+]

@@ -1,0 +1,101 @@
+# Deep-Cavern Bat {1}{B} Creature — Bat 1/1
+# Flying, lifelink
+# When this creature enters, look at target opponent's hand. You may exile a
+# nonland card from it until this creature leaves the battlefield.
+# Ruling (2023-11-10): if the Bat leaves the battlefield before its ability
+# resolves, its controller still looks at the hand but exiles nothing.
+
+[[scenarios]]
+name = "DB5 lifelink: unblocked combat damage gains 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["bat"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "bat", card = "Deep-Cavern Bat" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { player = "P1", life = 19 },
+  { zone = "battlefield", player = "P0", card = "Deep-Cavern Bat", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "DB6 lifelink applies to damage dealt to a blocking creature with reach"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["bat"], through = "damage", blocks = [{ blocker = "spider", attacker = "bat" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "bat", card = "Deep-Cavern Bat" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "spider", card = "Giant Spider" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Deep-Cavern Bat", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Deep-Cavern Bat", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Giant Spider", count = 1, damage = 1 },
+]
+
+[[scenarios]]
+name = "DB7 one Swamp cannot pay {1}{B}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Deep-Cavern Bat", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Deep-Cavern Bat"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Centaur Courser"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Deep-Cavern Bat", count = 0 },
+  { zone = "hand", player = "P0", card = "Deep-Cavern Bat", count = 1 },
+  { zone = "hand", player = "P1", card = "Centaur Courser", count = 1 },
+]

@@ -1,3 +1,21 @@
+## Plan B: a scenario suite for every deck card (84 new suites)
+
+- 94 of the 95 distinct non-basic cards in the six decks now have a suite in `oracle/scenarios/`; Cavern of Souls has none (every scenario written for it needs a harness capability that is missing, `oracle/planb-pending/cavern-of-souls.toml`). The RL gate (DECISIONS 2026-12-04 K) is not met yet.
+- The 84 new suites hold 682 scenarios: 678 XMage-checked, 4 Forge-checked (Enlightened Confidant). Local run of the 83 XMage suites: 678 matched, 0 triaged, 0 failed (`runs/card-scenarios/planb-all` with GL6 and ID11 rerun in `runs/card-scenarios/planb-fix1`). The Forge suite was not run locally in this worktree. CI `xmage-diff` on the PR ran all 84 suites: 682 matched, 0 triaged, 0 failed.
+- 206 further scenarios in 56 files under `oracle/planb-pending/` do not match or cannot be written yet. They are not run by CI and are not passes. Each file states per scenario the kind, what each engine did, and the rule. Files by kind (a file can hold several): 50 with a harness gap, 13 mention an engine bug, 6 mention an XMage bug.
+- Phase engine bugs reported by the suites, each observed against XMage by the batch that wrote it, none fixed yet:
+  - Dwalin, Weaponmaster: hone counters on an Equipment give the equipped creature no +1/+0.
+  - Thorin, Mountain King: the "when one or more Equipment become attached this way" damage is targeted when the enters ability goes on the stack, not as a reflexive trigger (CR 603.12).
+  - Shoot the Sheriff: outlaws (Assassin, Mercenary, Pirate, Rogue, Warlock, changelings) are legal targets.
+  - Aunt May: a changeling Spider gets no +1/+1 counter. Soulstone Sanctuary: as a creature with all creature types it is not counted by "other Elves/Goblins" effects.
+  - Enduring Curiosity: back as a noncreature enchantment it still reports 4/3 (CR 208.3).
+  - Kaito, Bane of Nightmares: loyalty abilities cannot be activated while he is a creature (CR 606.3, ruling 2024-09-20).
+  - Flashback (granted to a card with no mana cost, Ancestral Vision): castable for free; the ruling says it can't be cast.
+  - Deadly Cover-Up: requires a cast-time target in an opponent's graveyard, so it can't be cast against an empty graveyard.
+- Harness gaps that block the most pending scenarios: mana "unless pays" prompts in the Phase runner (ward, No More Lies, We Say Thee Nay); library search choices in the Phase runner; mode choice on cast; `pass_priority`, casts by the non-active player, `label_permanent` and `choose_surveil` in the XMage runner; trample damage assignment; Teamwork; collect evidence; choices by the opponent; `x` with `expect = "refused"`; a card-name alias (XMage spells Dáin's Company without the accent).
+- Scenario fix in this PR: GL6 (Get Lost) and ID11 (Inevitable Defeat) cast a second spell in response; XMage chose which land pays generic mana differently between runs and each failed once in two full runs ("Can't find ability to activate command: Cast Shock"). Both now use lands that make every needed colour. Other scenarios with the same shape did not fail in four full runs but were not audited one by one.
+- Local artifacts lost: seven merged-PR worktrees were removed to free disk; the `runs/` folders of the Extrapolate and Seasoned Cryomancer worktrees were not archived. CI artifacts of those PRs are unaffected.
+
 ## Card coverage before RL (K, 2026-12-04)
 
 - 10 of the 95 distinct non-basic cards in the six decks have a scenario suite; 85 do not. Every one gets an XMage- or Forge-checked suite before the RL environment is started (`DECISIONS.md`, 2026-12-04). Not started.

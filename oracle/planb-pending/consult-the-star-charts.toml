@@ -1,0 +1,43 @@
+# Consult the Star Charts - see oracle/scenarios/consult-the-star-charts.toml
+# for the card text and rulings.
+#
+# harness-gap: a pick the engine must refuse (a card below the top X) cannot
+# be scripted. choose_cards has no expect = "refused", so "with two lands the
+# third card can't be taken" only shows up as a runner error, not a matched
+# refusal. CCP1 is the scenario wanted; its choose_cards group should carry
+# expect = "refused" and the reach checks the state after any legal pick.
+# Observed: Phase "card choice label c3 is not offered"; XMage "choose_cards
+# label c3 matched 0 cards in the card-choice prompt". Both engines agree the
+# third card is not offered, but neither run counts as a pass.
+
+[[scenarios]]
+name = "CCP1 X is the number of lands: with two lands the third card is not offered"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c3"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = false },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Memnite" },
+  { label = "c2", card = "Memnite" },
+  { label = "c3", card = "Hill Giant" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+]

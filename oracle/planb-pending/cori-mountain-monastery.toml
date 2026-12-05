@@ -1,0 +1,75 @@
+# Cori Mountain Monastery: scenarios that could not be run in both engines.
+#
+# CM15b  kind = harness-gap.  Ruling 2025-04-04: timing rules still apply to the
+# card played from exile.  Checking that the exiled creature card is not
+# castable on the opponent's turn needs P1 to pass priority to P0 first.  The
+# Phase runner needs `pass_priority` for that ("P0 does not have priority to
+# cast" without it); the XMage runner rejects it ("unsupported action
+# pass_priority").  The stack-not-empty half of the timing rule is covered by
+# CM15 in oracle/scenarios/cori-mountain-monastery.toml.
+#
+# CM19  kind = harness-gap.  "You may play that card" includes playing a land
+# (CR 305.1, ruling 2025-04-04: a land only in your main phase with an empty
+# stack and a land play left).  `play_land` only accepts a card labeled in
+# hand (run_card_scenarios.py: "card needs a hand label"; XMage runner:
+# "unknown hand label"), so a land cannot be played from exile.  Not run in
+# either engine.
+
+[[scenarios]]
+name = "CM15b timing rules apply: the exiled creature card cannot be cast on the opponent's turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "pass_priority", player = "P1" },
+  { action = "cast", player = "P0", card = "top", from = "exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, "Island", "Island", "Island", "Island"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "CM19 an exiled land card can be played as the turn's land play"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "play_land", card = "top", from = "exile" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Island" }, "Memnite"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Island", count = 1 },
+  { zone = "exile", player = "P0", card = "Island", count = 0 },
+]

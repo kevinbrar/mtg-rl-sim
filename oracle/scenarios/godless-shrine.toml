@@ -1,0 +1,378 @@
+# Godless Shrine — Land — Plains Swamp
+# ({T}: Add {W} or {B}.)
+# As this land enters, you may pay 2 life. If you don't, it enters tapped.
+#
+# Rulings (Scryfall, 2018-10-05 and later): the land has two basic land types and is
+# not basic; if an effect puts it onto the battlefield tapped, you may pay 2 life, but
+# it still enters tapped. CR 614.1c/614.12 (as-enters replacement), CR 119.4 (a player
+# can pay life only if their life total is at least the payment), CR 305.6 (basic land
+# types grant the intrinsic mana ability), CR 106.1/601.2h (coloured costs need mana of
+# that colour).
+
+[[scenarios]]
+name = "GS1 pay 2 life, enters untapped and taps for {W} the same turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 0 },
+  { player = "P0", life = 18 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "GS2 pay 2 life, the land is untapped and costs exactly 2 life"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Godless Shrine", count = 0 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "GS3 decline the payment, enters tapped and no life is lost"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = true, count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "GS4 declined, the tapped land gives no {W} this turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "GS5 declined, the tapped land gives no {B} this turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "GS6 pay 2 life, it also taps for {B}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "GS7 untapped, it gives no {U}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "GS8 untapped, it gives no {R}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "GS9 untapped, it gives no {G}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "GS10 it taps for one mana, a second spell can't be paid"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, "Savannah Lions", "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+]
+
+[[scenarios]]
+name = "GS11 pay 2 life at exactly 2 life goes to 0 and loses"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 2
+hand = [{ card = "Godless Shrine", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 0 },
+  { player = "P0", lost = true },
+  { player = "P1", lost = false },
+]
+
+[[scenarios]]
+name = "GS12 at 3 life the payment leaves 1 life and the land untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 3
+hand = [{ card = "Godless Shrine", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { player = "P0", life = 1 },
+  { player = "P0", lost = false },
+]
+
+[[scenarios]]
+name = "GS13 at 1 life the payment is not offered and the land enters tapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock" },
+]
+
+[scenarios.setup.P0]
+life = 1
+hand = [{ card = "Godless Shrine", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = true, count = 1 },
+  { player = "P0", life = 1 },
+  { player = "P0", lost = false },
+]
+
+[[scenarios]]
+name = "GS14 it has both basic land types and only the Land card type"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", types = ["Land"], subtypes = ["Plains", "Swamp"], count = 1 },
+]
+
+[[scenarios]]
+name = "GS15 its Plains type lets Glacial Fortress enter untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, { card = "Glacial Fortress", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Glacial Fortress", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "GS16 its Swamp type lets Dragonskull Summit enter untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, { card = "Dragonskull Summit", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonskull Summit", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "GS17 it has no other land type, Sulfur Falls enters tapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Godless Shrine", label = "shock" }, { card = "Sulfur Falls", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Sulfur Falls", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Godless Shrine", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]

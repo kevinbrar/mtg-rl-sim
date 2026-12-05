@@ -1,0 +1,131 @@
+# Starting Town — scenarios that cannot run in both engines yet.
+# Oracle text and rulings: see oracle/scenarios/starting-town.toml.
+#
+# ST4 (harness-gap, Phase runner): the Phase scenario runner builds its state
+# without counting the scenario's first turn in the starting player's
+# turns_taken, so for the player named by active_player "your Nth turn" reads
+# one low. Observed: Phase puts the Town onto the battlefield untapped on that
+# player's fourth turn and accepts the cast (life 19); XMage puts it tapped and
+# refuses the cast. The engine's real game start
+# (start_game_with_starting_player) does count the first turn, so this is the
+# runner, not the card. Missing: the Phase runner must start the active
+# player's turns_taken at 1.
+#
+# ST8, ST10, ST12 (harness-gap, XMage runner): "{T}, Pay 1 life: Add one mana
+# of any color" raises XMage's "Select a color of mana to add 1 of it" choice
+# and the XMage runner has no action that answers it ("Missing CHOICE def").
+# Observed in Phase alone: ST8 reaches (life 15, all five spells resolve),
+# ST10 reaches (P0 at 0 life, lost). Missing: a scripted mana-colour choice
+# (or a way to activate a named mana ability) in the XMage runner.
+
+[[scenarios]]
+name = "ST4 on your fourth turn it enters tapped and cannot be tapped for mana"
+active_player = 0
+script = [
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "next_turn" },
+  { action = "play_land", card = "town" },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Starting Town", label = "town" }, "Merfolk of the Pearl Trident"]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.setup.P1]
+library_top = ["Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "ST8 the life ability makes each of the five colours, 1 life each"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Typhoid Rats" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Llanowar Elves" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "town.0", card = "Starting Town" },
+  { label = "town.1", card = "Starting Town" },
+  { label = "town.2", card = "Starting Town" },
+  { label = "town.3", card = "Starting Town" },
+  { label = "town.4", card = "Starting Town" },
+]
+hand = ["Savannah Lions", "Merfolk of the Pearl Trident", "Typhoid Rats", "Raging Goblin", "Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = true, count = 5 },
+  { player = "P0", life = 15 },
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Llanowar Elves", count = 1 },
+]
+
+[[scenarios]]
+name = "ST10 at 1 life the life ability can be paid and its controller loses"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 1
+battlefield = [
+  { label = "town", card = "Starting Town" },
+]
+hand = ["Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 0 },
+  { player = "P0", lost = true },
+  { player = "P1", lost = false },
+]
+
+[[scenarios]]
+name = "ST12 on your first turn it taps for a colour and costs 1 life"
+active_player = 0
+script = [
+  { action = "play_land", card = "town" },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Starting Town", label = "town" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Starting Town", tapped = true, count = 1 },
+  { player = "P0", life = 19 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+]

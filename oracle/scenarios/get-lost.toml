@@ -1,0 +1,300 @@
+# Get Lost {1}{W} Instant (LCI 14)
+# Destroy target creature, enchantment, or planeswalker. Its controller
+# creates two Map tokens. (They're artifacts with "{1}, {T}, Sacrifice this
+# token: Target creature you control explores. Activate only as a sorcery.")
+#
+# Ruling 2023-11-10: Map tokens are a kind of predefined token. Each one is a
+# colorless artifact with the artifact subtype Map.
+# CR 608.2b: with its only target illegal the spell doesn't resolve, so no
+# Maps are created. CR 702.12b: an indestructible target is not destroyed, and
+# its controller still creates the Maps.
+
+[[scenarios]]
+name = "GL1 destroys an opposing creature; its controller creates two Map tokens"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Map", count = 2, types = ["Artifact"], subtypes = ["Map"], colors = [] },
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "GL2 destroys an opposing enchantment"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["glory"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "glory", card = "Glorious Anthem" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Glorious Anthem", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Glorious Anthem", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Map", count = 2, types = ["Artifact"], subtypes = ["Map"], colors = [] },
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "GL3 destroys an opposing planeswalker"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["jace"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "jace", card = "Jace Beleren" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Jace Beleren", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Jace Beleren", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Map", count = 2, types = ["Artifact"], subtypes = ["Map"], colors = [] },
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "GL4 on the caster's own creature the caster creates the Maps"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Map", count = 2, types = ["Artifact"], subtypes = ["Map"], colors = [] },
+  { zone = "battlefield", player = "P1", card = "Map", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = true },
+  { zone = "battlefield", player = "P1", card = "Hill Giant", count = 1 },
+]
+
+[[scenarios]]
+name = "GL5 an indestructible target is not destroyed but its controller still creates two Maps"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["myr"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "myr", card = "Darksteel Myr" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Darksteel Myr", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Map", count = 2, types = ["Artifact"], subtypes = ["Map"], colors = [] },
+  { zone = "graveyard", player = "P0", card = "Get Lost", count = 1 },
+]
+
+[[scenarios]]
+name = "GL6 the target is destroyed in response: Get Lost does not resolve and no Maps are created"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["bears"] },
+  { action = "cast", card = "Shock", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plateau" },
+  { label = "land.2", card = "Plateau" },
+  { label = "land.3", card = "Plateau" },
+]
+hand = ["Get Lost", "Shock"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Map", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Map", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+]
+
+[[scenarios]]
+name = "GL7 a noncreature artifact is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["ingot"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "ingot", card = "Darksteel Ingot" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Map", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Ingot", count = 1 },
+]
+
+[[scenarios]]
+name = "GL8 with only lands and artifacts on the battlefield Get Lost can't be cast"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+  { label = "ingot", card = "Darksteel Ingot" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Map", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "GL9 a player is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Get Lost", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Plains" },
+  { label = "land.2", card = "Plains" },
+]
+hand = ["Get Lost"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Get Lost", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 2, tapped = false },
+  { zone = "battlefield", player = "P1", card = "Map", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Island", count = 1 },
+]

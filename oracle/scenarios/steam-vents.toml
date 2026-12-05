@@ -1,0 +1,378 @@
+# Steam Vents — Land — Island Mountain
+# ({T}: Add {U} or {R}.)
+# As this land enters, you may pay 2 life. If you don't, it enters tapped.
+#
+# Rulings (Scryfall, 2018-10-05 and later): the land has two basic land types and is
+# not basic; if an effect puts it onto the battlefield tapped, you may pay 2 life, but
+# it still enters tapped. CR 614.1c/614.12 (as-enters replacement), CR 119.4 (a player
+# can pay life only if their life total is at least the payment), CR 305.6 (basic land
+# types grant the intrinsic mana ability), CR 106.1/601.2h (coloured costs need mana of
+# that colour).
+
+[[scenarios]]
+name = "SV1 pay 2 life, enters untapped and taps for {U} the same turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+  { player = "P0", life = 18 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "SV2 pay 2 life, the land is untapped and costs exactly 2 life"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Steam Vents", count = 0 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "SV3 decline the payment, enters tapped and no life is lost"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = true, count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "SV4 declined, the tapped land gives no {U} this turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+  { action = "cast", card = "Merfolk of the Pearl Trident", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Merfolk of the Pearl Trident"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "SV5 declined, the tapped land gives no {R} this turn"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = false },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "SV6 pay 2 life, it also taps for {R}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "SV7 untapped, it gives no {W}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Savannah Lions"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "SV8 untapped, it gives no {B}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Typhoid Rats"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "SV9 untapped, it gives no {G}"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Llanowar Elves"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "SV10 it taps for one mana, a second spell can't be paid"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "cast", card = "Merfolk of the Pearl Trident" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, "Merfolk of the Pearl Trident", "Raging Goblin"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk of the Pearl Trident", count = 1 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+]
+
+[[scenarios]]
+name = "SV11 pay 2 life at exactly 2 life goes to 0 and loses"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 2
+hand = [{ card = "Steam Vents", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 0 },
+  { player = "P0", lost = true },
+  { player = "P1", lost = false },
+]
+
+[[scenarios]]
+name = "SV12 at 3 life the payment leaves 1 life and the land untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 3
+hand = [{ card = "Steam Vents", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { player = "P0", life = 1 },
+  { player = "P0", lost = false },
+]
+
+[[scenarios]]
+name = "SV13 at 1 life the payment is not offered and the land enters tapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock" },
+]
+
+[scenarios.setup.P0]
+life = 1
+hand = [{ card = "Steam Vents", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = true, count = 1 },
+  { player = "P0", life = 1 },
+  { player = "P0", lost = false },
+]
+
+[[scenarios]]
+name = "SV14 it has both basic land types and only the Land card type"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Steam Vents", types = ["Land"], subtypes = ["Island", "Mountain"], count = 1 },
+]
+
+[[scenarios]]
+name = "SV15 its Island type lets Glacial Fortress enter untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, { card = "Glacial Fortress", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Glacial Fortress", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "SV16 its Mountain type lets Dragonskull Summit enter untapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, { card = "Dragonskull Summit", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonskull Summit", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]
+
+[[scenarios]]
+name = "SV17 it has no other land type, Isolated Chapel enters tapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "shock", pay_life = true },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "play_land", card = "check" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = [{ card = "Steam Vents", label = "shock" }, { card = "Isolated Chapel", label = "check" }]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.setup.P1]
+library_top = ["Memnite", "Memnite", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Isolated Chapel", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Steam Vents", tapped = false, count = 1 },
+  { player = "P0", life = 18 },
+]

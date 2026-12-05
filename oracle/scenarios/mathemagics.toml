@@ -1,0 +1,178 @@
+# Mathemagics {X}{X}{U}{U} Sorcery
+# Target player draws 2^X cards.
+# (Scryfall lists no rulings for this card.)
+#
+# CR 107.3a: X is chosen as the spell is cast; with {X}{X} the caster pays X twice.
+# CR 121.4 / 704.5b: a player who tried to draw from an empty library loses
+# the next time state-based actions are checked.
+
+[[scenarios]]
+name = "MM1 X=2 costs six mana and the caster draws four"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Mathemagics", x = 2, targets = ["@P0"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Mathemagics",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Mountain",
+  "Mountain",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 4 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Mathemagics", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 6 },
+  { zone = "hand", player = "P1", card = "Swamp", count = 0 },
+]
+
+[[scenarios]]
+name = "MM2 X=0 costs only UU and still draws one card"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Mathemagics", x = 0, targets = ["@P0"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Mathemagics",
+]
+library_top = [
+  "Forest",
+  "Mountain",
+  "Mountain",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Mathemagics", count = 1 },
+]
+
+[[scenarios]]
+name = "MM3 X=1 targeting the opponent makes that player draw two"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Mathemagics", x = 1, targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Mathemagics",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+  "Plains",
+  "Plains",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P1", card = "Swamp", count = 2 },
+  { zone = "hand", player = "P1", card = "Plains", count = 0 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Mathemagics", count = 1 },
+]
+
+[[scenarios]]
+name = "MM4 X=3 costs eight mana and draws eight"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Mathemagics", x = 3, targets = ["@P0"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Mathemagics",
+]
+library_top = [
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Forest",
+  "Mountain",
+  "Mountain",
+]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "island.5", card = "Island" },
+  { label = "island.6", card = "Island" },
+  { label = "island.7", card = "Island" },
+  { label = "island.8", card = "Island" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Swamp",
+  "Swamp",
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Forest", count = 8 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Mathemagics", count = 1 },
+]

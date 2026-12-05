@@ -1,0 +1,575 @@
+# Deadly Cover-Up: scenarios that are NOT in oracle/scenarios/deadly-cover-up.toml because they do not match
+# between phase-rs and XMage, or because the scenario language cannot express them.
+# The comment above each scenario gives the kind (engine-bug, xmage-bug, harness-gap),
+# what each engine did when it was run, and the rule or ruling.
+
+# engine-bug: phase-rs card data gives Deadly Cover-Up a cast-time target (ChangeZone with a Typed
+# filter "card owned by an opponent in a graveyard") whether or not evidence is collected.
+# phase-rs: the cast is refused, "Action not allowed: No legal targets available"; the card cannot be
+# cast at all while the opponent graveyard is empty.
+# XMage: reach true; Grizzly Bears and Centaur Courser destroyed, Darksteel Myr stays, nothing exiled.
+# CR 115.1 / 601.2c: a spell has targets only where its text says "target". "Exile a card from an
+# opponent's graveyard" is chosen on resolution and only if evidence was collected (CR 608.2c, 608.2d).
+[[scenarios]]
+name = "DC-P1 no evidence and an empty opponent graveyard: it is still a castable wrath"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Deadly Cover-Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 5 },
+  { zone = "graveyard", player = "P0", card = "Deadly Cover-Up", count = 1 },
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 0 },
+]
+
+# engine-bug: phase-rs card data gives Deadly Cover-Up a cast-time target (ChangeZone with a Typed
+# filter "card owned by an opponent in a graveyard") whether or not evidence is collected.
+# phase-rs: the runner panics, "SpellCast could not satisfy required target slot 0: no declared target
+# matches its legal set" (legal targets are the two cards in P1's graveyard); with one of them given as
+# cast.targets Phase resolves and exiles nothing.
+# XMage: reach true with no target asked for.
+# CR 115.1 / 601.2c: a spell has targets only where its text says "target". "Exile a card from an
+# opponent's graveyard" is chosen on resolution and only if evidence was collected (CR 608.2c, 608.2d).
+# The indestructible Darksteel Myr survives (CR 702.12b).
+[[scenarios]]
+name = "DC-P2 with an empty graveyard no evidence is collected: creatures die, nothing is exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Deadly Cover-Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+graveyard = [
+  { label = "gy.shock", card = "Shock" },
+  { label = "gy.forest", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 5 },
+  { zone = "graveyard", player = "P0", card = "Deadly Cover-Up", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Forest", count = 1 },
+  { zone = "exile", player = "P1", card = "Shock", count = 0 },
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 0 },
+]
+
+# engine-bug: phase-rs card data gives Deadly Cover-Up a cast-time target (ChangeZone with a Typed
+# filter "card owned by an opponent in a graveyard") whether or not evidence is collected.
+# phase-rs: the runner panics, "SpellCast could not satisfy required target slot 0: no declared target
+# matches its legal set" (legal targets are the two cards in P1's graveyard); with one of them given as
+# cast.targets Phase resolves and exiles nothing.
+# XMage: reach true with no target asked for.
+# CR 115.1 / 601.2c: a spell has targets only where its text says "target". "Exile a card from an
+# opponent's graveyard" is chosen on resolution and only if evidence was collected (CR 608.2c, 608.2d).
+# Ruling 2024-02-02: total mana value 4 + 1 + 0 = 5 is less than 6.
+[[scenarios]]
+name = "DC-P3 a graveyard with total mana value five cannot collect evidence 6"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Deadly Cover-Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "ev.spider", card = "Giant Spider" },
+  { label = "ev.splitter", card = "Bonesplitter" },
+  { label = "ev.land", card = "Mountain" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+graveyard = [
+  { label = "gy.shock", card = "Shock" },
+  { label = "gy.forest", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 5 },
+  { zone = "graveyard", player = "P0", card = "Deadly Cover-Up", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Forest", count = 1 },
+  { zone = "exile", player = "P1", card = "Shock", count = 0 },
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Giant Spider", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Mountain", count = 1 },
+  { zone = "exile", player = "P0", card = "Giant Spider", count = 0 },
+]
+
+# engine-bug: phase-rs card data gives Deadly Cover-Up a cast-time target (ChangeZone with a Typed
+# filter "card owned by an opponent in a graveyard") whether or not evidence is collected.
+# phase-rs: the runner panics, "SpellCast could not satisfy required target slot 0: no declared target
+# matches its legal set" (legal targets are the two cards in P1's graveyard); with one of them given as
+# cast.targets Phase resolves and exiles nothing.
+# XMage: reach true with no target asked for.
+# CR 115.1 / 601.2c: a spell has targets only where its text says "target". "Exile a card from an
+# opponent's graveyard" is chosen on resolution and only if evidence was collected (CR 608.2c, 608.2d).
+# Also: Phase declines the optional cost without consuming the choose_optional answer.
+[[scenarios]]
+name = "DC-P4 evidence available but declined: creatures die, nothing is exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["no"] },
+  { action = "cast", card = "Deadly Cover-Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "ev.spider", card = "Giant Spider" },
+  { label = "ev.courser", card = "Centaur Courser" },
+  { label = "ev.splitter", card = "Bonesplitter" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+graveyard = [
+  { label = "gy.shock", card = "Shock" },
+  { label = "gy.forest", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 5 },
+  { zone = "graveyard", player = "P0", card = "Deadly Cover-Up", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Forest", count = 1 },
+  { zone = "exile", player = "P1", card = "Shock", count = 0 },
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Giant Spider", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "exile", player = "P0", card = "Giant Spider", count = 0 },
+]
+
+# harness-gap: the Phase runner cannot pay the optional collect-evidence cost. Its scripted cast declines
+# an optional additional cost unless cast.kicker / cost_choice / sacrifice is set, each of which is refused
+# for this card ("cast.kicker is scripted but Deadly Cover-Up has no kicker"); choose_optional is not
+# consumed. So nothing after "If evidence was collected" can be run in Phase.
+# cast.targets here names the card XMage asks for on resolution (TestPlayer answers chooseTarget from the
+# target queue); the card is not targeted.
+# phase-rs: "4 choose_cards group(s) were unconsumed when the script ended" (evidence not collected).
+# XMage: reach true; exile holds five Shocks, Giant Spider, Centaur Courser; P1 hand Divination, Island, Island.
+# Evidence: Giant Spider (4) + Centaur Courser (3) = 7 >= 6. P1 loses two Shocks from
+# hand, so draws two; the rest of the library is all Islands, so the shuffle does not show.
+[[scenarios]]
+name = "DC-P5 evidence collected: every Shock leaves graveyard, hand and library, and the owner draws two"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["ev.spider", "ev.courser"] },
+  { action = "choose_cards", cards = ["gy.shock2"] },
+  { action = "choose_cards", cards = ["hand.shock1", "hand.shock2"] },
+  { action = "choose_cards", cards = ["lib.shock"] },
+  { action = "cast", card = "Deadly Cover-Up", targets = ["gy.shock"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "ev.spider", card = "Giant Spider" },
+  { label = "ev.courser", card = "Centaur Courser" },
+  { label = "ev.splitter", card = "Bonesplitter" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  { label = "hand.shock1", card = "Shock" },
+  { label = "hand.shock2", card = "Shock" },
+  "Divination",
+]
+library_top = [
+  { label = "lib.shock", card = "Shock" },
+  "Island",
+  "Island",
+  "Island",
+]
+graveyard = [
+  { label = "gy.shock", card = "Shock" },
+  { label = "gy.shock2", card = "Shock" },
+  { label = "gy.forest", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 5 },
+  { zone = "graveyard", player = "P0", card = "Deadly Cover-Up", count = 1 },
+  { zone = "exile", player = "P0", card = "Giant Spider", count = 1 },
+  { zone = "exile", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "exile", player = "P1", card = "Shock", count = 5 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 0 },
+  { zone = "hand", player = "P1", card = "Shock", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Forest", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 2 },
+  { zone = "hand", player = "P1", card = "Divination", count = 1 },
+]
+
+# harness-gap: the Phase runner cannot pay the optional collect-evidence cost. Its scripted cast declines
+# an optional additional cost unless cast.kicker / cost_choice / sacrifice is set, each of which is refused
+# for this card ("cast.kicker is scripted but Deadly Cover-Up has no kicker"); choose_optional is not
+# consumed. So nothing after "If evidence was collected" can be run in Phase.
+# cast.targets here names the card XMage asks for on resolution (TestPlayer answers chooseTarget from the
+# target queue); the card is not targeted.
+# phase-rs: "Action not allowed: No legal targets available" (see DC-P1: the card is picked on cast, when
+# the Grizzly Bears is still on the battlefield).
+# XMage: reach true; Grizzly Bears is destroyed and then exiled from the graveyard.
+# Destroy all creatures happens first, so the destroyed Grizzly Bears is in the graveyard to be exiled.
+[[scenarios]]
+name = "DC-P6 a creature destroyed by the spell can be the card exiled from the graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["ev.spider", "ev.courser"] },
+  { action = "cast", card = "Deadly Cover-Up", targets = ["opp.bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "ev.spider", card = "Giant Spider" },
+  { label = "ev.courser", card = "Centaur Courser" },
+  { label = "ev.splitter", card = "Bonesplitter" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 0 },
+  { zone = "exile", player = "P0", card = "Giant Spider", count = 1 },
+]
+
+# harness-gap: the Phase runner cannot pay the optional collect-evidence cost. Its scripted cast declines
+# an optional additional cost unless cast.kicker / cost_choice / sacrifice is set, each of which is refused
+# for this card ("cast.kicker is scripted but Deadly Cover-Up has no kicker"); choose_optional is not
+# consumed. So nothing after "If evidence was collected" can be run in Phase.
+# cast.targets here names the card XMage asks for on resolution (TestPlayer answers chooseTarget from the
+# target queue); the card is not targeted.
+# phase-rs: "4 choose_cards group(s) were unconsumed when the script ended" (evidence not collected).
+# XMage: reach true; one Forest exiled, the Forests in graveyard, hand and library stay.
+# Ruling 2024-02-02: "any number" lets the caster leave the other Forests.
+# P1 exiled nothing from hand, so draws nothing.
+[[scenarios]]
+name = "DC-P7 exiling a basic land may leave the other copies where they are"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["ev.spider", "ev.courser"] },
+  { action = "choose_cards", cards = [] },
+  { action = "choose_cards", cards = [] },
+  { action = "choose_cards", cards = [] },
+  { action = "cast", card = "Deadly Cover-Up", targets = ["gy.forest"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "ev.spider", card = "Giant Spider" },
+  { label = "ev.courser", card = "Centaur Courser" },
+  { label = "ev.splitter", card = "Bonesplitter" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  { label = "hand.forest", card = "Forest" },
+]
+library_top = [
+  "Forest",
+  "Forest",
+]
+graveyard = [
+  { label = "gy.forest", card = "Forest" },
+  { label = "gy.forest2", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Forest", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Forest", count = 1 },
+  { zone = "hand", player = "P1", card = "Forest", count = 1 },
+  { zone = "exile", player = "P0", card = "Giant Spider", count = 1 },
+]
+
+# harness-gap: the Phase runner cannot pay the optional collect-evidence cost. Its scripted cast declines
+# an optional additional cost unless cast.kicker / cost_choice / sacrifice is set, each of which is refused
+# for this card ("cast.kicker is scripted but Deadly Cover-Up has no kicker"); choose_optional is not
+# consumed. So nothing after "If evidence was collected" can be run in Phase.
+# cast.targets here names the card XMage asks for on resolution (TestPlayer answers chooseTarget from the
+# target queue); the card is not targeted.
+# Also a gap in the XMage runner: with no card to choose it fails with "Missing TARGET def ...
+# TargetCardInOpponentsGraveyard: selected 0, more possible 0", and "@skip" is refused for a required pick.
+# phase-rs: "Action not allowed: No legal targets available". XMage: no result.
+# The graveyard is checked on resolution, after the destruction: P1 has no creature to die into it.
+[[scenarios]]
+name = "DC-P8 evidence collected but the opponent graveyard is empty: only the creatures die"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_optional", answers = ["yes"] },
+  { action = "choose_cards", cards = ["ev.spider", "ev.courser"] },
+  { action = "cast", card = "Deadly Cover-Up" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Deadly Cover-Up",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "ev.spider", card = "Giant Spider" },
+  { label = "ev.courser", card = "Centaur Courser" },
+  { label = "ev.splitter", card = "Bonesplitter" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+  { label = "swamp.5", card = "Swamp" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+hand = [
+  "Shock",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "opp.myr", card = "Darksteel Myr" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Giant Spider", count = 1 },
+  { zone = "exile", player = "P0", card = "Centaur Courser", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "hand", player = "P1", card = "Island", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Deadly Cover-Up", count = 1 },
+]

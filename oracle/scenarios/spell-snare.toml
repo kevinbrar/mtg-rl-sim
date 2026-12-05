@@ -1,0 +1,276 @@
+# Spell Snare {U} Instant
+# Counter target spell with mana value 2.
+#
+# Scryfall lists no rulings for this card.
+# CR 202.3: a spell's mana value is the total of its mana cost. CR 202.3e: on
+# the stack X is the value chosen for it. CR 115.1 / 601.2c: with no spell of
+# mana value 2 on the stack Spell Snare has no legal target and can't be
+# cast. CR 101.2 / 608.2: a spell that can't be countered is still a legal
+# target; Spell Snare resolves and does nothing to it.
+#
+# The XMage runner only scripts the active player, so P0 casts a spell, holds
+# priority and aims Spell Snare at its own spell.
+
+[[scenarios]]
+name = "SS1 counters a creature spell with mana value 2"
+active_player = 0
+script = [
+  { action = "cast", card = "Merfolk Looter" },
+  { action = "cast", card = "Spell Snare", targets = ["looter"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = [{ card = "Merfolk Looter", label = "looter" }, "Spell Snare"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Merfolk Looter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Merfolk Looter", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = true },
+  { zone = "graveyard", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "hand", player = "P0", card = "Spell Snare", count = 0 },
+]
+
+[[scenarios]]
+name = "SS2 a spell with mana value 1 is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Savannah Lions" },
+  { action = "cast", card = "Spell Snare", targets = ["lions"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "island.1", card = "Island" },
+]
+hand = [{ card = "Savannah Lions", label = "lions" }, "Spell Snare"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Spell Snare", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "SS3 a spell with mana value 3 is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Leatherback Baloth" },
+  { action = "cast", card = "Spell Snare", targets = ["baloth"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "island.1", card = "Island" },
+]
+hand = [{ card = "Leatherback Baloth", label = "baloth" }, "Spell Snare"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Leatherback Baloth", count = 1 },
+  { zone = "hand", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Spell Snare", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "SS4 a spell with mana value 0 is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Memnite" },
+  { action = "cast", card = "Spell Snare", targets = ["memnite"], expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+]
+hand = [{ card = "Memnite", label = "memnite" }, "Spell Snare"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "hand", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Spell Snare", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "SS5 X counts on the stack: Prosperity with X=1 has mana value 2 and is countered"
+active_player = 0
+script = [
+  { action = "cast", card = "Prosperity", x = 1 },
+  { action = "cast", card = "Spell Snare", targets = ["prosperity"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = [{ card = "Prosperity", label = "prosperity" }, "Spell Snare"]
+library_top = ["Hill Giant", "Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+library_top = ["Walking Corpse", "Walking Corpse"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Prosperity", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "hand", player = "P1", card = "Walking Corpse", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = true },
+]
+
+[[scenarios]]
+name = "SS6 X counts on the stack: Prosperity with X=2 has mana value 3 and is not a legal target"
+active_player = 0
+script = [
+  { action = "cast", card = "Prosperity", x = 2 },
+  { action = "cast", card = "Spell Snare", targets = ["prosperity"], expect = "refused" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Zephyr Sprite" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = [{ card = "Prosperity", label = "prosperity" }, "Spell Snare", "Zephyr Sprite"]
+library_top = ["Hill Giant", "Hill Giant", "Memnite"]
+
+[scenarios.setup.P1]
+battlefield = []
+library_top = ["Walking Corpse", "Walking Corpse", "Memnite"]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Prosperity", count = 1 },
+  { zone = "hand", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 2 },
+  { zone = "hand", player = "P1", card = "Walking Corpse", count = 2 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 4, tapped = true },
+]
+
+[[scenarios]]
+name = "SS7 a mana value 2 spell that can't be countered is targeted but resolves"
+active_player = 0
+script = [
+  { action = "cast", card = "Vexing Shusher" },
+  { action = "cast", card = "Spell Snare", targets = ["shusher"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "island.1", card = "Island" },
+]
+hand = [{ card = "Vexing Shusher", label = "shusher" }, "Spell Snare"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Vexing Shusher", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Vexing Shusher", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Spell Snare", count = 1 },
+]
+
+[[scenarios]]
+name = "SS8 counters an instant with mana value 2 before it draws"
+active_player = 0
+script = [
+  { action = "cast", card = "Think Twice" },
+  { action = "cast", card = "Spell Snare", targets = ["twice"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = [{ card = "Think Twice", label = "twice" }, "Spell Snare"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Think Twice", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "hand", player = "P0", card = "Spell Snare", count = 0 },
+]
+
+[[scenarios]]
+name = "SS9 not castable with no spell on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Spell Snare", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = ["Spell Snare"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "p1bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Spell Snare", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+]

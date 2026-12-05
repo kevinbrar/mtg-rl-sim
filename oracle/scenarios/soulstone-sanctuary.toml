@@ -1,0 +1,204 @@
+# Soulstone Sanctuary (FDN) - Scryfall Oracle text:
+#   {T}: Add {C}.
+#   {4}: This land becomes a 3/3 creature with vigilance and all creature types. It's still a land.
+# Rulings (2024-11-08): the effect has no duration; a land that became a creature
+# and was not under your control continuously since your most recent turn began
+# cannot attack or be tapped for mana that turn.
+
+[[scenarios]]
+name = "SS1 four mana makes it a colourless 3/3 creature land"
+active_player = 0
+script = [
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "wastes-1", card = "Wastes" },
+  { label = "wastes-2", card = "Wastes" },
+  { label = "wastes-3", card = "Wastes" },
+  { label = "wastes-4", card = "Wastes" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", types = ["Creature", "Land"], colors = [], creature = true, power = 3, toughness = 3, tapped = false, tapped_labels = ["wastes-1", "wastes-2", "wastes-3", "wastes-4"], count = 1 },
+]
+
+[[scenarios]]
+name = "SS2 it can tap itself for part of the cost"
+active_player = 0
+script = [
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "wastes-1", card = "Wastes" },
+  { label = "wastes-2", card = "Wastes" },
+  { label = "wastes-3", card = "Wastes" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", types = ["Creature", "Land"], creature = true, power = 3, toughness = 3, tapped = true, tapped_labels = ["wastes-1", "wastes-2", "wastes-3"], count = 1 },
+]
+
+[[scenarios]]
+name = "SS3 three mana is not enough"
+active_player = 0
+script = [
+  { action = "activate", source = "sanctuary", ability = "{4}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "wastes-1", card = "Wastes" },
+  { label = "wastes-2", card = "Wastes" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", types = ["Land"], creature = false, power_is_null = true, toughness_is_null = true, tapped = false, count = 1 },
+]
+
+# Ruling 2024-11-08: it stays a creature after the turn ends (checked on the next two turns).
+[[scenarios]]
+name = "SS5 the effect has no duration"
+active_player = 0
+script = [
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "wastes-1", card = "Wastes" },
+  { label = "wastes-2", card = "Wastes" },
+  { label = "wastes-3", card = "Wastes" },
+  { label = "wastes-4", card = "Wastes" },
+]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", types = ["Creature", "Land"], creature = true, power = 3, toughness = 3, tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "SS6 vigilance: it attacks for 3 and stays untapped"
+active_player = 0
+script = [
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["sanctuary"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+  { label = "wastes-1", card = "Wastes" },
+  { label = "wastes-2", card = "Wastes" },
+  { label = "wastes-3", card = "Wastes" },
+  { label = "wastes-4", card = "Wastes" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", creature = true, power = 3, toughness = 3, tapped = false, count = 1 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "SS7 colourless mana pays a generic cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+]
+hand = ["Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", tapped = true, creature = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Bonesplitter", count = 0 },
+]
+
+[[scenarios]]
+name = "SS8 colourless mana cannot pay a coloured cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "sanctuary", card = "Soulstone Sanctuary" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 20 },
+]
+
+# Ruling 2024-11-08 / CR 302.6: a creature that came under your control this turn cannot pay a {T} cost.
+[[scenarios]]
+name = "SS9 animated the turn it was played it cannot be tapped for mana"
+active_player = 0
+script = [
+  { action = "play_land", card = "sanctuary" },
+  { action = "activate", source = "sanctuary", ability = "{4}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Bonesplitter", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "wastes-1", card = "Wastes" },
+  { label = "wastes-2", card = "Wastes" },
+  { label = "wastes-3", card = "Wastes" },
+  { label = "wastes-4", card = "Wastes" },
+]
+hand = [{ card = "Soulstone Sanctuary", label = "sanctuary" }, "Bonesplitter"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Soulstone Sanctuary", types = ["Creature", "Land"], creature = true, power = 3, toughness = 3, tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Bonesplitter", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Bonesplitter", count = 0 },
+]

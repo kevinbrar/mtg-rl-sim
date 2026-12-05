@@ -1,0 +1,199 @@
+# Restless Reef (LCI) - Scryfall Oracle text:
+#   This land enters tapped.
+#   {T}: Add {U} or {B}.
+#   {2}{U}{B}: Until end of turn, this land becomes a 4/4 blue and black Shark
+#   creature with deathtouch. It's still a land.
+#   Whenever this land attacks, target player mills four cards.
+# Rulings (2023-11-10): the attack trigger works however the land became a
+# creature; a land that became a creature and was not under your control
+# continuously since your most recent turn began cannot attack or be tapped
+# for mana that turn.
+
+[[scenarios]]
+name = "RF1 enters tapped"
+active_player = 0
+script = [
+  { action = "play_land", card = "reef" },
+]
+
+[scenarios.setup.P0]
+hand = [{ card = "Restless Reef", label = "reef" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", types = ["Land"], subtypes = [], colors = [], creature = false, tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "RF2 activation makes a 4/4 blue and black Shark creature land"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+  { label = "island-1", card = "Island" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", types = ["Creature", "Land"], subtypes = ["Shark"], colors = ["B", "U"], creature = true, power = 4, toughness = 4, tapped = false, tapped_labels = ["island-1", "swamp-1", "forest-1", "forest-2"], count = 1 },
+]
+
+[[scenarios]]
+name = "RF3 it reverts at end of turn"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+  { label = "island-1", card = "Island" },
+  { label = "swamp-1", card = "Swamp" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", types = ["Land"], subtypes = [], colors = [], creature = false, power_is_null = true, toughness_is_null = true, count = 1 },
+]
+
+# Four mana are available but none of it is black (the Reef itself is tapped).
+[[scenarios]]
+name = "RF4 the cost needs both blue and black"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef", tapped = true },
+  { label = "island-1", card = "Island" },
+  { label = "island-2", card = "Island" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", types = ["Land"], creature = false, tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "RF5 it can pay its own black mana"
+active_player = 0
+script = [
+  { action = "activate", source = "reef", ability = "{2}{U}{B}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+  { label = "island-1", card = "Island" },
+  { label = "forest-1", card = "Forest" },
+  { label = "forest-2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", types = ["Creature", "Land"], creature = true, power = 4, toughness = 4, tapped = true, tapped_labels = ["island-1", "forest-1", "forest-2"], count = 1 },
+]
+
+[[scenarios]]
+name = "RF9 it taps for blue"
+active_player = 0
+script = [
+  { action = "cast", card = "Unsummon", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+]
+hand = ["Unsummon"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", tapped = true, count = 1 },
+  { zone = "hand", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Unsummon", count = 1 },
+]
+
+[[scenarios]]
+name = "RF10 it taps for black"
+active_player = 0
+script = [
+  { action = "cast", card = "Disfigure", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+]
+hand = ["Disfigure"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", tapped = true, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Disfigure", count = 1 },
+]
+
+[[scenarios]]
+name = "RF11 it does not tap for red"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "reef", card = "Restless Reef" },
+]
+hand = ["Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Restless Reef", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 20 },
+]

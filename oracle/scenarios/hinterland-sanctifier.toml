@@ -1,0 +1,194 @@
+# Hinterland Sanctifier {W} Creature — Rabbit Cleric 1/2
+# Whenever another creature you control enters, you gain 1 life.
+# Ruling (2024-07-26): if it enters at the same time as other creatures you
+# control, it triggers once for each of them.
+
+[[scenarios]]
+name = "HS1 Hinterland Sanctifier is cast and resolves; it does not trigger for itself"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Hinterland Sanctifier" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Hinterland Sanctifier"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Hinterland Sanctifier", count = 1, power = 1, toughness = 2, types = ["Creature"], subtypes = ["Rabbit", "Cleric"], colors = ["W"] },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "HS2 another creature you control enters: gain 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Grizzly Bears"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "sanctifier", card = "Hinterland Sanctifier" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "HS3 two creature tokens enter at once: two triggers, 2 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Raise the Alarm" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Raise the Alarm"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "sanctifier", card = "Hinterland Sanctifier" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+  { zone = "battlefield", player = "P0", card = "Soldier", count = 2 },
+]
+
+[[scenarios]]
+name = "HS5 a second Sanctifier entering triggers the first one only: 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Hinterland Sanctifier" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Hinterland Sanctifier"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "sanctifier", card = "Hinterland Sanctifier" },
+  { label = "plains.1", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Hinterland Sanctifier", count = 2 },
+]
+
+[[scenarios]]
+name = "HS6 a creature entering under an opponent's control does not trigger it"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "sanctifier", card = "Hinterland Sanctifier" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Grizzly Bears"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "HS7 a noncreature permanent entering does not trigger it"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Darksteel Relic" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Darksteel Relic"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "sanctifier", card = "Hinterland Sanctifier" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Darksteel Relic", count = 1 },
+]

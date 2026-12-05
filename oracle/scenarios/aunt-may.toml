@@ -1,0 +1,200 @@
+# Aunt May {W} Legendary Creature — Human Citizen 0/2
+# Whenever another creature you control enters, you gain 1 life. If it's a
+# Spider, put a +1/+1 counter on it.
+# No rulings on Scryfall. Changeling: CR 702.73a (every creature type).
+
+[[scenarios]]
+name = "AM1 Aunt May is cast and resolves; she does not trigger for herself"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Aunt May" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Aunt May"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Aunt May", count = 1, power = 0, toughness = 2, types = ["Creature"], subtypes = ["Human", "Citizen"], colors = ["W"] },
+  { zone = "battlefield", player = "P0", card = "Plains", count = 1, tapped = true },
+  { zone = "hand", player = "P0", card = "Aunt May", count = 0 },
+]
+
+[[scenarios]]
+name = "AM2 a non-Spider creature enters: gain 1 life, no counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Grizzly Bears"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "may", card = "Aunt May" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, power = 2, toughness = 2 },
+  { zone = "battlefield", player = "P0", card = "Aunt May", count = 1, power = 0, toughness = 2 },
+]
+
+[[scenarios]]
+name = "AM3 a Spider enters: gain 1 life and the Spider gets a +1/+1 counter"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Giant Spider" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Giant Spider"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "may", card = "Aunt May" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 21 },
+  { zone = "battlefield", player = "P0", card = "Giant Spider", count = 1, power = 3, toughness = 5, counters = { "+1/+1" = 1 } },
+  { zone = "battlefield", player = "P0", card = "Aunt May", count = 1, power = 0, toughness = 2 },
+]
+
+[[scenarios]]
+name = "AM5 two creature tokens enter at once: two triggers, 2 life, no counters"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Raise the Alarm" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Raise the Alarm"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "may", card = "Aunt May" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+  { zone = "battlefield", player = "P0", card = "Soldier", count = 2, power = 1, toughness = 1 },
+]
+
+[[scenarios]]
+name = "AM6 a creature entering under an opponent's control does not trigger it"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "may", card = "Aunt May" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = ["Grizzly Bears"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, power = 2, toughness = 2 },
+]
+
+[[scenarios]]
+name = "AM7 a noncreature artifact entering does not trigger it"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Darksteel Relic" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Darksteel Relic"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "may", card = "Aunt May" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Darksteel Relic", count = 1 },
+]

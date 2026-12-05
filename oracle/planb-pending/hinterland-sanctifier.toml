@@ -1,0 +1,44 @@
+# Hinterland Sanctifier {W} Creature — Rabbit Cleric 1/2
+# Whenever another creature you control enters, you gain 1 life.
+# Ruling (2024-07-26): if it enters at the same time as other creatures you
+# control, it triggers once for each of them.
+#
+# PENDING (harness-gap): two Sanctifiers trigger at once. XMage's runner cannot
+# auto-order same-text triggers from different sources ("Cannot auto-order
+# non-identical triggered abilities"); it needs `order_triggers` with
+# only = "xmage", and each such use must be backed by a STATUS.md entry, which
+# this batch may not edit. As written below it matches in phase-rs and XMage
+# (P0 at 22 life in both); it only needs the STATUS.md entry to move to the suite.
+
+[[scenarios]]
+name = "HS4 two Sanctifiers each trigger for one creature: 2 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "order_triggers", player = "P0", resolve = ["whenever another creature you control enters", "whenever another creature you control enters"], only = "xmage" },
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+hand = ["Grizzly Bears"]
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+  { label = "sanctifier", card = "Hinterland Sanctifier" },
+  { label = "sanctifier.2", card = "Hinterland Sanctifier" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = []
+library_top = ["Island", "Island", "Island"]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 22 },
+]

@@ -1,0 +1,199 @@
+# Magnigoth Sentry {3}{G} Creature — Treefolk 4/4
+# Reach (This creature can block creatures with flying.)
+# (Scryfall lists no rulings)
+#
+# CR 702.9b + CR 702.17b: a creature with flying can be blocked only by
+# creatures with flying or reach. CR 509.1a: the block is otherwise legal.
+# CR 307.1: without flash it is cast only in its controller's main phase
+# with an empty stack.
+
+[[scenarios]]
+name = "MS1 cast for {3}{G}, enters as an untapped 4/4 green Treefolk"
+active_player = 0
+script = [
+  { action = "cast", card = "Magnigoth Sentry" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+]
+hand = ["Magnigoth Sentry"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Magnigoth Sentry", count = 1, tapped = false, power = 4, toughness = 4, types = ["creature"], subtypes = ["treefolk"], colors = ["G"] },
+  { zone = "hand", player = "P0", card = "Magnigoth Sentry", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "MS2 four Islands can't pay the green mana"
+active_player = 0
+script = [
+  { action = "cast", card = "Magnigoth Sentry", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = ["Magnigoth Sentry"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Magnigoth Sentry", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Magnigoth Sentry", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 4, tapped = false },
+]
+
+[[scenarios]]
+name = "MS3 three Forests can't pay a four-mana cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Magnigoth Sentry", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+]
+hand = ["Magnigoth Sentry"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Magnigoth Sentry", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Magnigoth Sentry", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 3, tapped = false },
+]
+
+[[scenarios]]
+name = "MS4 reach: blocks an attacking Wind Drake, kills it and takes 2 damage"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["drake"], through = "damage", blocks = [{ blocker = "sentry", attacker = "drake" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "drake", card = "Wind Drake" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "sentry", card = "Magnigoth Sentry" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Wind Drake", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Magnigoth Sentry", count = 1, damage = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "MS5 blocks a creature without flying: Hill Giant dies, Sentry takes 3"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["giant"], through = "damage", blocks = [{ blocker = "sentry", attacker = "giant" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "giant", card = "Hill Giant" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "sentry", card = "Magnigoth Sentry" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Magnigoth Sentry", count = 1, damage = 3, tapped = false },
+]
+
+[[scenarios]]
+name = "MS6 unblocked attack deals 4 combat damage and taps it"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["sentry"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "sentry", card = "Magnigoth Sentry" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Magnigoth Sentry", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "MS7 reach is not flying: a Grizzly Bears blocks it, dies, and deals 2"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["sentry"], through = "damage", blocks = [{ blocker = "bears", attacker = "sentry" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "sentry", card = "Magnigoth Sentry" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Magnigoth Sentry", count = 1, damage = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "MS8 no flash: can't be cast while Shock is on the stack"
+active_player = 0
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "cast", card = "Magnigoth Sentry", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+  { label = "mountain.1", card = "Mountain" },
+]
+hand = ["Magnigoth Sentry", "Shock"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Magnigoth Sentry", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Magnigoth Sentry", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 4, tapped = false },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 18 },
+]

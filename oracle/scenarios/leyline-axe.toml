@@ -1,0 +1,173 @@
+# Leyline Axe {4} Artifact — Equipment
+# If this card is in your opening hand, you may begin the game with it on the battlefield.
+# Equipped creature gets +1/+1 and has double strike and trample.
+# Equip {3} ({3}: Attach to target creature you control. Equip only as a sorcery.)
+#
+# Ruling 2024-11-08: the opening hand is the hand after mulligans; the starting
+# player takes opening-hand actions first. CR 702.4b (double strike),
+# CR 702.19b + CR 702.19e (trample; with no blocker left all damage goes to the
+# player).
+
+[[scenarios]]
+name = "LA1 drawn, cast for {4}, equip for {3}, and an unblocked 3/3 double striker deals 6"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "next_turn" },
+  { action = "cast", card = "Leyline Axe" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "axe", ability = "Equip {3}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+library_top = [
+  { card = "Leyline Axe", label = "axe" },
+  "Island",
+]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+  { label = "land.6", card = "Mountain" },
+  { label = "land.7", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Leyline Axe", attached_to = "bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 3, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 7 },
+  { player = "P1", life = 14 },
+]
+
+[[scenarios]]
+name = "LA2 first-strike damage kills a 3/3 blocker before it deals damage, then all regular damage tramples over"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {3}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears"], through = "damage", blocks = [{ blocker = "courser", attacker = "bears" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "axe", card = "Leyline Axe" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 3, damage = 0, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 1 },
+  { player = "P1", life = 17 },
+]
+
+[[scenarios]]
+name = "LA4 equip {3} can't be activated with two lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {3}", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "axe", card = "Leyline Axe" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Leyline Axe", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 2 },
+]
+
+[[scenarios]]
+name = "LA5 drawn later it has no free entry and can't be cast for less than {4}"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "next_turn" },
+  { action = "cast", card = "Leyline Axe", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+library_top = [
+  { card = "Leyline Axe", label = "axe" },
+  "Island",
+]
+battlefield = [
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Leyline Axe", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Leyline Axe", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 3 },
+]
+[[scenarios]]
+name = "LA6 moving the Axe takes the bonus from the first creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {3}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "axe", ability = "Equip {3}", targets = ["courser"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears", "courser"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "axe", card = "Leyline Axe" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+  { label = "land.6", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Leyline Axe", attached_to = "courser", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 2, toughness = 2, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Centaur Courser", power = 4, toughness = 4, count = 1 },
+  { player = "P1", life = 10 },
+]

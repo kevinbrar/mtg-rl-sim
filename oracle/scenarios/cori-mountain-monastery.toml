@@ -1,0 +1,515 @@
+# Cori Mountain Monastery — Land
+# This land enters tapped unless you control a Plains or an Island.
+# {T}: Add {R}.
+# {3}{R}, {T}: Exile the top card of your library. Until the end of your next
+# turn, you may play that card.
+#
+# Rulings (Scryfall, 2025-04-04): you must already control a Plains or Island
+# as it enters; you pay all costs and follow all timing rules for a card
+# played this way.
+# CR 305.6/205.3i: "a Plains" is any land with the subtype, basic or not.
+
+[[scenarios]]
+name = "CM1 no Plains or Island enters tapped and gives no mana this turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Raging Goblin", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Cori Mountain Monastery" }, "Raging Goblin"]
+battlefield = [
+  { label = "other.0", card = "Swamp" },
+  { label = "other.1", card = "Forest" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Cori Mountain Monastery", count = 0 },
+  { zone = "hand", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 0 },
+]
+
+[[scenarios]]
+name = "CM2 controlling a Plains enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Cori Mountain Monastery" }]
+battlefield = [
+  { label = "other.0", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Cori Mountain Monastery", count = 0 },
+]
+
+[[scenarios]]
+name = "CM3 controlling an Island enters untapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Cori Mountain Monastery" }]
+battlefield = [
+  { label = "other.0", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Cori Mountain Monastery", count = 0 },
+]
+
+[[scenarios]]
+name = "CM4 an opponent's Plains and Island do not count"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Cori Mountain Monastery" }]
+battlefield = [
+  { label = "other.0", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "p1.0", card = "Plains" },
+  { label = "p1.1", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Cori Mountain Monastery", count = 0 },
+]
+
+[[scenarios]]
+name = "CM5 a nonbasic land with the Plains and Island types counts"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Cori Mountain Monastery" }]
+battlefield = [
+  { label = "other.0", card = "Tundra" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = false, count = 1 },
+  { zone = "hand", player = "P0", card = "Cori Mountain Monastery", count = 0 },
+]
+
+[[scenarios]]
+name = "CM6 as the only land enters tapped"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Cori Mountain Monastery" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = true, count = 1 },
+  { zone = "hand", player = "P0", card = "Cori Mountain Monastery", count = 0 },
+]
+
+[[scenarios]]
+name = "CM7 played untapped beside an Island, taps for {R} the same turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "play_land", card = "land" },
+  { action = "cast", card = "Raging Goblin" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [{ label = "land", card = "Cori Mountain Monastery" }, "Raging Goblin"]
+battlefield = [
+  { label = "island", card = "Island" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Raging Goblin", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "CM8 does not tap for {W}, {U}, {B} or {G}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Savannah Lions", expect = "refused" },
+  { action = "cast", card = "Zephyr Sprite", expect = "refused" },
+  { action = "cast", card = "Typhoid Rats", expect = "refused" },
+  { action = "cast", card = "Llanowar Elves", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Savannah Lions",
+  "Zephyr Sprite",
+  "Typhoid Rats",
+  "Llanowar Elves",
+]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Savannah Lions", count = 1 },
+  { zone = "hand", player = "P0", card = "Zephyr Sprite", count = 1 },
+  { zone = "hand", player = "P0", card = "Typhoid Rats", count = 1 },
+  { zone = "hand", player = "P0", card = "Llanowar Elves", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "CM9 the activation exiles only the top card of your library"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, { label = "second", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Memnite", count = 1 },
+  { zone = "library", player = "P0", card = "Memnite", count = 0 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 0 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+  { zone = "exile", player = "P0", card = "Island", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "CM10 the exiled card can be cast the same turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "top", from = "exile" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, { label = "second", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 0 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "CM11 the exiled card's cost must be paid: with all lands tapped it is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "top", from = "exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Field Creeper" }, { label = "second", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P0", card = "Field Creeper", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Field Creeper", count = 0 },
+]
+
+[[scenarios]]
+name = "CM12 the exiled card is cast by paying its cost"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "top", from = "exile" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+  { label = "forest.2", card = "Forest" },
+  { label = "swamp.2", card = "Swamp" },
+]
+library_top = [{ label = "top", card = "Field Creeper" }, { label = "second", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Field Creeper", count = 1 },
+  { zone = "exile", player = "P0", card = "Field Creeper", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", tapped = true, count = 2 },
+  { zone = "battlefield", player = "P0", card = "Swamp", tapped = true, count = 2 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "CM13 the exiled card can still be cast on your next turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "cast", card = "top", from = "exile" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, "Island", "Island", "Island", "Island"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 0 },
+]
+
+[[scenarios]]
+name = "CM14 after the end of your next turn the exiled card can no longer be cast"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+  { action = "cast", card = "top", from = "exile", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, "Island", "Island", "Island", "Island"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 1 },
+]
+
+[[scenarios]]
+name = "CM15 timing rules apply: the exiled creature card cannot be cast while a spell is on the stack"
+active_player = 0
+step = "precombat_main"
+# Five Mountains: any four pay {3}{R}, the fifth pays for Shock.
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:" },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "cast", card = "top", from = "exile", expect = "refused" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Mountain" },
+  { label = "swamp", card = "Mountain" },
+  { label = "plains", card = "Mountain" },
+  { label = "mountain2", card = "Mountain" },
+]
+hand = ["Shock"]
+library_top = [{ label = "top", card = "Memnite" }, "Island", "Island", "Island", "Island"]
+
+[scenarios.setup.P1]
+library_top = ["Forest", "Forest", "Forest"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 0 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+  { player = "P1", life = 18 },
+]
+
+[[scenarios]]
+name = "CM16 the activation needs {3}{R} from other sources: with three other lands it is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+]
+library_top = [{ label = "top", card = "Memnite" }, { label = "second", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "library", player = "P0", card = "Memnite", count = 1 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = false, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "CM17 a tapped Monastery cannot pay {T}: the activation is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery", tapped = true },
+  { label = "mountain", card = "Mountain" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, { label = "second", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "library", player = "P0", card = "Memnite", count = 1 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "CM18 the activation needs {R}: four other lands with no red source are refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "land", ability = "{3}{R}, {T}:", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "land", card = "Cori Mountain Monastery" },
+  { label = "island", card = "Island" },
+  { label = "forest", card = "Forest" },
+  { label = "swamp", card = "Swamp" },
+  { label = "plains", card = "Plains" },
+]
+library_top = [{ label = "top", card = "Memnite" }, { label = "second", card = "Island" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "library", player = "P0", card = "Memnite", count = 1 },
+  { zone = "exile", player = "P0", card = "Memnite", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Cori Mountain Monastery", tapped = false, count = 1 },
+]

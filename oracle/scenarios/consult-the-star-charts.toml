@@ -1,0 +1,335 @@
+# Consult the Star Charts {1}{U} Instant
+# Kicker {1}{U} (You may pay an additional {1}{U} as you cast this spell.)
+# Look at the top X cards of your library, where X is the number of lands you
+# control. Put one of those cards into your hand. If this spell was kicked,
+# put two of those cards into your hand instead. Put the rest on the bottom of
+# your library in a random order.
+#
+# Rulings (Scryfall, 2025-07-25):
+# - The value of X is calculated only once, as Consult the Star Charts
+#   resolves.
+# - If a spell's kicker cost was paid, the spell is "kicked."
+# CR 701.20e / 608.2c: with fewer cards than X, look at as many as there are.
+#
+# The rest go to the bottom in a random order and the library projection is
+# ordered, so every scenario bottoms cards of one name only. Lands beyond the
+# ones that pay for the spell start tapped so both engines tap the same ones.
+
+[[scenarios]]
+name = "CC1 not kicked, two lands: looks at two, the second goes to hand"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c2"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = false },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Grizzly Bears" },
+  { label = "c2", card = "Walking Corpse" },
+  { label = "c3", card = "Hill Giant" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "CC2 X counts every land, tapped or not: with three lands the third card can be taken"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c3"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = false },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "tapped.1", card = "Island", tapped = true },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Memnite" },
+  { label = "c2", card = "Memnite" },
+  { label = "c3", card = "Hill Giant" },
+  { label = "c4", card = "Walking Corpse" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 0 },
+  { zone = "library", player = "P0", card = "Memnite", count = 2 },
+  { zone = "library", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 3, tapped = true },
+]
+
+[[scenarios]]
+name = "CC3 kicked, four lands: two of the four cards go to hand"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c2", "c4"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = true },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Memnite" },
+  { label = "c2", card = "Grizzly Bears" },
+  { label = "c3", card = "Memnite" },
+  { label = "c4", card = "Hill Giant" },
+  { label = "c5", card = "Walking Corpse" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 0 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 0 },
+  { zone = "library", player = "P0", card = "Memnite", count = 2 },
+  { zone = "library", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 4, tapped = true },
+]
+
+[[scenarios]]
+name = "CC4 not kicked with four lands: kicker is optional and only one card is taken"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c2"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = false },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "tapped.1", card = "Island", tapped = true },
+  { label = "tapped.2", card = "Island", tapped = true },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Memnite" },
+  { label = "c2", card = "Grizzly Bears" },
+  { label = "c3", card = "Memnite" },
+  { label = "c4", card = "Memnite" },
+  { label = "c5", card = "Walking Corpse" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 0 },
+  { zone = "library", player = "P0", card = "Memnite", count = 3 },
+  { zone = "library", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 4, tapped = true },
+]
+
+[[scenarios]]
+name = "CC5 a land that is not a basic counts toward X"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c3"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = false },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "wastes", card = "Wastes", tapped = true },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Memnite" },
+  { label = "c2", card = "Memnite" },
+  { label = "c3", card = "Hill Giant" },
+  { label = "c4", card = "Walking Corpse" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "library", player = "P0", card = "Memnite", count = 2 },
+  { zone = "library", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "CC6 fewer cards in the library than X: looks at what is there"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c2"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = false },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "tapped.1", card = "Island", tapped = true },
+  { label = "tapped.2", card = "Island", tapped = true },
+  { label = "tapped.3", card = "Island", tapped = true },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Memnite" },
+  { label = "c2", card = "Hill Giant" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 0 },
+  { zone = "library", player = "P0", card = "Memnite", count = 1 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 5, tapped = true },
+]
+
+[[scenarios]]
+name = "CC7 kicked with more lands than cards: both remaining cards are taken"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c1", "c2"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = true },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "island.3", card = "Island" },
+  { label = "island.4", card = "Island" },
+  { label = "tapped.1", card = "Island", tapped = true },
+  { label = "tapped.2", card = "Island", tapped = true },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Memnite" },
+  { label = "c2", card = "Hill Giant" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "hand", player = "P0", card = "Memnite", count = 1 },
+  { zone = "library", player = "P0", card = "Memnite", count = 0 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 6, tapped = true },
+]
+
+[[scenarios]]
+name = "CC8 creatures and other nonland permanents are not counted"
+active_player = 0
+script = [
+  { action = "choose_cards", cards = ["c1"] },
+  { action = "cast", card = "Consult the Star Charts", kicker = false },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+  { label = "m1", card = "Memnite" },
+  { label = "m2", card = "Memnite" },
+  { label = "crypt", card = "Tormod's Crypt" },
+]
+hand = ["Consult the Star Charts"]
+library_top = [
+  { label = "c1", card = "Grizzly Bears" },
+  { label = "c2", card = "Walking Corpse" },
+  { label = "c3", card = "Hill Giant" },
+]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Walking Corpse", count = 0 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "library", player = "P0", card = "Walking Corpse", count = 1 },
+  { zone = "library", player = "P0", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "CC9 not castable with one land"
+active_player = 0
+script = [
+  { action = "cast", card = "Consult the Star Charts", kicker = false, expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+]
+hand = ["Consult the Star Charts"]
+library_top = ["Hill Giant"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Consult the Star Charts", count = 1 },
+  { zone = "hand", player = "P0", card = "Hill Giant", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = false },
+]

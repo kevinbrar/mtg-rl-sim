@@ -1,0 +1,132 @@
+# Shoot the Sheriff {1}{B} Instant (OTJ 106)
+# Destroy target non-outlaw creature. (Assassins, Mercenaries, Pirates,
+# Rogues, and Warlocks are outlaws. Everyone else is fair game.)
+#
+# Rulings 2024-04-12: a permanent is an outlaw if it has the Assassin,
+# Mercenary, Pirate, Rogue, or Warlock creature type; one of them is enough.
+# CR 702.73a: a changeling has every creature type, so it is an outlaw.
+
+[[scenarios]]
+name = "STS1 destroys a non-outlaw creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "rogue", card = "Merfolk Looter" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Merfolk Looter", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "STS2 destroys its controller's own non-outlaw creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["own"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+  { label = "own", card = "Grizzly Bears" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "giant", card = "Hill Giant" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Hill Giant", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shoot the Sheriff", count = 1 },
+]
+
+[[scenarios]]
+name = "STS3 an indestructible non-outlaw is a legal target but is not destroyed"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["myr"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "myr", card = "Darksteel Myr" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Darksteel Myr", count = 0 },
+  { zone = "graveyard", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "STS11 a noncreature permanent is not a legal target"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shoot the Sheriff", targets = ["jace"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "land.1", card = "Swamp" },
+  { label = "land.2", card = "Swamp" },
+]
+hand = ["Shoot the Sheriff"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "jace", card = "Jace Beleren" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Shoot the Sheriff", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Jace Beleren", count = 1 },
+]

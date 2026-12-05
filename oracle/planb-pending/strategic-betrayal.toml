@@ -1,0 +1,319 @@
+# Strategic Betrayal: scenarios that are NOT in oracle/scenarios/strategic-betrayal.toml because they do not match
+# between phase-rs and XMage, or because the scenario language cannot express them.
+# The comment above each scenario gives the kind (engine-bug, xmage-bug, harness-gap),
+# what each engine did when it was run, and the rule or ruling.
+
+# harness-gap: Phase runner fails with "refused cast consumed 0 of 1 scripted target slot(s)":
+# with one opponent Phase fills the "target opponent" slot itself and raises no target prompt,
+# so the refused-cast path has nothing to offer @P0 to. A refusal of one named illegal player target cannot be written.
+# XMage also fails: "Target: selected 0, more possible 1, TargetOpponent (Select an opponent)".
+# Neither engine offered P0 as a target; neither produced a refusal result.
+[[scenarios]]
+name = "SB-P1 the caster cannot target themselves"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P0"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+]
+battlefield = [
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 1 },
+]
+
+# harness-gap: the opponent (P1) chooses the creature on resolution (ruling 2023-11-10), and XMage asks
+# P1 even when P1 controls a single creature. choose_cards has no player field and queues for the
+# active player only, so XMage fails with "Missing CHOICE def for turn 1, step PRECOMBAT_MAIN, PlayerB ...
+# TargetControlledCreaturePermanent: Select a creature you control". Phase alone: reach true.
+# P0's own creature and graveyard are untouched; P1's noncreature permanents stay.
+[[scenarios]]
+name = "SB-P2 the opponent exiles their only creature and their whole graveyard"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+  { label = "gy.2", card = "Grizzly Bears" },
+  { label = "gy.3", card = "Forest" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.arena", card = "Phyrexian Arena" },
+  { label = "opp.forest", card = "Forest" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "exile", player = "P1", card = "Shock", count = 1 },
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "exile", player = "P1", card = "Forest", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Shock", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Forest", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Phyrexian Arena", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+# harness-gap: the opponent (P1) chooses the creature on resolution (ruling 2023-11-10), and XMage asks
+# P1 even when P1 controls a single creature. choose_cards has no player field and queues for the
+# active player only, so XMage fails with "Missing CHOICE def for turn 1, step PRECOMBAT_MAIN, PlayerB ...
+# TargetControlledCreaturePermanent: Select a creature you control". Phase alone: reach true.
+[[scenarios]]
+name = "SB-P3 an opponent with an empty graveyard still exiles a creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+# harness-gap: the opponent (P1) chooses the creature on resolution (ruling 2023-11-10), and XMage asks
+# P1 even when P1 controls a single creature. choose_cards has no player field and queues for the
+# active player only, so XMage fails with "Missing CHOICE def for turn 1, step PRECOMBAT_MAIN, PlayerB ...
+# TargetControlledCreaturePermanent: Select a creature you control". Phase alone: reach true.
+[[scenarios]]
+name = "SB-P4 a hexproof creature is exiled because it is chosen, not targeted"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+]
+battlefield = [
+  { label = "opp.scout", card = "Gladecover Scout" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Gladecover Scout", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Gladecover Scout", count = 0 },
+  { zone = "exile", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+# harness-gap: the opponent (P1) chooses the creature on resolution (ruling 2023-11-10), and XMage asks
+# P1 even when P1 controls a single creature. choose_cards has no player field and queues for the
+# active player only, so XMage fails with "Missing CHOICE def for turn 1, step PRECOMBAT_MAIN, PlayerB ...
+# TargetControlledCreaturePermanent: Select a creature you control". Phase alone: reach true.
+[[scenarios]]
+name = "SB-P5 an indestructible creature is exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+battlefield = [
+  { label = "opp.myr", card = "Darksteel Myr" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Darksteel Myr", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Darksteel Myr", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]
+
+# harness-gap: the opponent (P1) chooses the creature on resolution (ruling 2023-11-10), and XMage asks
+# P1 even when P1 controls a single creature. choose_cards has no player field and queues for the
+# active player only, so XMage fails with "Missing CHOICE def for turn 1, step PRECOMBAT_MAIN, PlayerB ...
+# TargetControlledCreaturePermanent: Select a creature you control". Phase alone: reach true.
+# Ruling 2023-11-10: the opponent, not the caster, picks the creature.
+[[scenarios]]
+name = "SB-P6 with two creatures the opponent chooses which one is exiled"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_cards", cards = ["opp.bears"] },
+  { action = "cast", card = "Strategic Betrayal", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Strategic Betrayal",
+]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "own.gy", card = "Divination" },
+]
+battlefield = [
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "own.memnite", card = "Memnite" },
+]
+
+[scenarios.setup.P1]
+library_top = [
+  "Island",
+]
+graveyard = [
+  { label = "gy.1", card = "Shock" },
+]
+battlefield = [
+  { label = "opp.courser", card = "Centaur Courser" },
+  { label = "opp.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "exile", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1 },
+  { zone = "exile", player = "P1", card = "Centaur Courser", count = 0 },
+  { zone = "exile", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Divination", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Strategic Betrayal", count = 1 },
+  { zone = "exile", player = "P0", card = "Divination", count = 0 },
+]

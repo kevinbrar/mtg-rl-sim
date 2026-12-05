@@ -1,0 +1,186 @@
+# Thornweald Archer {1}{G} Creature — Elf Archer 2/1
+# Reach (This creature can block creatures with flying.)
+# Deathtouch (Any amount of damage this deals to a creature is enough to
+# destroy it.)
+# (Scryfall lists no rulings)
+#
+# CR 702.17b: it can block a creature with flying. CR 702.2b + CR 704.5h: a
+# creature dealt damage by a source with deathtouch is destroyed. Deathtouch
+# does nothing to a player (CR 702.2b names creatures only).
+
+[[scenarios]]
+name = "TA1 cast for {1}{G}, enters as an untapped 2/1 green Elf Archer"
+active_player = 0
+script = [
+  { action = "cast", card = "Thornweald Archer" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "island.1", card = "Island" },
+]
+hand = ["Thornweald Archer"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Thornweald Archer", count = 1, tapped = false, power = 2, toughness = 1, types = ["creature"], subtypes = ["archer", "elf"], colors = ["G"] },
+  { zone = "hand", player = "P0", card = "Thornweald Archer", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = true },
+  { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = true },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "TA2 two Islands can't pay the green mana"
+active_player = 0
+script = [
+  { action = "cast", card = "Thornweald Archer", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "island.1", card = "Island" },
+  { label = "island.2", card = "Island" },
+]
+hand = ["Thornweald Archer"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Thornweald Archer", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Thornweald Archer", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Island", count = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "TA3 one Forest can't pay a two-mana cost"
+active_player = 0
+script = [
+  { action = "cast", card = "Thornweald Archer", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+]
+hand = ["Thornweald Archer"]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P0", card = "Thornweald Archer", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Thornweald Archer", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Forest", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "TA4 reach + deathtouch: blocks an attacking Air Elemental and destroys it with 2 damage"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["air"], through = "damage", blocks = [{ blocker = "archer", attacker = "air" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "air", card = "Air Elemental" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "archer", card = "Thornweald Archer" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Air Elemental", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Thornweald Archer", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Air Elemental", count = 0 },
+]
+
+[[scenarios]]
+name = "TA5 deathtouch as a blocker: 2 damage destroys a 10/10 Gigantosaurus"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["giga"], through = "damage", blocks = [{ blocker = "archer", attacker = "giga" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "giga", card = "Gigantosaurus" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "archer", card = "Thornweald Archer" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P0", card = "Gigantosaurus", count = 1 },
+  { zone = "graveyard", player = "P1", card = "Thornweald Archer", count = 1 },
+]
+
+[[scenarios]]
+name = "TA6 deathtouch as an attacker: blocked by Colossal Dreadmaw, both are destroyed"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["archer"], through = "damage", blocks = [{ blocker = "maw", attacker = "archer" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "archer", card = "Thornweald Archer" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "maw", card = "Colossal Dreadmaw" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Colossal Dreadmaw", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Thornweald Archer", count = 1 },
+]
+
+[[scenarios]]
+name = "TA7 unblocked attack deals 2 to the player; deathtouch adds nothing"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["archer"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "archer", card = "Thornweald Archer" }]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { player = "P0", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Thornweald Archer", count = 1, tapped = true },
+]
+
+[[scenarios]]
+name = "TA8 no first strike: blocked by Grizzly Bears, it deals and takes damage at once and both die"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["archer"], through = "damage", blocks = [{ blocker = "bears", attacker = "archer" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "archer", card = "Thornweald Archer" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 20 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Thornweald Archer", count = 1 },
+]

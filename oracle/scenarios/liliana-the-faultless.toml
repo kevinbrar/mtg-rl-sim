@@ -1,0 +1,325 @@
+# Liliana the Faultless {W} Legendary Creature — Human Cleric 1/1
+# Whenever another creature or planeswalker you control enters, you gain 1
+# life.
+# {1}, {T}, Discard a card: Another target creature or planeswalker you
+# control gains hexproof until end of turn.
+#
+# Scryfall lists no rulings. CR 702.11b: a permanent with hexproof can't be
+# the target of spells or abilities an opponent controls; its controller can
+# still target it. Hexproof is observed by the opponent's Shock being refused.
+
+[[scenarios]]
+name = "LF1 cast for {W}: Liliana entering does not trigger her own ability"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Liliana the Faultless" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "plains.1", card = "Plains" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = ["Liliana the Faultless"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", power = 1, toughness = 1, count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = true, count = 1 },
+]
+
+[[scenarios]]
+name = "LF2 another creature you control enters: gain 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Grizzly Bears" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+hand = ["Grizzly Bears"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", count = 1 },
+  { player = "P0", life = 21 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "LF3 a planeswalker you control enters: gain 1 life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Basri Ket" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+  { label = "plains.3", card = "Plains" },
+]
+hand = ["Basri Ket"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Basri Ket", count = 1 },
+  { player = "P0", life = 21 },
+]
+
+[[scenarios]]
+name = "LF4 two creature tokens entering together trigger twice"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Raise the Alarm" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+hand = ["Raise the Alarm"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Soldier", count = 2 },
+  { player = "P0", life = 22 },
+]
+
+[[scenarios]]
+name = "LF5 an artifact that is not a creature entering does not trigger"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Bonesplitter" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "plains.1", card = "Plains" },
+]
+hand = ["Bonesplitter"]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Bonesplitter", count = 1 },
+  { player = "P0", life = 20 },
+]
+
+[[scenarios]]
+name = "LF6 an opponent's creature entering does not trigger"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Grizzly Bears", player = "P1" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+]
+hand = ["Grizzly Bears"]
+
+[scenarios.reach]
+all = [
+  { player = "P1", zone = "battlefield", card = "Grizzly Bears", count = 1 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "LF9 without the ability the opponent's Shock can target the creature"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["bears"], player = "P1" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "plains", card = "Plains" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "graveyard", card = "Grizzly Bears", count = 1 },
+  { player = "P1", zone = "graveyard", card = "Shock", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LF12 Liliana can't target herself, so alone she can't activate"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["liliana"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "plains", card = "Plains" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = false, count = 1 },
+  { player = "P0", zone = "hand", card = "Island", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LF13 an opponent's creature can't be targeted"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["courser"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "plains", card = "Plains" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = false, count = 1 },
+  { player = "P0", zone = "hand", card = "Island", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LF14 with no card to discard the ability can't be activated"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "plains", card = "Plains" },
+]
+hand = []
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = false, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "LF15 with no mana for {1} the ability can't be activated"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = false, count = 1 },
+  { player = "P0", zone = "hand", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "LF16 a tapped Liliana can't pay {T}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "liliana", ability = "{1}, {T}, Discard a card", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "liliana", card = "Liliana the Faultless", tapped = true },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "plains", card = "Plains" },
+]
+hand = [{ card = "Island", label = "pitch" }]
+
+[scenarios.setup.P1]
+battlefield = []
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Liliana the Faultless", tapped = true, count = 1 },
+  { player = "P0", zone = "hand", card = "Island", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Plains", tapped = false, count = 1 },
+]

@@ -1,0 +1,311 @@
+# Dragonfire Blade {1} Artifact — Equipment
+# Equipped creature gets +2/+2 and has hexproof from monocolored.
+# Equip {4}. This ability costs {1} less to activate for each color of the creature it targets.
+#
+# Scryfall lists no rulings. CR 702.11d: "hexproof from [quality]" stops only
+# opponents' spells and abilities with that quality. CR 105.2: an object with
+# exactly one color is monocolored; a colorless one is not. CR 601.2f: the
+# reduction is locked in from the chosen target.
+
+[[scenarios]]
+name = "DB1 cast, then equip a colorless creature for the full {4}: +2/+2"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Dragonfire Blade" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["memnite"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  { card = "Dragonfire Blade", label = "blade" },
+]
+battlefield = [
+  { label = "memnite", card = "Memnite" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+  { label = "land.5", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonfire Blade", attached_to = "memnite", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", power = 3, toughness = 3, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 5 },
+]
+
+[[scenarios]]
+name = "DB2 a colorless creature gives no reduction: three lands can't equip it"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["memnite"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "memnite", card = "Memnite" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonfire Blade", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Memnite", power = 1, toughness = 1, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 3 },
+]
+
+[[scenarios]]
+name = "DB3 a one-color creature is equipped for {3}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonfire Blade", attached_to = "bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 4, toughness = 4, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 3 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DB4 a one-color creature can't be equipped with two lands"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonfire Blade", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 2 },
+]
+
+[[scenarios]]
+name = "DB5 a two-color creature is equipped for {2}"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["wolf"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "wolf", card = "Watchwolf" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonfire Blade", attached_to = "wolf", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Watchwolf", power = 5, toughness = 5, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = true, count = 2 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DB6 a two-color creature can't be equipped with one land"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["wolf"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "wolf", card = "Watchwolf" },
+  { label = "land.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonfire Blade", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DB7 a five-color creature is equipped for {0}, the reduction stopping at zero"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["fusion"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "fusion", card = "Fusion Elemental" },
+  { label = "land.1", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Dragonfire Blade", attached_to = "fusion", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Fusion Elemental", power = 10, toughness = 10, count = 1 },
+  { zone = "battlefield", player = "P0", card = "Mountain", tapped = false, count = 1 },
+]
+
+[[scenarios]]
+name = "DB8 an opponent's one-color creature spell can't be cast when the equipped creature is the only creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "cast", card = "Unsummon", player = "P1", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = [
+  "Unsummon",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "p1.land.1", card = "Island" },
+  { label = "p1.land.2", card = "Island" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 4, toughness = 4, count = 1 },
+  { zone = "hand", player = "P1", card = "Unsummon", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Island", tapped = false, count = 2 },
+]
+
+[[scenarios]]
+name = "DB9 an opponent's two-color spell can target the equipped creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "next_turn" },
+  { action = "cast", card = "Lightning Helix", player = "P1", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+hand = [
+  "Lightning Helix",
+]
+library_top = [
+  "Island",
+  "Island",
+]
+battlefield = [
+  { label = "p1.land.1", card = "Mountain" },
+  { label = "p1.land.2", card = "Plains" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 4, toughness = 4, damage = 3, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Lightning Helix", count = 1 },
+  { player = "P1", life = 23 },
+]
+
+[[scenarios]]
+name = "DB10 its controller's own one-color spell can target the equipped creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "blade", ability = "Equip {4}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "cast", card = "Shock", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+hand = [
+  "Shock",
+]
+battlefield = [
+  { label = "blade", card = "Dragonfire Blade" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+  { label = "land.4", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 4, toughness = 4, damage = 2, count = 1 },
+  { zone = "graveyard", player = "P0", card = "Shock", count = 1 },
+]
