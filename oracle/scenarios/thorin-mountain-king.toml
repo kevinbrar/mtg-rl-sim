@@ -106,3 +106,225 @@ all = [
   { player = "P0", zone = "hand", card = "Thorin, Mountain-king", count = 1 },
   { player = "P0", zone = "battlefield", card = "Plains", tapped = false, count = 4 },
 ]
+
+# CR 603.12: the reflexive ability is put on the stack after the Equipment are
+# attached, so its target is a second target group and the damage uses the
+# creature's power with the Equipment on (3 + 2 + 3 = 8).
+[[scenarios]]
+name = "TH1 two Equipment attach to Thorin, which deals 8 damage to a 6/6"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["axe", "sword", "thorin"] },
+  { action = "trigger_targets", targets = ["maw"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "sword", card = "Greatsword" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "maw", card = "Colossal Dreadmaw" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", power = 8, toughness = 4, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", attached_to = "thorin", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Greatsword", attached_to = "thorin", count = 1 },
+  { player = "P1", zone = "graveyard", card = "Colossal Dreadmaw", count = 1 },
+]
+
+# CR 608.2c + CR 120.1: "that creature" is the creature the Equipment was
+# attached to. Grizzly Bears (2/2) with the Axe deals 4; Thorin's power is 3.
+[[scenarios]]
+name = "TH2 one of two Equipment attaches to another creature, which deals damage equal to its power"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["axe", "@skip", "bears"] },
+  { action = "trigger_targets", targets = ["maw"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "sword", card = "Greatsword" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+  { label = "maw", card = "Colossal Dreadmaw" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 4, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", attached_to = "bears", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", power = 3, toughness = 4, count = 1 },
+  { player = "P1", zone = "battlefield", card = "Colossal Dreadmaw", damage = 4, count = 1 },
+  { player = "P1", zone = "battlefield", card = "Centaur Courser", damage = 0, count = 1 },
+]
+
+# "Up to one target creature": the reflexive ability may have no target.
+[[scenarios]]
+name = "TH3 the damage target is optional: with none chosen nothing is damaged"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["axe", "thorin"] },
+  { action = "trigger_targets", targets = ["@skip"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", power = 5, count = 1 },
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", attached_to = "thorin", count = 1 },
+  { player = "P1", zone = "battlefield", card = "Grizzly Bears", damage = 0, count = 1 },
+]
+
+# The reflexive ability's target is any creature, including your own.
+[[scenarios]]
+name = "TH5 the damage can target a creature you control"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["axe", "thorin"] },
+  { action = "trigger_targets", targets = ["bears"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", power = 5, count = 1 },
+  { player = "P0", zone = "graveyard", card = "Grizzly Bears", count = 1 },
+]
+
+# CR 120.1 + CR 702.15b: the equipped creature is the source of the damage, so
+# its lifelink applies.
+[[scenarios]]
+name = "TH6 the damage is dealt by the equipped creature: a lifelink creature gains its controller life"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "trigger_targets", targets = ["axe", "hawk"] },
+  { action = "trigger_targets", targets = ["courser"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "hawk", card = "Healer's Hawk" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Healer's Hawk", power = 3, count = 1 },
+  { player = "P1", zone = "graveyard", card = "Centaur Courser", count = 1 },
+  { player = "P0", life = 23 },
+]
+
+# CR 701.3a: an Equipment that moves from another creature becomes attached to
+# the chosen creature, so the reflexive ability triggers.
+[[scenarios]]
+name = "TH8 an Equipment on another creature moves to the chosen creature"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {2}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "trigger_targets", targets = ["axe", "thorin"] },
+  { action = "trigger_targets", targets = ["courser"] },
+  { action = "cast", card = "Thorin, Mountain-king" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "mountain.1", card = "Mountain" },
+  { label = "mountain.2", card = "Mountain" },
+  { label = "mountain.3", card = "Mountain" },
+  { label = "mountain.4", card = "Mountain" },
+  { label = "mountain.5", card = "Mountain" },
+  { label = "mountain.6", card = "Mountain" },
+  { label = "axe", card = "Marauder's Axe" },
+  { label = "bears", card = "Grizzly Bears" },
+]
+hand = [{ card = "Thorin, Mountain-king", label = "thorin" }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P0", zone = "battlefield", card = "Marauder's Axe", attached_to = "thorin", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Grizzly Bears", power = 2, count = 1 },
+  { player = "P1", zone = "graveyard", card = "Centaur Courser", count = 1 },
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", power = 5, count = 1 },
+]
