@@ -1,0 +1,324 @@
+# Pending scenarios for Kaito, Bane of Nightmares (oracle: XMage). Not part of
+# the passing suite in oracle/scenarios/kaito-bane-of-nightmares.toml.
+#
+# K3, K8, K9, K13  engine-bug (phase-rs wrong).
+#      Ruling 2024-09-20: "Kaito's loyalty abilities can still be activated
+#      while he's a creature." CR 606.3 lets a player activate a loyalty ability
+#      of "a permanent they control"; it does not require the planeswalker type.
+#      Phase: every loyalty activation on Kaito's controller's turn fails with
+#      "Action not allowed: Cannot activate loyalty ability".
+#      phase/crates/engine/src/game/planeswalker.rs
+#      (can_activate_loyalty_ability_impl) returns false unless the object has
+#      CoreType::Planeswalker, and on his controller's turn Kaito is only a
+#      creature. He is never a planeswalker during a main phase of his
+#      controller's turn, so in Phase none of his three abilities can ever be
+#      activated.
+#      XMage: reach = true for K3, K8, K9 and K13.
+# K5, K6, K7  harness-gap, and blocked in Phase by the engine-bug above.
+#      "0: Surveil 2. Then draw a card for each opponent who lost life this
+#      turn." Phase: "Action not allowed: Cannot activate loyalty ability".
+#      XMage runner: "unsupported action choose_surveil".
+#      Missing: `choose_surveil` in the XMage runner.
+# K10  harness-gap. Hexproof during Kaito's controller's turn (CR 702.11b).
+#      Phase runner: "refused cast target Some(Object(ObjectId(1))) is not
+#      legal for slot 0" (the engine does not offer Kaito as a target; the
+#      runner only accepts a refusal whose target is legal).
+#      XMage runner: "unsupported action pass_priority", and it cannot cast for
+#      the non-active player.
+#      Missing: a non-active player's cast in the XMage runner, and a refused
+#      cast whose only fault is an illegal target.
+# K16, K17  harness-gap. Ninjutsu {1}{U}{B} (CR 702.49; rulings 2024-09-20: only
+#      after blockers are declared; enters tapped and attacking the same
+#      player). They are kept as comments below because the loader rejects the
+#      file otherwise: `attack.through` must be "damage" (no stop after
+#      blockers), and `activate` needs a battlefield or graveyard source.
+#      Observed for K17: Phase "activate source label kaito.hand must be on the
+#      battlefield or in the graveyard"; XMage "Expected exactly one matching
+#      non-mana activated ability: @kaito.hand Ninjutsu expected:<1> but
+#      was:<0>". K16 was not run (loader: "script[0].attack.through must be
+#      \"damage\"").
+#      Missing: a stop after declare blockers and an activation from hand.
+#
+# [[scenarios]]
+# name = "K16 ninjutsu: return an unblocked attacker, Kaito enters tapped and attacking and deals 3"
+# active_player = 0
+# step = "precombat_main"
+# script = [
+#   { action = "attack", attackers = ["ninja"], through = "blockers" },
+#   { action = "activate", source = "kaito.hand", ability = "Ninjutsu", targets = ["ninja"] },
+#   { action = "pass_until_resolved" },
+# ]
+#
+# [scenarios.setup.P0]
+# battlefield = [
+#   { label = "ninja", card = "Grizzly Bears" },
+#   { label = "island", card = "Island" },
+#   { label = "swamp.1", card = "Swamp" },
+#   { label = "swamp.2", card = "Swamp" },
+# ]
+# hand = [{ card = "Kaito, Bane of Nightmares", label = "kaito.hand" }]
+#
+# [scenarios.setup.P1]
+# life = 20
+#
+# [scenarios.reach]
+# all = [
+#   { player = "P1", life = 17 },
+#   { zone = "hand", player = "P0", card = "Grizzly Bears", count = 1 },
+#   { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Creature"], tapped = true, power = 3, toughness = 4, counters = { loyalty = 4 } },
+#   { zone = "battlefield", player = "P0", card = "Island", count = 1, tapped = true },
+#   { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = true },
+# ]
+#
+# [[scenarios]]
+# name = "K17 ninjutsu can't be activated before blockers are declared"
+# active_player = 0
+# step = "precombat_main"
+# script = [
+#   { action = "activate", source = "kaito.hand", ability = "Ninjutsu", expect = "refused" },
+# ]
+#
+# [scenarios.setup.P0]
+# battlefield = [
+#   { label = "ninja", card = "Grizzly Bears" },
+#   { label = "island", card = "Island" },
+#   { label = "swamp.1", card = "Swamp" },
+#   { label = "swamp.2", card = "Swamp" },
+# ]
+# hand = [{ card = "Kaito, Bane of Nightmares", label = "kaito.hand" }]
+#
+# [scenarios.reach]
+# all = [
+#   { zone = "hand", player = "P0", card = "Kaito, Bane of Nightmares", count = 1 },
+#   { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, tapped = false },
+# ]
+
+[[scenarios]]
+name = "K3 +1: the emblem gives Ninjas you control +1/+1, and Kaito attacks for 4"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "kaito", ability = "+1" },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["kaito"], through = "damage" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } },
+  { label = "own.ninja", card = "Ninja of the Deep Hours" },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [{ label = "their.ninja", card = "Ninja of the Deep Hours" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Creature"], power = 4, toughness = 5, tapped = true, counters = { loyalty = 5 } },
+  { zone = "battlefield", player = "P0", card = "Ninja of the Deep Hours", count = 1, power = 3, toughness = 3 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1, power = 2, toughness = 2 },
+  { zone = "battlefield", player = "P1", card = "Ninja of the Deep Hours", count = 1, power = 2, toughness = 2 },
+  { player = "P1", life = 16 },
+]
+
+[[scenarios]]
+name = "K5 0 with no opponent life lost: surveil 2 and no card drawn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "choose_surveil", player = "P0", cards = ["top.1"] },
+  { action = "activate", source = "kaito", ability = "0" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+library_top = [
+  { label = "top.1", card = "Forest" },
+  { label = "top.2", card = "Mountain" },
+  { label = "top.3", card = "Plains" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "graveyard", player = "P0", card = "Forest", count = 1 },
+  { zone = "library", player = "P0", card = "Mountain", count = 1 },
+  { zone = "library", player = "P0", card = "Plains", count = 1 },
+  { zone = "hand", player = "P0", card = "Mountain", count = 0 },
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, counters = { loyalty = 4 } },
+]
+
+[[scenarios]]
+name = "K6 0 after the opponent lost life: surveil 2, then draw one card"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["@P1"] },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = ["top.1"] },
+  { action = "activate", source = "kaito", ability = "0" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } },
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+library_top = [
+  { label = "top.1", card = "Forest" },
+  { label = "top.2", card = "Swamp" },
+  { label = "top.3", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { zone = "graveyard", player = "P0", card = "Forest", count = 1 },
+  { zone = "hand", player = "P0", card = "Swamp", count = 1 },
+  { zone = "hand", player = "P0", card = "Plains", count = 0 },
+  { zone = "library", player = "P0", card = "Plains", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, counters = { loyalty = 4 } },
+]
+
+[[scenarios]]
+name = "K7 0 after only Kaito's controller lost life: no card drawn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Shock", targets = ["@P0"] },
+  { action = "pass_until_resolved" },
+  { action = "choose_surveil", player = "P0", cards = [] },
+  { action = "activate", source = "kaito", ability = "0" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } },
+  { label = "mountain", card = "Mountain" },
+]
+hand = ["Shock"]
+library_top = [
+  { label = "top.1", card = "Forest" },
+  { label = "top.2", card = "Swamp" },
+  { label = "top.3", card = "Plains" },
+]
+
+[scenarios.setup.P1]
+life = 20
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 18 },
+  { player = "P1", life = 20 },
+  { zone = "hand", player = "P0", card = "Forest", count = 0 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "library", player = "P0", card = "Swamp", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Forest", count = 0 },
+]
+
+[[scenarios]]
+name = "K8 -2 taps the creature with two stun counters; its next untap removes one instead"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "kaito", ability = "-2", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+library_top = ["Island", "Island"]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser", tapped = true },
+]
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Planeswalker"], counters = { loyalty = 2 } },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, tapped = true, counters = { stun = 1 } },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, tapped = false },
+]
+
+[[scenarios]]
+name = "K9 -2 this turn: the creature is tapped with two stun counters"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "kaito", ability = "-2", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "courser", card = "Centaur Courser" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, types = ["Creature"], power = 3, toughness = 4, counters = { loyalty = 2 } },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, tapped = true, counters = { stun = 2 } },
+  { zone = "battlefield", player = "P1", card = "Centaur Courser", count = 1, tapped = false, counters = {} },
+]
+
+[[scenarios]]
+name = "K10 hexproof on your turn: the opponent can't target Kaito"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "pass_priority", player = "P0" },
+  { action = "cast", player = "P1", card = "Shock", targets = ["kaito"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "mountain", card = "Mountain" }]
+hand = ["Shock"]
+
+[scenarios.reach]
+all = [
+  { zone = "hand", player = "P1", card = "Shock", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, damage = 0, counters = { loyalty = 4 } },
+]
+
+[[scenarios]]
+name = "K13 a second loyalty ability in the same turn is refused"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "kaito", ability = "+1" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "kaito", ability = "-2", targets = ["bears"], expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "kaito", card = "Kaito, Bane of Nightmares", counters = { loyalty = 4 } }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Kaito, Bane of Nightmares", count = 1, power = 4, toughness = 5, counters = { loyalty = 5 } },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1, tapped = false, counters = {} },
+]

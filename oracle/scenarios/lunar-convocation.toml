@@ -1,0 +1,260 @@
+# Lunar Convocation {W}{B} Enchantment
+# At the beginning of your end step, if you gained life this turn, each
+# opponent loses 1 life.
+# At the beginning of your end step, if you gained and lost life this turn,
+# create a 1/1 black Bat creature token with flying.
+# {1}{B}, Pay 2 life: Draw a card.
+#
+# Rulings (2024-07-26): the abilities care whether life was gained / lost, not
+# how the total changed; with no gain (or no gain and loss) by the time the end
+# step begins the ability does not trigger at all.
+# CR 119.4: a player can pay life only if their total is at least the payment.
+
+[[scenarios]]
+name = "LC1 cast normally; no life gained means no end-step trigger"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Lunar Convocation" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "plains", card = "Plains" },
+  { label = "swamp", card = "Swamp" },
+]
+hand = ["Lunar Convocation"]
+library_top = ["Island", "Island"]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Lunar Convocation", count = 1, types = ["Enchantment"], colors = ["B", "W"] },
+  { zone = "battlefield", player = "P0", card = "Plains", tapped = true },
+  { zone = "battlefield", player = "P0", card = "Swamp", tapped = true },
+  { zone = "battlefield", player = "P0", card = "Bat", count = 0 },
+  { player = "P0", life = 20 },
+  { player = "P1", life = 20 },
+]
+
+[[scenarios]]
+name = "LC2 life gained only: each opponent loses 1, no Bat"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Chaplain's Blessing" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "convocation", card = "Lunar Convocation" },
+  { label = "plains", card = "Plains" },
+]
+hand = ["Chaplain's Blessing"]
+library_top = ["Island", "Island"]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 25 },
+  { player = "P1", life = 19 },
+  { zone = "battlefield", player = "P0", card = "Bat", count = 0 },
+  { zone = "hand", player = "P0", card = "Island", count = 0 },
+]
+
+[[scenarios]]
+name = "LC3 life gained and lost: opponent loses 1 and a 1/1 black Bat is created"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "cast", card = "Chaplain's Blessing" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "convocation", ability = "{1}{B}, Pay 2 life" },
+  { action = "pass_until_resolved" },
+  { action = "order_triggers", player = "P0", resolve = ["at the beginning of your end step, if you gained life this turn", "at the beginning of your end step, if you gained and lost life this turn"] },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "convocation", card = "Lunar Convocation" },
+  { label = "plains", card = "Plains" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+hand = ["Chaplain's Blessing"]
+library_top = ["Island", "Forest"]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 23 },
+  { player = "P1", life = 19 },
+  { zone = "battlefield", player = "P0", card = "Bat", count = 1, types = ["Creature"], subtypes = ["Bat"], colors = ["B"], power = 1, toughness = 1 },
+  { zone = "battlefield", player = "P1", card = "Bat", count = 0 },
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+]
+
+[[scenarios]]
+name = "LC4 life lost only: the ability draws a card, no end-step trigger"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "convocation", ability = "{1}{B}, Pay 2 life" },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "convocation", card = "Lunar Convocation" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+library_top = ["Island", "Forest"]
+
+[scenarios.setup.P1]
+life = 20
+library_top = ["Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 18 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Bat", count = 0 },
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "library", player = "P0", card = "Forest", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Swamp", count = 2, tapped = true },
+]
+
+[[scenarios]]
+name = "LC5 the draw ability can be activated twice in a turn"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "convocation", ability = "{1}{B}, Pay 2 life" },
+  { action = "pass_until_resolved" },
+  { action = "activate", source = "convocation", ability = "{1}{B}, Pay 2 life" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "convocation", card = "Lunar Convocation" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+  { label = "swamp.3", card = "Swamp" },
+  { label = "swamp.4", card = "Swamp" },
+]
+library_top = ["Island", "Forest", "Mountain"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 16 },
+  { zone = "hand", player = "P0", card = "Island", count = 1 },
+  { zone = "hand", player = "P0", card = "Forest", count = 1 },
+  { zone = "library", player = "P0", card = "Mountain", count = 1 },
+]
+
+[[scenarios]]
+name = "LC6 life gained on the opponent's turn triggers at neither end step"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "cast", player = "P1", card = "Natural Spring", targets = ["@P0"] },
+  { action = "pass_until_resolved" },
+  { action = "end_turn" },
+  { action = "end_turn" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [{ label = "convocation", card = "Lunar Convocation" }]
+library_top = ["Island", "Island", "Island"]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "forest.1", card = "Forest" },
+  { label = "forest.2", card = "Forest" },
+  { label = "forest.3", card = "Forest" },
+  { label = "forest.4", card = "Forest" },
+  { label = "forest.5", card = "Forest" },
+]
+hand = ["Natural Spring"]
+library_top = ["Island", "Island", "Island"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 28 },
+  { player = "P1", life = 20 },
+  { zone = "battlefield", player = "P0", card = "Bat", count = 0 },
+  { zone = "graveyard", player = "P1", card = "Natural Spring", count = 1 },
+]
+
+[[scenarios]]
+name = "LC8 at 1 life the 2 life cost can't be paid"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "convocation", ability = "{1}{B}, Pay 2 life", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 1
+battlefield = [
+  { label = "convocation", card = "Lunar Convocation" },
+  { label = "swamp.1", card = "Swamp" },
+  { label = "swamp.2", card = "Swamp" },
+]
+library_top = ["Island", "Forest"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 1 },
+  { zone = "hand", player = "P0", card = "Island", count = 0 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+]
+
+[[scenarios]]
+name = "LC9 without black mana the ability can't be activated"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "convocation", ability = "{1}{B}, Pay 2 life", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+life = 20
+battlefield = [
+  { label = "convocation", card = "Lunar Convocation" },
+  { label = "plains.1", card = "Plains" },
+  { label = "plains.2", card = "Plains" },
+]
+library_top = ["Island", "Forest"]
+
+[scenarios.reach]
+all = [
+  { player = "P0", life = 20 },
+  { zone = "hand", player = "P0", card = "Island", count = 0 },
+  { zone = "library", player = "P0", card = "Island", count = 1 },
+]

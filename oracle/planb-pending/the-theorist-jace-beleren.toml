@@ -1,0 +1,132 @@
+# Pending scenarios for The Theorist, Jace Beleren (oracle: XMage). Not part of
+# the passing suite in oracle/scenarios/the-theorist-jace-beleren.toml.
+#
+# TJ5, TJ6, TJ7  harness-gap. "-2: For each opponent, return up to one target
+#      artifact or creature that player controls to its owner's hand."
+#      Written here in the form Phase accepts (`activate.targets`): Phase
+#      reach = true for all three. XMage fails "target prompt arrived with an
+#      empty cast.targets queue": its per-opponent target adjuster asks for the
+#      target in a separate prompt that only `trigger_targets` feeds.
+#      With `{ action = "activate", ability = "-2" }` followed by
+#      `{ action = "trigger_targets", targets = ["bears"] }` (or ["relic"], or
+#      ["@skip"] for TJ7) XMage reach = true for all three, and Phase fails
+#      "1 trigger target group(s) were unconsumed when the script ended".
+#      Each engine gives the right result in its own form; no single script
+#      runs in both. Missing: one way to script the targets of an activated
+#      ability whose targets XMage collects through a target adjuster.
+# TJ13 harness-gap. CR 606.3: loyalty abilities only during a main phase of
+#      your own turn. Phase: reach = true (activation refused). XMage runner:
+#      "unsupported action pass_priority"; without that step Phase fails
+#      "activate source label jace is not controlled by the player with
+#      priority" and XMage fails "Expected exactly one matching non-mana
+#      activated ability: @jace +1 expected:<1> but was:<0>".
+#      Missing: `pass_priority` / a non-active player's action in the XMage
+#      runner.
+
+[[scenarios]]
+name = "TJ5 -2 returns the opponent's creature to its owner's hand"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "-2", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "relic", card = "Spare Supplies" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 1 } },
+  { zone = "hand", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Spare Supplies", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P0", card = "Grizzly Bears", count = 0 },
+]
+
+[[scenarios]]
+name = "TJ6 -2 returns the opponent's artifact to its owner's hand"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "-2", targets = ["relic"] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "relic", card = "Spare Supplies" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 1 } },
+  { zone = "hand", player = "P1", card = "Spare Supplies", count = 1 },
+  { zone = "battlefield", player = "P1", card = "Spare Supplies", count = 0 },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+]
+
+[[scenarios]]
+name = "TJ7 -2 with no target (up to one): the cost is paid and nothing moves"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "jace", ability = "-2" },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+  { label = "own.bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 1 } },
+  { zone = "battlefield", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", count = 1 },
+  { zone = "hand", player = "P1", card = "Grizzly Bears", count = 0 },
+]
+
+
+[[scenarios]]
+name = "TJ13 loyalty abilities can't be activated on the opponent's turn"
+active_player = 1
+step = "precombat_main"
+script = [
+  { action = "pass_priority", player = "P1" },
+  { action = "activate", source = "jace", ability = "+1", expect = "refused" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "jace", card = "The Theorist, Jace Beleren", counters = { loyalty = 3 } },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "The Theorist, Jace Beleren", count = 1, counters = { loyalty = 3 } },
+  { zone = "battlefield", player = "P0", card = "Illusion", count = 0 },
+]
