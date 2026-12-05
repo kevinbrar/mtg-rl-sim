@@ -106,3 +106,31 @@ all = [
   { player = "P0", zone = "hand", card = "Thorin, Mountain-king", count = 1 },
   { player = "P0", zone = "battlefield", card = "Plains", tapped = false, count = 4 },
 ]
+
+# CR 702.19b: lethal damage to the blocker first, the rest may go to the player;
+# the division is scripted with attack.assign.
+[[scenarios]]
+name = "TH9 trample: excess damage over a 2/2 blocker goes to the player"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["thorin"], through = "damage", blocks = [{ blocker = "bears", attacker = "thorin" }], assign = [{ attacker = "thorin", to = "bears", amount = 2 }, { attacker = "thorin", to = "@P1", amount = 1 }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "thorin", card = "Thorin, Mountain-king" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", zone = "graveyard", card = "Grizzly Bears", count = 1 },
+  { player = "P1", life = 19 },
+  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", damage = 2, count = 1 },
+]

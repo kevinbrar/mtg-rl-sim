@@ -517,7 +517,7 @@ def validate_refusal_indices(
         expected = [
             index
             for index, action in enumerate(scenario.get("script", []))
-            if action.get("expect") == "refused"
+            if action.get("expect") == "refused" or _has_refused_block(action)
         ]
         actual = result.get("refusals")
         if not isinstance(actual, list) or any(
@@ -1284,7 +1284,13 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
                     )
         if action.get("action") == "attack":
             context = f"{name}: script[{index}].attack"
-            unknown = action.keys() - {"action", "attackers", "through", "blocks"}
+            unknown = action.keys() - {
+                "action",
+                "attackers",
+                "through",
+                "blocks",
+                "assign",
+            }
             if unknown:
                 raise ValueError(f"{context}.{min(unknown)} is unsupported")
             if "through" in action and action["through"] != "damage":
@@ -1301,6 +1307,12 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
                     raise ValueError(f"{context}.blocks must be a non-empty array")
                 blockers = []
                 for block in blocks:
+                    if isinstance(block, dict) and "expect" in block:
+                        if block["expect"] != "refused":
+                            raise ValueError(
+                                f"{context}.blocks expect must be 'refused'"
+                            )
+                        block = {k: v for k, v in block.items() if k != "expect"}
                     if not isinstance(block, dict) or block.keys() != {
                         "blocker",
                         "attacker",
@@ -1322,6 +1334,8 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
                     blockers.append(block["blocker"])
                 if len(blockers) != len(set(blockers)):
                     raise ValueError(f"{context}.blocks cannot repeat a blocker")
+            if "assign" in action:
+                validate_attack_assign(action, context, oracle, label_locations)
             attackers = action.get("attackers")
             if not isinstance(attackers, list) or not attackers:
                 raise ValueError(f"{context}.attackers must be a non-empty label array")
@@ -1599,6 +1613,51 @@ def _validate_setup(scenario: dict, oracle: str = "xmage") -> None:
             raise ValueError(
                 f"{name}: script[{index}].{choice_action} cannot precede a refused action"
             )
+
+
+def _has_refused_block(action: dict) -> bool:
+    """An attack whose blocks hold an entry marked expect = "refused"."""
+    blocks = action.get("blocks") if action.get("action") == "attack" else None
+    return isinstance(blocks, list) and any(
+        isinstance(block, dict) and block.get("expect") == "refused" for block in blocks
+    )
+
+
+def validate_attack_assign(action, context, oracle, label_locations):
+    """attack.assign: [{attacker, to, amount}], `to` a P1 blocker label or @P1."""
+    if oracle == "forge":
+        raise ValueError(
+            f"{context}.assign is unsupported by the Forge scenario runner"
+        )
+    if action.get("through") != "damage":
+        raise ValueError(f'{context}.assign requires through = "damage"')
+    entries = action["assign"]
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(f"{context}.assign must be a non-empty array")
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.keys() != {"attacker", "to", "amount"}:
+            raise ValueError(
+                f"{context}.assign entries need exactly attacker, to and amount"
+            )
+        if entry["attacker"] not in (action.get("attackers") or []):
+            raise ValueError(
+                f"{context}.assign attacker {entry['attacker']} is not attacking"
+            )
+        to = entry["to"]
+        if to != "@P1" and (
+            not isinstance(to, str)
+            or label_locations.get(to, (None, None))[:2] != ("P1", "battlefield")
+        ):
+            raise ValueError(
+                f"{context}.assign recipient {to} must be @P1 or on P1's battlefield"
+            )
+        amount = entry["amount"]
+        if isinstance(amount, bool) or not isinstance(amount, int) or amount < 0:
+            raise ValueError(f"{context}.assign amount must be a non-negative integer")
+        if (entry["attacker"], to) in seen:
+            raise ValueError(f"{context}.assign cannot repeat a recipient")
+        seen.add((entry["attacker"], to))
 
 
 def load_specs(paths: list[Path]) -> dict:

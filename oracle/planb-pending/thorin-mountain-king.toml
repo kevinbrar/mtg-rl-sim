@@ -288,35 +288,3 @@ all = [
   { player = "P1", zone = "graveyard", card = "Centaur Courser", count = 1 },
   { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", power = 5, count = 1 },
 ]
-
-# kind: harness-gap. A blocked attacker with trample makes both engines ask how
-# to assign combat damage and the scenario language has no action for it.
-# phase-rs: "combat progression encountered an unscripted prompt:
-# AssignCombatDamage { total_damage: 3, lethal_minimum: 2, trample: Standard }".
-# XMage: "Missing CHOICE def for turn 1, step COMBAT_DAMAGE, PlayerA".
-# Missing: a damage-assignment field on attack (CR 702.19b).
-[[scenarios]]
-name = "TH9 trample: excess damage over a 2/2 blocker goes to the player"
-active_player = 0
-step = "precombat_main"
-script = [
-  { action = "attack", attackers = ["thorin"], through = "damage", blocks = [{ blocker = "bears", attacker = "thorin" }] },
-  { action = "pass_until_resolved" },
-]
-
-[scenarios.setup.P0]
-battlefield = [
-  { label = "thorin", card = "Thorin, Mountain-king" },
-]
-
-[scenarios.setup.P1]
-battlefield = [
-  { label = "bears", card = "Grizzly Bears" },
-]
-
-[scenarios.reach]
-all = [
-  { player = "P1", zone = "graveyard", card = "Grizzly Bears", count = 1 },
-  { player = "P1", life = 19 },
-  { player = "P0", zone = "battlefield", card = "Thorin, Mountain-king", damage = 2, count = 1 },
-]

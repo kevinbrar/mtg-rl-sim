@@ -1049,6 +1049,276 @@ struct CombatScript {
     blocks: Vec<(ObjectId, ObjectId)>,
     /// Per-player FIFO of the replacement effect's source to apply next.
     replacement_sources: [VecDeque<ObjectId>; 2],
+    /// (blocker, attacker) pairs the engine must refuse, with the script index.
+    refused_blocks: Vec<(ObjectId, ObjectId)>,
+    refused_blocks_index: Option<usize>,
+    /// Scripted combat-damage divisions, one per attacker that is asked.
+    damage_assignments: Vec<ScriptedDamageAssignment>,
+}
+
+/// `attack.assign` for one attacker: damage per blocker and to the defending
+/// player (`@P1`, trample only).
+struct ScriptedDamageAssignment {
+    attacker: ObjectId,
+    blockers: Vec<(ObjectId, u32)>,
+    player: Option<u32>,
+}
+
+/// `attack.blocks` entries marked `expect = "refused"`.
+fn parse_refused_attack_blocks(
+    action: &Value,
+    labels: &HashMap<ObjectId, String>,
+) -> Result<Vec<(ObjectId, ObjectId)>, String> {
+    let mut pairs = Vec::new();
+    for entry in action
+        .get("blocks")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let Some(expect) = entry.get("expect") else {
+            continue;
+        };
+        if expect.as_str() != Some("refused") {
+            return Err("attack.blocks expect must be 'refused'".to_string());
+        }
+        let label = |key: &str| {
+            entry
+                .get(key)
+                .and_then(Value::as_str)
+                .filter(|_| entry.as_object().is_some_and(|fields| fields.len() == 3))
+                .ok_or("attack.blocks entries need exactly blocker and attacker")
+        };
+        let blocker = resolve_script_label(labels, label("blocker")?)?;
+        let attacker = resolve_script_label(labels, label("attacker")?)?;
+        if pairs.iter().any(|(seen, _)| *seen == blocker) {
+            return Err("attack.blocks cannot repeat a blocker".to_string());
+        }
+        pairs.push((blocker, attacker));
+    }
+    Ok(pairs)
+}
+
+fn parse_attack_damage_assignments(
+    action: &Value,
+    labels: &HashMap<ObjectId, String>,
+) -> Result<Vec<ScriptedDamageAssignment>, String> {
+    let Some(assign) = action.get("assign") else {
+        return Ok(Vec::new());
+    };
+    if action.get("through").and_then(Value::as_str) != Some("damage") {
+        return Err("attack.assign requires through = \"damage\"".to_string());
+    }
+    let entries = assign
+        .as_array()
+        .filter(|entries| !entries.is_empty())
+        .ok_or("attack.assign must be a non-empty array")?;
+    let attackers = action
+        .get("attackers")
+        .and_then(Value::as_array)
+        .ok_or("attack.attackers must be a non-empty label array")?;
+    let mut assignments: Vec<ScriptedDamageAssignment> = Vec::new();
+    for entry in entries {
+        let fields = entry
+            .as_object()
+            .filter(|fields| fields.len() == 3)
+            .ok_or("attack.assign entries need exactly attacker, to and amount")?;
+        let label = |key: &str| {
+            fields
+                .get(key)
+                .and_then(Value::as_str)
+                .ok_or("attack.assign entries need exactly attacker, to and amount")
+        };
+        let attacker_label = label("attacker")?;
+        if !attackers
+            .iter()
+            .any(|value| value.as_str() == Some(attacker_label))
+        {
+            return Err(format!(
+                "attack.assign attacker {attacker_label} is not attacking"
+            ));
+        }
+        let attacker = resolve_script_label(labels, attacker_label)?;
+        let amount = fields
+            .get("amount")
+            .and_then(Value::as_u64)
+            .and_then(|amount| u32::try_from(amount).ok())
+            .ok_or("attack.assign.amount must be a non-negative integer")?;
+        let index = match assignments
+            .iter()
+            .position(|assignment| assignment.attacker == attacker)
+        {
+            Some(index) => index,
+            None => {
+                assignments.push(ScriptedDamageAssignment {
+                    attacker,
+                    blockers: Vec::new(),
+                    player: None,
+                });
+                assignments.len() - 1
+            }
+        };
+        let assignment = &mut assignments[index];
+        match label("to")? {
+            "@P1" => {
+                if assignment.player.replace(amount).is_some() {
+                    return Err("attack.assign cannot repeat a recipient".to_string());
+                }
+            }
+            to => {
+                let blocker = resolve_script_label(labels, to)?;
+                if assignment.blockers.iter().any(|(seen, _)| *seen == blocker) {
+                    return Err("attack.assign cannot repeat a recipient".to_string());
+                }
+                assignment.blockers.push((blocker, amount));
+            }
+        }
+    }
+    Ok(assignments)
+}
+
+/// CR 510.1c-d: answer an `AssignCombatDamage` prompt with the scripted
+/// division for the prompting attacker. The engine validates the division.
+fn apply_scripted_damage_assignment(
+    runner: &mut GameRunner,
+    combat_script: &mut CombatScript,
+    labels: &HashMap<ObjectId, String>,
+    discard_reconciler: &mut DiscardChoiceReconciler,
+    discard_choice_groups: &mut [VecDeque<DiscardScriptChoice>; 2],
+) -> Result<(), String> {
+    let WaitingFor::AssignCombatDamage {
+        attacker_id,
+        total_damage,
+        blockers,
+        trample,
+        ..
+    } = runner.state().waiting_for.clone()
+    else {
+        return Err("no combat damage assignment prompt is open".to_string());
+    };
+    let index = combat_script
+        .damage_assignments
+        .iter()
+        .position(|assignment| assignment.attacker == attacker_id)
+        .ok_or_else(|| {
+            format!(
+                "combat progression encountered an unscripted prompt: {:?}",
+                runner.state().waiting_for
+            )
+        })?;
+    let assignment = combat_script.damage_assignments.remove(index);
+    let mut prompt_blockers: Vec<ObjectId> = blockers.iter().map(|slot| slot.blocker_id).collect();
+    let mut scripted_blockers: Vec<ObjectId> =
+        assignment.blockers.iter().map(|(id, _)| *id).collect();
+    prompt_blockers.sort_unstable();
+    scripted_blockers.sort_unstable();
+    if prompt_blockers != scripted_blockers {
+        return Err(format!(
+            "attack.assign must name exactly the creatures blocking the attacker: {blockers:?}"
+        ));
+    }
+    if trample.is_none() && assignment.player.is_some() {
+        return Err(
+            "attack.assign gives damage to the player but the attacker has no trample".to_string(),
+        );
+    }
+    let trample_damage = assignment.player.unwrap_or(0);
+    let assigned: u32 = assignment.blockers.iter().map(|(_, amount)| amount).sum();
+    if assigned + trample_damage != total_damage {
+        return Err(format!(
+            "attack.assign amounts sum to {} but the attacker assigns {total_damage}",
+            assigned + trample_damage
+        ));
+    }
+    discard_reconciler
+        .act(
+            runner,
+            GameAction::AssignCombatDamage {
+                mode: Default::default(),
+                assignments: assignment.blockers,
+                trample_damage,
+                controller_damage: 0,
+            },
+            discard_choice_groups,
+            labels,
+        )
+        .map_err(|error| format!("attack.assign was refused by the engine: {error}"))
+}
+
+/// CR 509.1a-b: every `expect = "refused"` block must be one the engine does
+/// not offer and rejects on submit, with the prompt and state unchanged.
+fn verify_refused_blocks_at_prompt(
+    runner: &GameRunner,
+    combat_script: &CombatScript,
+    labels: &HashMap<ObjectId, String>,
+) -> Result<(), String> {
+    let WaitingFor::DeclareBlockers {
+        valid_block_targets,
+        ..
+    } = &runner.state().waiting_for
+    else {
+        return Err("no declare-blockers prompt is open".to_string());
+    };
+    for (blocker, attacker) in &combat_script.refused_blocks {
+        if valid_block_targets
+            .get(blocker)
+            .is_some_and(|attackers| attackers.contains(attacker))
+            || engine::game::combat::can_block_pair(runner.state(), *blocker, *attacker)
+        {
+            return Err("expected refusal but the block is legal".to_string());
+        }
+        let mut assignments = combat_script.blocks.clone();
+        assignments.push((*blocker, *attacker));
+        let mut probe = GameRunner::from_state(runner.state().clone());
+        let before = project(probe.state(), labels, None, true);
+        if probe
+            .act(GameAction::DeclareBlockers { assignments })
+            .is_ok()
+        {
+            return Err("expected refusal but the block was accepted".to_string());
+        }
+        if before != project(probe.state(), labels, None, true)
+            || probe.state().waiting_for != runner.state().waiting_for
+        {
+            return Err("refused block left state changed".to_string());
+        }
+    }
+    Ok(())
+}
+
+/// The engine asks for no block declaration when the defending player has no
+/// legal block. A refused block is then checked at the first priority of the
+/// declare blockers step: the pair is not a legal block and was not declared.
+fn verify_refused_blocks_without_prompt(
+    runner: &GameRunner,
+    combat_script: &CombatScript,
+) -> Result<(), String> {
+    let state = runner.state();
+    for (blocker, attacker) in &combat_script.refused_blocks {
+        if engine::game::combat::can_block_pair(state, *blocker, *attacker) {
+            return Err("expected refusal but the block is legal".to_string());
+        }
+        if state.combat.as_ref().is_some_and(|combat| {
+            combat
+                .blocker_to_attacker
+                .get(blocker)
+                .is_some_and(|attackers| attackers.contains(attacker))
+        }) {
+            return Err("expected refusal but the block was accepted".to_string());
+        }
+    }
+    Ok(())
+}
+
+fn record_refused_blocks(
+    combat_script: &mut CombatScript,
+    discard_reconciler: &mut DiscardChoiceReconciler,
+) {
+    combat_script.refused_blocks.clear();
+    if let Some(index) = combat_script.refused_blocks_index.take() {
+        eprintln!("Phase refusal: script[{index}] attack.blocks: block not legal");
+        discard_reconciler.choice_refusals.push(index);
+    }
 }
 
 fn parse_attack_blocks(
@@ -1067,6 +1337,10 @@ fn parse_attack_blocks(
         .ok_or("attack.blocks must be a non-empty array")?;
     let mut pairs = Vec::with_capacity(entries.len());
     for entry in entries {
+        if entry.get("expect").is_some() {
+            // Parsed by `parse_refused_attack_blocks`.
+            continue;
+        }
         let fields = entry
             .as_object()
             .filter(|fields| fields.len() == 2)
@@ -1170,6 +1444,14 @@ fn ensure_combat_script_consumed(combat_script: &CombatScript) -> Result<(), Str
     }
     if !combat_script.blocks.is_empty() {
         return Err("attack.blocks were unconsumed when the script ended".to_string());
+    }
+    if !combat_script.refused_blocks.is_empty() {
+        return Err(
+            "refused attack.blocks entries were not attempted when the script ended".to_string(),
+        );
+    }
+    if !combat_script.damage_assignments.is_empty() {
+        return Err("attack.assign entries were unconsumed when the script ended".to_string());
     }
     Ok(())
 }
@@ -2377,9 +2659,9 @@ fn declare_attackers_with_trigger_targets(
     let fields = action.as_object().ok_or("attack must be a table")?;
     if fields
         .keys()
-        .any(|key| !["action", "attackers", "through", "blocks"].contains(&key.as_str()))
+        .any(|key| !["action", "attackers", "through", "blocks", "assign"].contains(&key.as_str()))
     {
-        return Err("attack supports only attackers, through and blocks".to_string());
+        return Err("attack supports only attackers, through, blocks and assign".to_string());
     }
     if let Some(through) = action.get("through") {
         if through.as_str() != Some("damage") {
@@ -4323,6 +4605,14 @@ fn advance_through_combat_damage(
             return Ok(());
         }
         match waiting_for {
+            WaitingFor::Priority { .. }
+                if stack_is_empty
+                    && phase == Phase::DeclareBlockers
+                    && !combat_script.refused_blocks.is_empty() =>
+            {
+                verify_refused_blocks_without_prompt(runner, combat_script)?;
+                record_refused_blocks(combat_script, discard_reconciler);
+            }
             WaitingFor::Priority { .. } if !stack_is_empty => {
                 pass_until_resolved(
                     scenario_name,
@@ -4354,10 +4644,21 @@ fn advance_through_combat_damage(
                     labels,
                 )?;
             }
+            WaitingFor::AssignCombatDamage { .. } => apply_scripted_damage_assignment(
+                runner,
+                combat_script,
+                labels,
+                discard_reconciler,
+                discard_choice_groups,
+            )?,
             WaitingFor::DeclareBlockers {
                 player: PlayerId(1),
                 ..
             } => {
+                if !combat_script.refused_blocks.is_empty() {
+                    verify_refused_blocks_at_prompt(runner, combat_script, labels)?;
+                    record_refused_blocks(combat_script, discard_reconciler);
+                }
                 discard_reconciler.act(
                     runner,
                     GameAction::DeclareBlockers {
@@ -5541,6 +5842,11 @@ fn run_one(spec: &Value, db: &CardDatabase) -> Result<Value, String> {
                     &mut discard_choice_groups,
                 )?;
                 combat_script.blocks = parse_attack_blocks(action, &labels)?;
+                combat_script.refused_blocks = parse_refused_attack_blocks(action, &labels)?;
+                combat_script.refused_blocks_index =
+                    (!combat_script.refused_blocks.is_empty()).then_some(action_index);
+                combat_script.damage_assignments =
+                    parse_attack_damage_assignments(action, &labels)?;
                 attack_needs_resolution = true;
                 attack_through_damage = action.get("through").is_some();
             }
@@ -7461,7 +7767,7 @@ mod tests {
             &mut discard_choices,
         )
         .unwrap_err();
-        assert!(blocks_error.contains("supports only attackers, through and blocks"));
+        assert!(blocks_error.contains("supports only attackers, through, blocks and assign"));
         for (action, message) in [
             (
                 json!({"action": "attack", "attackers": ["attacker"], "blocks": [{"blocker": "attacker", "attacker": "attacker"}]}),
@@ -9348,5 +9654,373 @@ mod trigger_order_tests {
         assert!(ensure_trigger_orders_consumed(&leftover)
             .unwrap_err()
             .contains("1 order_triggers entry(s) were unconsumed"));
+    }
+}
+
+#[cfg(test)]
+mod damage_assignment_tests {
+    use super::*;
+    use serde_json::json;
+
+    struct Combat {
+        runner: GameRunner,
+        labels: HashMap<ObjectId, String>,
+        refusals: Vec<usize>,
+    }
+
+    /// P0 attacks with a 5/4 trampler and a 2/1 flyer; P1 has a 2/2 and a 3/3.
+    fn run_attack(action: Value) -> Result<Combat, String> {
+        std::thread::Builder::new()
+            .stack_size(16 * 1024 * 1024)
+            .spawn(move || {
+                let mut scenario = GameScenario::new();
+                scenario.at_phase(Phase::PreCombatMain);
+                let trampler = {
+                    let mut creature = scenario.add_creature(PlayerId(0), "Trampler", 5, 4);
+                    creature.trample();
+                    creature.id()
+                };
+                let flyer = {
+                    let mut creature = scenario.add_creature(PlayerId(0), "Flyer", 2, 1);
+                    creature.flying();
+                    creature.id()
+                };
+                let bears = scenario.add_creature(PlayerId(1), "Bears", 2, 2).id();
+                let giant = scenario.add_creature(PlayerId(1), "Giant", 3, 3).id();
+                let mut runner = scenario.build();
+                let labels = HashMap::from([
+                    (trampler, "trampler".to_string()),
+                    (flyer, "flyer".to_string()),
+                    (bears, "bears".to_string()),
+                    (giant, "giant".to_string()),
+                ]);
+                let mut discard_reconciler = DiscardChoiceReconciler::default();
+                let mut discard_choices = [VecDeque::new(), VecDeque::new()];
+                declare_attackers(
+                    &mut runner,
+                    &labels,
+                    &action,
+                    &mut discard_reconciler,
+                    &mut discard_choices,
+                )?;
+                let mut combat_script = CombatScript {
+                    blocks: parse_attack_blocks(&action, &labels)?,
+                    refused_blocks: parse_refused_attack_blocks(&action, &labels)?,
+                    refused_blocks_index: Some(7),
+                    damage_assignments: parse_attack_damage_assignments(&action, &labels)?,
+                    ..CombatScript::default()
+                };
+                if combat_script.refused_blocks.is_empty() {
+                    combat_script.refused_blocks_index = None;
+                }
+                advance_through_combat_damage(
+                    "damage assignment test",
+                    &mut runner,
+                    &labels,
+                    &mut VecDeque::new(),
+                    &mut VecDeque::new(),
+                    &mut VecDeque::new(),
+                    &mut VecDeque::new(),
+                    &mut VecDeque::new(),
+                    &mut VecDeque::new(),
+                    &mut discard_choices,
+                    &mut VecDeque::new(),
+                    &HashMap::new(),
+                    &mut VecDeque::new(),
+                    &mut VecDeque::new(),
+                    &mut [VecDeque::new(), VecDeque::new()],
+                    &mut [VecDeque::new(), VecDeque::new()],
+                    &mut discard_reconciler,
+                    &mut combat_script,
+                )?;
+                ensure_combat_script_consumed(&combat_script)?;
+                Ok(Combat {
+                    runner,
+                    labels,
+                    refusals: discard_reconciler.choice_refusals,
+                })
+            })
+            .unwrap()
+            .join()
+            .unwrap()
+    }
+
+    fn attack(attackers: Value, blocks: Value, assign: Value) -> Value {
+        let mut action = json!({"action": "attack", "attackers": attackers, "through": "damage"});
+        if !blocks.is_null() {
+            action["blocks"] = blocks;
+        }
+        if !assign.is_null() {
+            action["assign"] = assign;
+        }
+        action
+    }
+
+    fn life(combat: &Combat, player: usize) -> i32 {
+        combat.runner.state().players[player].life
+    }
+
+    fn on_battlefield(combat: &Combat, label: &str) -> bool {
+        let id = resolve_script_label(&combat.labels, label).unwrap();
+        combat.runner.state().battlefield.contains(&id)
+    }
+
+    fn bears_block() -> Value {
+        json!([{"blocker": "bears", "attacker": "trampler"}])
+    }
+
+    #[test]
+    fn scripted_trample_division_is_applied() {
+        let combat = run_attack(attack(
+            json!(["trampler"]),
+            bears_block(),
+            json!([
+                {"attacker": "trampler", "to": "bears", "amount": 2},
+                {"attacker": "trampler", "to": "@P1", "amount": 3}
+            ]),
+        ))
+        .unwrap();
+        assert_eq!(life(&combat, 1), 17);
+        assert!(!on_battlefield(&combat, "bears"));
+
+        // CR 702.19b: more than lethal may stay on the blocker.
+        let combat = run_attack(attack(
+            json!(["trampler"]),
+            bears_block(),
+            json!([
+                {"attacker": "trampler", "to": "bears", "amount": 4},
+                {"attacker": "trampler", "to": "@P1", "amount": 1}
+            ]),
+        ))
+        .unwrap();
+        assert_eq!(life(&combat, 1), 19);
+    }
+
+    #[test]
+    fn two_blockers_are_divided_as_scripted() {
+        let combat = run_attack(attack(
+            json!(["trampler"]),
+            json!([
+                {"blocker": "bears", "attacker": "trampler"},
+                {"blocker": "giant", "attacker": "trampler"}
+            ]),
+            json!([
+                {"attacker": "trampler", "to": "bears", "amount": 2},
+                {"attacker": "trampler", "to": "giant", "amount": 3}
+            ]),
+        ))
+        .unwrap();
+        assert_eq!(life(&combat, 1), 20);
+        assert!(!on_battlefield(&combat, "bears"));
+        assert!(!on_battlefield(&combat, "giant"));
+    }
+
+    #[test]
+    fn unanswered_prompt_fails() {
+        let error = run_attack(attack(json!(["trampler"]), bears_block(), Value::Null))
+            .err()
+            .unwrap();
+        assert!(error.contains("unscripted prompt"), "{error}");
+        assert!(error.contains("AssignCombatDamage"), "{error}");
+    }
+
+    #[test]
+    fn answer_never_asked_for_fails() {
+        // Unblocked: no prompt.
+        let error = run_attack(attack(
+            json!(["trampler"]),
+            Value::Null,
+            json!([{"attacker": "trampler", "to": "@P1", "amount": 5}]),
+        ))
+        .err()
+        .unwrap();
+        assert!(
+            error.contains("attack.assign entries were unconsumed"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn wrong_answers_fail() {
+        for (assign, message) in [
+            (
+                // CR 702.19b: the blocker must be assigned lethal damage first.
+                json!([
+                    {"attacker": "trampler", "to": "bears", "amount": 1},
+                    {"attacker": "trampler", "to": "@P1", "amount": 4}
+                ]),
+                "attack.assign was refused by the engine",
+            ),
+            (
+                json!([
+                    {"attacker": "trampler", "to": "bears", "amount": 2},
+                    {"attacker": "trampler", "to": "@P1", "amount": 2}
+                ]),
+                "amounts sum to 4 but the attacker assigns 5",
+            ),
+            (
+                json!([
+                    {"attacker": "trampler", "to": "giant", "amount": 2},
+                    {"attacker": "trampler", "to": "@P1", "amount": 3}
+                ]),
+                "must name exactly the creatures blocking the attacker",
+            ),
+            (
+                json!([{"attacker": "trampler", "to": "@P1", "amount": 5}]),
+                "must name exactly the creatures blocking the attacker",
+            ),
+        ] {
+            let error = run_attack(attack(json!(["trampler"]), bears_block(), assign))
+                .err()
+                .unwrap();
+            assert!(error.contains(message), "{error}");
+        }
+    }
+
+    #[test]
+    fn player_damage_without_trample_fails() {
+        let error = run_attack(attack(
+            json!(["flyer"]),
+            Value::Null,
+            json!([{"attacker": "flyer", "to": "@P1", "amount": 2}]),
+        ))
+        .err()
+        .unwrap();
+        assert!(
+            error.contains("attack.assign entries were unconsumed"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn refused_block_is_recorded_when_the_engine_declines_it() {
+        // CR 702.9b: no creature of P1 can block the flyer, so no prompt opens.
+        let combat = run_attack(attack(
+            json!(["flyer"]),
+            json!([{"blocker": "bears", "attacker": "flyer", "expect": "refused"}]),
+            Value::Null,
+        ))
+        .unwrap();
+        assert_eq!(combat.refusals, vec![7]);
+        assert_eq!(life(&combat, 1), 18);
+
+        // With a legal block beside it, the prompt opens and rejects the pair.
+        let combat = run_attack(attack(
+            json!(["flyer", "trampler"]),
+            json!([
+                {"blocker": "giant", "attacker": "trampler"},
+                {"blocker": "bears", "attacker": "flyer", "expect": "refused"}
+            ]),
+            json!([
+                {"attacker": "trampler", "to": "giant", "amount": 3},
+                {"attacker": "trampler", "to": "@P1", "amount": 2}
+            ]),
+        ))
+        .unwrap();
+        assert_eq!(combat.refusals, vec![7]);
+        assert_eq!(life(&combat, 1), 16);
+        assert!(!on_battlefield(&combat, "giant"));
+    }
+
+    #[test]
+    fn refused_block_that_is_legal_fails() {
+        let error = run_attack(attack(
+            json!(["trampler"]),
+            json!([{"blocker": "bears", "attacker": "trampler", "expect": "refused"}]),
+            Value::Null,
+        ))
+        .err()
+        .unwrap();
+        assert!(
+            error.contains("expected refusal but the block is legal"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn illegal_block_not_marked_refused_still_fails() {
+        let error = run_attack(attack(
+            json!(["flyer"]),
+            json!([{"blocker": "bears", "attacker": "flyer"}]),
+            Value::Null,
+        ))
+        .err()
+        .unwrap();
+        assert!(error.contains("attack.blocks were unconsumed"), "{error}");
+    }
+
+    #[test]
+    fn parsers_reject_malformed_entries() {
+        let labels = HashMap::from([
+            (ObjectId(1), "attacker".to_string()),
+            (ObjectId(2), "blocker".to_string()),
+        ]);
+        let assign = |through: bool, entries: Value| {
+            let mut action =
+                json!({"action": "attack", "attackers": ["attacker"], "assign": entries});
+            if through {
+                action["through"] = json!("damage");
+            }
+            parse_attack_damage_assignments(&action, &labels).map(|parsed| parsed.len())
+        };
+        let entry = json!({"attacker": "attacker", "to": "blocker", "amount": 1});
+        assert_eq!(assign(true, json!([entry.clone()])), Ok(1));
+        for (through, entries, message) in [
+            (false, json!([entry.clone()]), "requires through"),
+            (true, json!([]), "must be a non-empty array"),
+            (
+                true,
+                json!([{"attacker": "attacker", "to": "blocker"}]),
+                "need exactly attacker, to and amount",
+            ),
+            (
+                true,
+                json!([{"attacker": "blocker", "to": "@P1", "amount": 1}]),
+                "is not attacking",
+            ),
+            (
+                true,
+                json!([{"attacker": "attacker", "to": "ghost", "amount": 1}]),
+                "unknown setup label ghost",
+            ),
+            (
+                true,
+                json!([{"attacker": "attacker", "to": "blocker", "amount": -1}]),
+                "amount must be a non-negative integer",
+            ),
+            (
+                true,
+                json!([entry.clone(), entry.clone()]),
+                "cannot repeat a recipient",
+            ),
+        ] {
+            let error = assign(through, entries).unwrap_err();
+            assert!(error.contains(message), "{error}");
+        }
+
+        let refused = |blocks: Value| {
+            parse_refused_attack_blocks(
+                &json!({"action": "attack", "attackers": ["attacker"], "through": "damage", "blocks": blocks}),
+                &labels,
+            )
+        };
+        assert_eq!(
+            refused(json!([{"blocker": "blocker", "attacker": "attacker", "expect": "refused"}])),
+            Ok(vec![(ObjectId(2), ObjectId(1))])
+        );
+        assert_eq!(
+            refused(json!([{"blocker": "blocker", "attacker": "attacker"}])),
+            Ok(Vec::new())
+        );
+        assert!(refused(
+            json!([{"blocker": "blocker", "attacker": "attacker", "expect": "accepted"}])
+        )
+        .unwrap_err()
+        .contains("expect must be 'refused'"));
+        assert!(
+            refused(json!([{"blocker": "blocker", "expect": "refused"}]))
+                .unwrap_err()
+                .contains("need exactly blocker and attacker")
+        );
     }
 }

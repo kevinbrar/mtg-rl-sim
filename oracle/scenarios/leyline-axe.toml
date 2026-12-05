@@ -171,3 +171,38 @@ all = [
   { zone = "battlefield", player = "P0", card = "Centaur Courser", power = 4, toughness = 4, count = 1 },
   { player = "P1", life = 10 },
 ]
+
+# CR 702.19b: lethal damage to the blocker first, the rest may go to the player;
+# the division is scripted with attack.assign.
+[[scenarios]]
+name = "LA3 blocked by a 0/4: 3 marked in the first strike, then 1 lethal and 2 trample over"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "activate", source = "axe", ability = "Equip {3}", targets = ["bears"] },
+  { action = "pass_until_resolved" },
+  { action = "attack", attackers = ["bears"], through = "damage", blocks = [{ blocker = "wall", attacker = "bears" }], assign = [{ attacker = "bears", to = "wall", amount = 1 }, { attacker = "bears", to = "@P1", amount = 2 }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "axe", card = "Leyline Axe" },
+  { label = "bears", card = "Grizzly Bears" },
+  { label = "land.1", card = "Mountain" },
+  { label = "land.2", card = "Mountain" },
+  { label = "land.3", card = "Mountain" },
+]
+
+[scenarios.setup.P1]
+life = 20
+battlefield = [
+  { label = "wall", card = "Steel Wall" },
+]
+
+[scenarios.reach]
+all = [
+  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 3, damage = 0, count = 1 },
+  { zone = "graveyard", player = "P1", card = "Steel Wall", count = 1 },
+  { player = "P1", life = 18 },
+]

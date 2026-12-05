@@ -1,0 +1,291 @@
+diff --git a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+index 0ff94dd5ca..a749e94a78 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
++++ b/Mage.Tests/src/test/java/org/mage/test/player/TestPlayer.java
+@@ -308,6 +308,112 @@ public class TestPlayer implements Player {
+         }
+     }
+ 
++    /** A scripted division of one attacker's combat damage (scenario `attack.assign`). */
++    public static final class ScenarioDamageAssignment {
++        final UUID attackerId;
++        final Map<UUID, Integer> blockerAmounts;
++        final Integer playerAmount;
++
++        public ScenarioDamageAssignment(UUID attackerId, Map<UUID, Integer> blockerAmounts, Integer playerAmount) {
++            this.attackerId = attackerId;
++            this.blockerAmounts = blockerAmounts;
++            this.playerAmount = playerAmount;
++        }
++    }
++
++    private final List<ScenarioDamageAssignment> scenarioDamageAssignments = new ArrayList<>();
++    private int scenarioRefusedBlocks = 0;
++
++    public void addScenarioDamageAssignment(ScenarioDamageAssignment assignment) {
++        scenarioDamageAssignments.add(assignment);
++    }
++
++    public int remainingScenarioDamageAssignments() {
++        return scenarioDamageAssignments.size();
++    }
++
++    public int scenarioRefusedBlocks() {
++        return scenarioRefusedBlocks;
++    }
++
++    /**
++     * CR 510.1c-d: answer a combat damage assignment prompt with the scripted
++     * division for the attacker the prompt names. Returns null when nothing is
++     * scripted, so the caller fails closed on the unanswered prompt.
++     */
++    private List<Integer> scenarioDamageAssignmentAnswer(
++            List<MultiAmountMessage> messages, int totalMin, int totalMax, MultiAmountType type, Game game) {
++        if (scenarioDamageAssignments.isEmpty() || !type.getTitle().startsWith("Assign combat damage")) {
++            return null;
++        }
++        ScenarioDamageAssignment match = null;
++        mage.game.combat.CombatGroup matchGroup = null;
++        for (ScenarioDamageAssignment candidate : scenarioDamageAssignments) {
++            for (mage.game.combat.CombatGroup group : game.getCombat().getGroups()) {
++                if (group.getAttackers().isEmpty() || !group.getAttackers().get(0).equals(candidate.attackerId)) {
++                    continue;
++                }
++                Permanent attacker = game.getPermanent(candidate.attackerId);
++                List<Permanent> groupBlockers = new ArrayList<>();
++                for (UUID blockerId : group.getBlockers()) {
++                    Permanent blocker = game.getPermanent(blockerId);
++                    if (blocker != null) {
++                        groupBlockers.add(blocker);
++                    }
++                }
++                boolean promptMatches = attacker != null
++                        && type.getHeader().contains(attacker.getLogName())
++                        && groupBlockers.size() == messages.size();
++                for (int i = 0; promptMatches && i < messages.size(); i++) {
++                    promptMatches = messages.get(i).message.startsWith(groupBlockers.get(i).getLogName());
++                }
++                if (promptMatches) {
++                    if (match != null) {
++                        throw new AssertionError("attack.assign: more than one scripted attacker matches the prompt "
++                                + type.getHeader());
++                    }
++                    match = candidate;
++                    matchGroup = group;
++                }
++            }
++        }
++        if (match == null) {
++            throw new AssertionError("attack.assign has no entry for the prompt: " + type.getHeader() + " " + messages);
++        }
++        List<UUID> promptBlockers = new ArrayList<>();
++        for (UUID blockerId : matchGroup.getBlockers()) {
++            if (game.getPermanent(blockerId) != null) {
++                promptBlockers.add(blockerId);
++            }
++        }
++        if (!new HashSet<>(promptBlockers).equals(match.blockerAmounts.keySet())) {
++            throw new AssertionError("attack.assign must name exactly the creatures blocking the attacker: "
++                    + messages);
++        }
++        List<Integer> answer = new ArrayList<>();
++        int assigned = 0;
++        for (UUID blockerId : promptBlockers) {
++            int amount = match.blockerAmounts.get(blockerId);
++            answer.add(amount);
++            assigned += amount;
++        }
++        boolean trample = type.getTitle().contains("trample");
++        if (!trample && match.playerAmount != null) {
++            throw new AssertionError("attack.assign gives damage to the player but the attacker has no trample");
++        }
++        int toPlayer = match.playerAmount == null ? 0 : match.playerAmount;
++        if (assigned + toPlayer != totalMax) {
++            throw new AssertionError("attack.assign amounts sum to " + (assigned + toPlayer)
++                    + " but the attacker assigns " + totalMax);
++        }
++        if (!MultiAmountType.isGoodValues(answer, messages, totalMin, totalMax)) {
++            throw new AssertionError("attack.assign was refused by the prompt: " + answer + " for " + messages
++                    + " (total " + totalMin + ".." + totalMax + ")");
++        }
++        scenarioDamageAssignments.remove(match);
++        return answer;
++    }
++
+     public void addReplacementSourceChoice(UUID sourceId) {
+         replacementSourceChoices.addLast(sourceId);
+     }
+@@ -2454,6 +2560,35 @@ public class TestPlayer implements Player {
+                 String attackerName = groups[1];
+                 Permanent attacker;
+                 Permanent blocker;
++                if (groups.length == 3 && groups[2].equals("refused")) {
++                    // CR 509.1a-b: a scripted block the engine must decline
++                    attacker = game.getPermanent(UUID.fromString(attackerName.substring(3)));
++                    blocker = game.getPermanent(UUID.fromString(blockerName.substring(3)));
++                    if (attacker == null || !attacker.isAttacking()) {
++                        throw new AssertionError("Block action does not identify an attacking creature");
++                    }
++                    if (blocker == null || !blocker.getControllerId().equals(this.getId())) {
++                        throw new AssertionError("Refused block does not identify a creature you control");
++                    }
++                    if (blocker.canBlock(attacker.getId(), game)) {
++                        throw new AssertionError("expected refusal but the block is legal");
++                    }
++                    int blockingBefore = blocker.getBlocking();
++                    computerPlayer.declareBlocker(defendingPlayerId, blocker.getId(), attacker.getId(), game);
++                    Permanent blockerAfter = game.getPermanent(blocker.getId());
++                    if (blockerAfter == null || blockerAfter.getBlocking() != blockingBefore) {
++                        throw new AssertionError("expected refusal but the block was accepted");
++                    }
++                    for (mage.game.combat.CombatGroup group : game.getCombat().getGroups()) {
++                        if (group.getBlockers().contains(blocker.getId())
++                                && group.getAttackers().contains(attacker.getId())) {
++                            throw new AssertionError("expected refusal but the block was accepted");
++                        }
++                    }
++                    scenarioRefusedBlocks++;
++                    actions.remove(action);
++                    continue;
++                }
+                 if (blockerName.startsWith("id=") && attackerName.startsWith("id=")) {
+                     // scenario scripts name both creatures by object id
+                     attacker = game.getPermanent(UUID.fromString(attackerName.substring(3)));
+@@ -3558,6 +3693,10 @@ public class TestPlayer implements Player {
+     @Override
+     public List<Integer> getMultiAmountWithIndividualConstraints(Outcome outcome, List<MultiAmountMessage> messages,
+                                                                  int totalMin, int totalMax, MultiAmountType type, Game game) {
++        List<Integer> scenarioAnswer = scenarioDamageAssignmentAnswer(messages, totalMin, totalMax, type, game);
++        if (scenarioAnswer != null) {
++            return scenarioAnswer;
++        }
+         assertAliasSupportInChoices(false);
+ 
+         int needCount = messages.size();
+diff --git a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+index 37646acf16..c8fa217872 100644
+--- a/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
++++ b/Mage.Tests/src/test/java/org/mage/test/testapi/CardScenarioProjectionTest.java
+@@ -143,6 +143,17 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+             player(index).assertNoScenarioOptionalAnswers();
+             player(index).assertNoScenarioTriggerOrders();
+         }
++        if (player(1).scenarioRefusedBlocks() != refusedBlockCount) {
++            throw new IllegalStateException("refused attack.blocks entries were not all attempted: expected "
++                    + refusedBlockCount + ", attempted " + player(1).scenarioRefusedBlocks());
++        }
++        refusalExecutions.addAll(refusedBlockIndices);
++        refusals.addAll(refusedBlockIndices);
++        java.util.Collections.sort(refusalExecutions);
++        java.util.Collections.sort(refusals);
++        if (player(0).remainingScenarioDamageAssignments() != 0) {
++            throw new IllegalStateException("attack.assign entries were unconsumed when the script ended");
++        }
+         if (!refusalExecutions.equals(expectedRefusalIndices)
+                 || !refusals.equals(expectedRefusalIndices)) {
+             throw new IllegalStateException(
+@@ -169,6 +180,60 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+         System.out.println(RESULT_PREFIX + GSON.toJson(result()));
+     }
+ 
++    private int refusedBlockCount = 0;
++    private final List<Integer> refusedBlockIndices = new ArrayList<>();
++
++    /**
++     * `attack.assign`: one entry per (attacker, recipient) with an amount; the
++     * recipient is a blocker label or `@P1` for the defending player (trample).
++     */
++    private void scheduleDamageAssignments(JsonObject action, List<String> attackers, boolean throughDamage) {
++        if (!throughDamage) {
++            throw new IllegalArgumentException("attack.assign requires through = \"damage\"");
++        }
++        JsonArray entries = array(action, "assign");
++        if (entries.isEmpty()) {
++            throw new IllegalArgumentException("attack.assign must be a non-empty array");
++        }
++        Map<String, Map<UUID, Integer>> blockerAmounts = new LinkedHashMap<>();
++        Map<String, Integer> playerAmounts = new LinkedHashMap<>();
++        for (JsonElement element : entries) {
++            JsonObject entry = element.getAsJsonObject();
++            rejectUnknownKeys(entry, Set.of("attacker", "to", "amount"), "script.attack.assign");
++            String attacker = requiredString(entry, "attacker");
++            String to = requiredString(entry, "to");
++            if (!entry.has("amount")) {
++                throw new IllegalArgumentException("attack.assign entries need attacker, to and amount");
++            }
++            int amount = exactInteger(entry.get("amount"), "attack.assign.amount");
++            if (amount < 0) {
++                throw new IllegalArgumentException("attack.assign.amount must not be negative");
++            }
++            if (!attackers.contains(attacker)) {
++                throw new IllegalArgumentException("attack.assign attacker " + attacker + " is not attacking");
++            }
++            blockerAmounts.computeIfAbsent(attacker, key -> new LinkedHashMap<>());
++            if (to.equals("@P1")) {
++                if (playerAmounts.put(attacker, amount) != null) {
++                    throw new IllegalArgumentException("attack.assign cannot repeat a recipient");
++                }
++            } else {
++                if (!labels.containsKey(to) || labelZones.get(to) != Zone.BATTLEFIELD
++                        || labelPlayers.get(to) != 1) {
++                    throw new IllegalArgumentException(
++                            "attack.assign recipient " + to + " must be @P1 or on P1's battlefield");
++                }
++                if (blockerAmounts.get(attacker).put(labels.get(to), amount) != null) {
++                    throw new IllegalArgumentException("attack.assign cannot repeat a recipient");
++                }
++            }
++        }
++        for (Map.Entry<String, Map<UUID, Integer>> entry : blockerAmounts.entrySet()) {
++            player(0).addScenarioDamageAssignment(new TestPlayer.ScenarioDamageAssignment(
++                    labels.get(entry.getKey()), entry.getValue(), playerAmounts.get(entry.getKey())));
++        }
++    }
++
+     private PhaseStep lastStep = PhaseStep.PRECOMBAT_MAIN;
+ 
+     private int scheduleScript(int initialActive, PhaseStep step) {
+@@ -654,7 +719,7 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+                             decision.equals("accept"), targetMode, newTargets));
+                 }
+                 case "attack" -> {
+-                    rejectUnknownKeys(action, Set.of("action", "attackers", "through", "blocks"), "script.attack");
++                    rejectUnknownKeys(action, Set.of("action", "attackers", "through", "blocks", "assign"), "script.attack");
+                     if (activeIndex != 0) {
+                         throw new IllegalArgumentException("attack requires P0 active to attack P1");
+                     }
+@@ -692,7 +757,11 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+                         Set<String> blockers = new HashSet<>();
+                         for (JsonElement element : blocks) {
+                             JsonObject block = element.getAsJsonObject();
+-                            rejectUnknownKeys(block, Set.of("blocker", "attacker"), "script.attack.blocks");
++                            rejectUnknownKeys(block, Set.of("blocker", "attacker", "expect"), "script.attack.blocks");
++                            boolean refusedBlock = block.has("expect");
++                            if (refusedBlock && !requiredString(block, "expect").equals("refused")) {
++                                throw new IllegalArgumentException("attack.blocks expect must be 'refused'");
++                            }
+                             String blocker = requiredString(block, "blocker");
+                             String blocked = requiredString(block, "attacker");
+                             if (!labels.containsKey(blocker)
+@@ -710,9 +779,20 @@ public final class CardScenarioProjectionTest extends CardTestPlayerBase {
+                             }
+                             player(1).addAction(new PlayerAction(
+                                     "", turn, PhaseStep.DECLARE_BLOCKERS,
+-                                    "block:id=" + labels.get(blocker) + "$id=" + labels.get(blocked)));
++                                    "block:id=" + labels.get(blocker) + "$id=" + labels.get(blocked)
++                                            + (refusedBlock ? "$refused" : "")));
++                            if (refusedBlock) {
++                                refusedBlockCount++;
++                                if (!expectedRefusalIndices.contains(actionIndex)) {
++                                    expectedRefusalIndices.add(actionIndex);
++                                    refusedBlockIndices.add(actionIndex);
++                                }
++                            }
+                         }
+                     }
++                    if (action.has("assign")) {
++                        scheduleDamageAssignments(action, attackers, throughDamage);
++                    }
+                     lastStep = PhaseStep.DECLARE_ATTACKERS;
+                     attackNeedsResolution = true;
+                     attackThroughDamage = throughDamage;

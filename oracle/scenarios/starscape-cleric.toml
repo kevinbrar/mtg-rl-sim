@@ -142,3 +142,55 @@ all = [
   { player = "P1", life = 23 },
   { player = "P0", life = 19 },
 ]
+
+# CR 509.1b: "This creature can't block." The block is scripted as refused.
+[[scenarios]]
+name = "SCP3 the Cleric can't be declared as a blocker"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["bears"], through = "damage", blocks = [{ blocker = "cleric", attacker = "bears", expect = "refused" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { player = "P1", zone = "battlefield", card = "Starscape Cleric", damage = 0, count = 1 },
+]
+
+# CR 702.9b: a creature with flying can be blocked only by flying or reach.
+[[scenarios]]
+name = "SCP4 a creature without flying or reach can't block the Cleric"
+active_player = 0
+step = "precombat_main"
+script = [
+  { action = "attack", attackers = ["cleric"], through = "damage", blocks = [{ blocker = "bears", attacker = "cleric", expect = "refused" }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [
+  { label = "cleric", card = "Starscape Cleric" },
+]
+
+[scenarios.setup.P1]
+battlefield = [
+  { label = "bears", card = "Grizzly Bears" },
+]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { player = "P0", zone = "battlefield", card = "Starscape Cleric", damage = 0, count = 1 },
+]

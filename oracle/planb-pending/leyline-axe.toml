@@ -1,13 +1,5 @@
 # Leyline Axe — scenarios the harness cannot run (kind: harness-gap).
 #
-# LA3 (trample against a blocker that survives the first strike): the regular
-# damage step asks the attacker to divide damage between the blocker and the
-# player, and no scenario action answers it. Phase stops on the unscripted
-# `AssignCombatDamage` prompt; XMage fails with "Missing CHOICE def ... Assign
-# combat damage among creatures blocking Grizzly Bears (Unassigned damage
-# tramples through)". What is missing: an `attack` field that assigns combat
-# damage, for example `assign = [{ attacker = "bears", to = "wall", amount = 1 }]`.
-#
 # LA7, LA8 ("If this card is in your opening hand, you may begin the game with
 # it on the battlefield"): scenarios start in a main phase of a game already
 # under way. The Phase runner has no pre-game step, so it never asks. The XMage
@@ -18,38 +10,6 @@
 # answer unconsumed. What is missing: a pre-game opening-hand action in both
 # runners. The suite therefore draws the Axe from the library instead.
 
-[[scenarios]]
-name = "LA3 blocked by a 0/4: 3 marked in the first strike, then 1 lethal and 2 trample over"
-active_player = 0
-step = "precombat_main"
-script = [
-  { action = "activate", source = "axe", ability = "Equip {3}", targets = ["bears"] },
-  { action = "pass_until_resolved" },
-  { action = "attack", attackers = ["bears"], through = "damage", blocks = [{ blocker = "wall", attacker = "bears" }] },
-  { action = "pass_until_resolved" },
-]
-
-[scenarios.setup.P0]
-battlefield = [
-  { label = "axe", card = "Leyline Axe" },
-  { label = "bears", card = "Grizzly Bears" },
-  { label = "land.1", card = "Mountain" },
-  { label = "land.2", card = "Mountain" },
-  { label = "land.3", card = "Mountain" },
-]
-
-[scenarios.setup.P1]
-life = 20
-battlefield = [
-  { label = "wall", card = "Steel Wall" },
-]
-
-[scenarios.reach]
-all = [
-  { zone = "battlefield", player = "P0", card = "Grizzly Bears", power = 3, toughness = 3, damage = 0, count = 1 },
-  { zone = "graveyard", player = "P1", card = "Steel Wall", count = 1 },
-  { player = "P1", life = 18 },
-]
 [[scenarios]]
 name = "LA7 in the opening hand it may begin the game on the battlefield, at no cost"
 active_player = 0

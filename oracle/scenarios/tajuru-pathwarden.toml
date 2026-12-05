@@ -154,3 +154,68 @@ all = [
   { zone = "graveyard", player = "P0", card = "Hill Giant", count = 1 },
   { zone = "battlefield", player = "P1", card = "Tajuru Pathwarden", count = 1, damage = 3, tapped = false },
 ]
+
+# CR 702.19b: lethal damage to the blocker first, the rest may go to the player;
+# the division is scripted with attack.assign.
+[[scenarios]]
+name = "TP5 trample: blocked by Grizzly Bears, 2 to the blocker and 3 to the player"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage", blocks = [{ blocker = "bears", attacker = "warden" }], assign = [{ attacker = "warden", to = "bears", amount = 2 }, { attacker = "warden", to = "@P1", amount = 3 }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "bears", card = "Grizzly Bears" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 17 },
+  { zone = "graveyard", player = "P1", card = "Grizzly Bears", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 1, damage = 2, tapped = false },
+]
+
+[[scenarios]]
+name = "TP7 trample: blocked by Hill Giant, lethal is exactly 3 and 2 goes to the player"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage", blocks = [{ blocker = "giant", attacker = "warden" }], assign = [{ attacker = "warden", to = "giant", amount = 3 }, { attacker = "warden", to = "@P1", amount = 2 }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "giant", card = "Hill Giant" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 18 },
+  { zone = "graveyard", player = "P1", card = "Hill Giant", count = 1 },
+  { zone = "battlefield", player = "P0", card = "Tajuru Pathwarden", count = 1, damage = 3, tapped = false },
+]
+
+[[scenarios]]
+name = "TP8 blocked by Thornweald Archer: 1 lethal to the Archer, 4 tramples over, deathtouch destroys the Pathwarden"
+active_player = 0
+script = [
+  { action = "attack", attackers = ["warden"], through = "damage", blocks = [{ blocker = "archer", attacker = "warden" }], assign = [{ attacker = "warden", to = "archer", amount = 1 }, { attacker = "warden", to = "@P1", amount = 4 }] },
+  { action = "pass_until_resolved" },
+]
+
+[scenarios.setup.P0]
+battlefield = [{ label = "warden", card = "Tajuru Pathwarden" }]
+
+[scenarios.setup.P1]
+battlefield = [{ label = "archer", card = "Thornweald Archer" }]
+
+[scenarios.reach]
+all = [
+  { player = "P1", life = 16 },
+  { zone = "graveyard", player = "P1", card = "Thornweald Archer", count = 1 },
+  { zone = "graveyard", player = "P0", card = "Tajuru Pathwarden", count = 1 },
+]

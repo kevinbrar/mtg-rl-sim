@@ -73,7 +73,34 @@ before stopping with an empty stack and priority at the active player. Omitted
 declares no blockers unless `blocks = [{ blocker = "<P1 label>", attacker =
 "<attacking label>" }]` is given (Phase and XMage only; requires `through =
 "damage"`; each blocker blocks one attacker), and unscripted combat
-or damage-assignment prompts fail closed. When several replacement effects
+or damage-assignment prompts fail closed.
+`assign = [{ attacker = "<attacking label>", to = "<P1 blocker label>" | "@P1",
+amount = N }]` on the same `attack` answers the combat-damage assignment an
+engine asks the attacking player for (CR 510.1c-d, CR 702.19b; Phase
+`AssignCombatDamage`, XMage "Assign combat damage"): a trampler blocked by
+one creature with damage left over, or any attacker blocked by two or more
+creatures. The entries of one attacker are its whole division: one entry per
+creature blocking it (0 is allowed) and, for a trampler only, `@P1` for the
+defending player; the amounts add up to the damage the attacker assigns.
+Each engine checks the division itself. An asked attacker with no entries, an
+attacker with entries that is never asked (unblocked, or a trampler with
+nothing left over one blocker), a recipient that is not blocking, a wrong
+sum, `@P1` without trample and a division the engine rejects (less than
+lethal on the blocker before the player) all fail in both runners. Phase and
+XMage only; requires `through = "damage"`. Limits: one division per attacker
+per `attack` (a double striker asked in both damage steps is not
+scriptable), no planeswalker or battle as the attacked object, and no
+division of a blocker's damage (`AssignBlockerDamage`).
+A `blocks` entry may carry `expect = "refused"`: a block the engine must
+decline (CR 509.1a-b: flying, "can't block"). The other entries are the real
+blocks. XMage must report the pair as not blockable and must leave the
+blocker out of combat when the declaration is attempted; Phase must not
+offer the pair, must reject a declaration that contains it with the prompt
+and projection unchanged, and, when it opens no block prompt at all because
+the defender has no legal block, the pair must be illegal and undeclared at
+the first priority of the declare blockers step. A refused block that the
+engine accepts fails, an illegal block without the mark still fails, and the
+`attack`'s script index is recorded in `refusals`. When several replacement effects
 apply to one event (CR 616.1), script one
 `{ action = "choose_replacement", player = "P0", source = "<label>" }` per
 prompt before the `attack` or `pass_until_resolved` that reaches it: a
@@ -207,7 +234,8 @@ targets fail closed in Phase, XMage, and Forge.
 identify the exact setup-labeled card, and the selected engine must offer that
 object as a legal cast from the requested zone.
 
-`expect = "refused"` is valid on `cast` and `activate` steps and, in
+`expect = "refused"` is valid on `cast` and `activate` steps, on an entry of
+`attack.blocks` (see above) and, in
 Forge-oracle suites, on `choose_copies` and `trigger_targets` (see below). On
 `cast` and `activate` the runners
 preserve normal label, priority, zone, and ability preconditions, attempt the

@@ -2966,3 +2966,109 @@ def test_every_repository_suite_loads() -> None:
     paths = sorted((Path(__file__).parents[1] / "oracle/scenarios").glob("*.toml"))
 
     assert set(load_specs(paths)["suite_oracles"].values()) == {"xmage", "forge"}
+
+
+_DAMAGE_ASSIGNMENT_SETUP = """
+[scenarios.setup.P0]
+battlefield = [{ label = "attacker", card = "Tajuru Pathwarden" }]
+[scenarios.setup.P1]
+battlefield = [{ label = "blocker", card = "Grizzly Bears" }]
+"""
+
+
+def _damage_assignment_spec(tmp_path: Path, attack: str, oracle: str = "") -> Path:
+    spec = tmp_path / "damage-assignment.toml"
+    spec.write_text(
+        f"""{oracle}
+[[scenarios]]
+name = "damage assignment"
+script = [{attack}, {{ action = "pass_until_resolved" }}]
+{_DAMAGE_ASSIGNMENT_SETUP}
+""",
+        encoding="utf-8",
+    )
+    return spec
+
+
+def test_load_specs_accepts_attack_assign_and_refused_block(tmp_path: Path) -> None:
+    spec = _damage_assignment_spec(
+        tmp_path,
+        '{ action = "attack", attackers = ["attacker"], through = "damage", '
+        'blocks = [{ blocker = "blocker", attacker = "attacker", expect = "refused" }], '
+        'assign = [{ attacker = "attacker", to = "blocker", amount = 2 }, '
+        '{ attacker = "attacker", to = "@P1", amount = 3 }] }',
+    )
+    assert len(load_specs([spec])["scenarios"]) == 1
+
+
+@pytest.mark.parametrize(
+    ("attack", "message"),
+    [
+        (
+            '{ action = "attack", attackers = ["attacker"], assign = [{ attacker = "attacker", to = "@P1", amount = 1 }] }',
+            "assign requires through",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", assign = [] }',
+            "assign must be a non-empty array",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", assign = [{ attacker = "attacker", to = "@P1" }] }',
+            "assign entries need exactly attacker, to and amount",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", assign = [{ attacker = "blocker", to = "@P1", amount = 1 }] }',
+            "is not attacking",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", assign = [{ attacker = "attacker", to = "@P0", amount = 1 }] }',
+            "must be @P1 or on P1's battlefield",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", assign = [{ attacker = "attacker", to = "attacker", amount = 1 }] }',
+            "must be @P1 or on P1's battlefield",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", assign = [{ attacker = "attacker", to = "blocker", amount = -1 }] }',
+            "amount must be a non-negative integer",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", assign = [{ attacker = "attacker", to = "blocker", amount = 1 }, { attacker = "attacker", to = "blocker", amount = 1 }] }',
+            "assign cannot repeat a recipient",
+        ),
+        (
+            '{ action = "attack", attackers = ["attacker"], through = "damage", blocks = [{ blocker = "blocker", attacker = "attacker", expect = "accepted" }] }',
+            "blocks expect must be 'refused'",
+        ),
+    ],
+)
+def test_load_specs_rejects_invalid_attack_assign_and_refused_block(
+    tmp_path: Path, attack: str, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        load_specs([_damage_assignment_spec(tmp_path, attack)])
+
+
+def test_load_specs_rejects_attack_assign_in_forge_suites(tmp_path: Path) -> None:
+    spec = _damage_assignment_spec(
+        tmp_path,
+        '{ action = "attack", attackers = ["attacker"], through = "damage", '
+        'assign = [{ attacker = "attacker", to = "@P1", amount = 5 }] }',
+        oracle='oracle = "forge"',
+    )
+    with pytest.raises(ValueError, match="assign is unsupported by the Forge"):
+        load_specs([spec])
+
+
+def test_refused_block_index_is_an_expected_refusal() -> None:
+    from scripts.run_card_scenarios import _has_refused_block
+
+    attack = {
+        "action": "attack",
+        "blocks": [{"blocker": "b", "attacker": "a", "expect": "refused"}],
+    }
+    assert _has_refused_block(attack)
+    assert not _has_refused_block(
+        {"action": "attack", "blocks": [{"blocker": "b", "attacker": "a"}]}
+    )
+    assert not _has_refused_block({"action": "cast", "blocks": attack["blocks"]})
